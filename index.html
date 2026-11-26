@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>DUCE Timetable PDF Converter</title>
+<title>DUCE Timetable PDF Converter &amp; Pattern Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#1B202E">
 <link rel="icon" href="icon-192.png">
@@ -32,28 +32,45 @@ html,body{
   margin:0;padding:0;background:var(--bg);color:var(--tx);
   font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
   -webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
 }
-.wrap{max-width:740px;margin:0 auto;padding:14px 12px 36px 12px}
+input,textarea,select{
+  -webkit-user-select:text;user-select:text;
+}
+.wrap{max-width:780px;margin:0 auto;padding:12px 12px 42px 12px}
 .svg-ic{display:inline-block;vertical-align:-2px;stroke:currentColor;flex:none}
 
 /* Header */
 .hero{
   background:linear-gradient(135deg,#1b2338 0%,#2456d6 100%);
-  color:#ffffff;border-radius:18px;padding:16px;margin-bottom:12px;
-  box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  color:#ffffff;border-radius:18px;padding:15px;margin-bottom:12px;
+  box-shadow:var(--shadow);
 }
+.hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .hero-left{display:flex;align-items:center;gap:12px}
 .hero-icon{
-  width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,0.16);
+  width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,0.16);
   border:1px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center;flex:none;
 }
-.hero-title{font-size:18px;font-weight:800;letter-spacing:-0.2px}
-.hero-sub{font-size:12.5px;color:rgba(255,255,255,0.84);margin-top:2px}
+.hero-title{font-size:17.5px;font-weight:800;letter-spacing:-0.2px}
+.hero-sub{font-size:12px;color:rgba(255,255,255,0.84);margin-top:2px}
 .btn-install{
-  font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:10px;
+  font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:10px;
   border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);
   color:#ffffff;cursor:pointer;display:none;align-items:center;gap:6px;
 }
+
+/* Segmented Tabs */
+.nav-tabs{
+  display:flex;gap:6px;margin-top:12px;background:rgba(12,17,29,0.45);
+  padding:4px;border-radius:12px;border:1px solid rgba(255,255,255,0.18);
+}
+.tab-btn{
+  flex:1;font:inherit;font-size:13px;font-weight:700;padding:8px 10px;border-radius:9px;
+  border:none;background:transparent;color:rgba(255,255,255,0.85);cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:background .15s,color .15s;
+}
+.tab-btn.active{background:#ffffff;color:#11141a;box-shadow:0 2px 8px rgba(0,0,0,0.2)}
 
 /* Cards */
 .card{
@@ -72,14 +89,19 @@ html,body{
 
 /* Dropzone */
 .dropzone{
-  border:2px dashed var(--bd);border-radius:14px;padding:22px 14px;text-align:center;
+  border:2px dashed var(--bd);border-radius:14px;padding:20px 14px;text-align:center;
   background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s;
 }
 .dropzone.drag{border-color:var(--acc);background:var(--acc-bg)}
-.dz-ic{color:var(--acc);margin-bottom:6px}
-.dz-title{font-weight:700;font-size:14.5px;margin-bottom:3px}
-.dz-sub{font-size:12.5px;color:var(--mu)}
+.dz-ic{color:var(--acc);margin-bottom:5px}
+.dz-title{font-weight:700;font-size:14px;margin-bottom:3px}
+.dz-sub{font-size:12px;color:var(--mu)}
 input[type="file"]{display:none}
+
+/* Quick Data Bar */
+.quick-load-row{
+  display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center;
+}
 
 /* File List */
 .file-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
@@ -98,6 +120,14 @@ input[type="file"]{display:none}
   font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
   background:var(--busybg);color:var(--busy);border:1px solid var(--busy-bd);white-space:nowrap;
 }
+.pill-warn{
+  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
+  background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);white-space:nowrap;
+}
+.pill-acc{
+  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
+  background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-bd);white-space:nowrap;
+}
 .icon-btn{
   background:transparent;border:none;color:var(--mu);cursor:pointer;padding:4px;
   border-radius:8px;display:flex;align-items:center;justify-content:center;
@@ -108,50 +138,48 @@ input[type="file"]{display:none}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
 @media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
 .stat-box{
-  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;
+  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px;text-align:center;
 }
-.stat-val{font-size:20px;font-weight:800;color:var(--acc);line-height:1.15}
+.stat-val{font-size:19px;font-weight:800;color:var(--acc);line-height:1.15}
 .stat-val.warn{color:var(--warn)}
 .stat-val.ok{color:var(--free)}
-.stat-lbl{font-size:11.5px;color:var(--mu);margin-top:3px;font-weight:600}
+.stat-val.err{color:var(--busy)}
+.stat-lbl{font-size:11px;color:var(--mu);margin-top:3px;font-weight:600}
 
 /* Action Buttons */
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn{
-  font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:11px;
+  font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:11px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;
   display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,background .15s;
 }
 .btn:active{opacity:0.8}
 .btn-primary{background:var(--acc);border-color:var(--acc);color:#ffffff}
 .btn-success{background:var(--free);border-color:var(--free);color:#ffffff}
-.btn-sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn-sm{padding:5px 10px;font-size:12px;border-radius:9px}
 .btn:disabled{opacity:0.45;cursor:not-allowed}
 
 /* Alerts & Diagnostics */
-.alert{
-  border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:10px;
-}
+.alert{border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:10px}
 .alert-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--tx)}
 .alert-ok{background:var(--freebg);border:1px solid var(--free-bd);color:var(--tx)}
+.alert-err{background:var(--busybg);border:1px solid var(--busy-bd);color:var(--tx)}
 .alert ul{margin:6px 0 0 18px;padding:0}
 .alert li{margin-bottom:3px}
 
-/* Code / JSON Preview & Custom Venues */
-.toggle-row{
-  display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);margin:8px 0;
-}
+/* Inputs */
+.toggle-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);margin:8px 0}
 .input-txt, select.sel{
   font:inherit;font-size:13px;padding:8px 10px;border-radius:10px;
   border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%;
 }
 textarea.code-out{
-  width:100%;height:150px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  width:100%;height:140px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
   padding:10px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);
   color:var(--tx);resize:vertical;margin-top:8px;
 }
 
-/* Schedule Preview Table */
+/* Schedule Preview & Planner */
 .preview-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
 .preview-controls > *{flex:1;min-width:140px}
 .slot-list{display:flex;flex-direction:column;gap:5px}
@@ -163,106 +191,320 @@ textarea.code-out{
 .slot-course{font-weight:650;text-align:right}
 .slot-type{font-size:11.5px;color:var(--mu);font-weight:500}
 .empty-msg{font-size:13px;color:var(--mu);text-align:center;padding:16px}
+
+/* Course Picker Pills */
+.course-chips-box{
+  max-height:175px;overflow-y:auto;margin-top:8px;padding:8px;
+  border:1px solid var(--bd);border-radius:12px;background:var(--bg);
+  display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;
+}
+.course-chip{
+  font:inherit;font-size:12px;font-weight:650;padding:5px 10px;border-radius:99px;
+  border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;transition:all .12s;
+}
+.course-chip.selected{
+  background:var(--acc);border-color:var(--acc);color:#ffffff;
+}
+.course-chip-cnt{font-size:10.5px;opacity:0.75}
+
+/* Attendance Rule Cards */
+.rule-cards{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.rule-card{
+  border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:10px;
+}
+.rule-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+}
+.rule-title{font-weight:800;font-size:14px;color:var(--acc)}
+.rule-rows{display:flex;flex-direction:column;gap:6px}
+.rule-row{
+  display:grid;grid-template-columns:110px 1fr 1fr;gap:6px;align-items:center;
+  background:var(--card);padding:7px 8px;border-radius:9px;border:1px solid var(--bd-light);
+}
+@media (max-width:560px){.rule-row{grid-template-columns:1fr}}
+.rule-cat{font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rule-pool-cnt{font-size:11px;color:var(--mu);font-weight:500}
+
+/* Manual Seminar Grid */
+.manual-form{
+  display:grid;grid-template-columns:1.1fr 1fr 0.7fr 0.7fr 1.1fr auto;gap:6px;align-items:end;
+}
+@media (max-width:680px){.manual-form{grid-template-columns:repeat(2,1fr)}}
+.fld-lbl{font-size:11px;font-weight:700;color:var(--mu);margin-bottom:3px;display:block}
+
+/* Pattern Browser */
+.pattern-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 10px;margin-bottom:10px;
+}
+.pattern-nav{display:flex;align-items:center;gap:6px}
+.pattern-idx{font-size:13px;font-weight:800;min-width:105px;text-align:center}
+.pattern-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+
+.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+@media (max-width:700px){.week-grid{grid-template-columns:1fr}}
+.day-col{
+  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:0;
+}
+.day-col-h{
+  font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;
+  color:var(--mu);padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--bd);
+  display:flex;justify-content:space-between;align-items:center;
+}
+.day-slots{display:flex;flex-direction:column;gap:6px}
+.p-slot{
+  background:var(--card);border:1px solid var(--bd);border-left:3.5px solid var(--acc);
+  border-radius:9px;padding:7px 8px;font-size:12px;
+}
+.p-slot.clash{
+  border-color:var(--busy-bd);border-left-color:var(--busy);background:var(--busybg);
+}
+.p-slot.manual{
+  border-left-color:var(--free);
+}
+.ps-time{font-weight:800;font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
+.ps-course{font-weight:800;font-size:13px;margin:2px 0}
+.ps-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
+.ps-venue{font-size:11px;color:var(--mu);font-weight:600;margin-top:3px}
 </style>
 </head>
 <body>
 <div class="wrap">
   <header class="hero">
-    <div class="hero-left">
-      <div class="hero-icon">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>
+    <div class="hero-top">
+      <div class="hero-left">
+        <div class="hero-icon">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>
+        </div>
+        <div>
+          <div class="hero-title">DUCE Timetable Converter</div>
+          <div class="hero-sub">Offline PDF-to-JSON Converter &amp; Clash-Free Class Pattern Generator</div>
+        </div>
       </div>
-      <div>
-        <div class="hero-title">DUCE Timetable PDF Converter</div>
-        <div class="hero-sub">Convert official DUCE PDFs into app-ready JSON locally &amp; offline</div>
-      </div>
+      <button type="button" class="btn-install" id="btn-install">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="m9 11 3 3 3-3M12 6v8"/></svg>
+        <span>Install App</span>
+      </button>
     </div>
-    <button type="button" class="btn-install" id="btn-install">
-      <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="m9 11 3 3 3-3M12 6v8"/></svg>
-      <span>Install App</span>
-    </button>
+    <nav class="nav-tabs">
+      <button type="button" class="tab-btn active" id="tab-converter">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>PDF Converter</span>
+      </button>
+      <button type="button" class="tab-btn" id="tab-planner">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <span>Class Pattern Planner</span>
+      </button>
+    </nav>
   </header>
 
-  <!-- Step 1: Select PDFs -->
-  <section class="card">
-    <div class="card-h">
-      <span class="card-h-title"><span class="step-badge">STEP 1</span> Upload Timetable PDF(s)</span>
-      <button type="button" class="btn btn-sm" id="btn-clear-files" style="display:none">Clear All</button>
-    </div>
-    <div class="dropzone" id="dropzone">
-      <div class="dz-ic">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+  <!-- ==================== VIEW 1: PDF CONVERTER ==================== -->
+  <div id="view-converter">
+    <section class="card">
+      <div class="card-h">
+        <span class="card-h-title"><span class="step-badge">STEP 1</span> Upload Timetable PDFs or JSON</span>
+        <button type="button" class="btn btn-sm" id="btn-clear-files" style="display:none">Clear All</button>
       </div>
-      <div class="dz-title">Tap to select or drop DUCE PDF files here</div>
-      <div class="dz-sub">Select Science, Humanities, Education, and/or Postgraduate PDFs together</div>
-      <input type="file" id="pdf-input" accept=".pdf,application/pdf" multiple>
-    </div>
-
-    <div class="file-list" id="file-list"></div>
-
-    <details style="margin-top:10px">
-      <summary style="font-size:12.5px;font-weight:650;color:var(--mu);cursor:pointer">Extra Canonical Venues (optional)</summary>
-      <div style="margin-top:6px">
-        <input type="text" class="input-txt" id="extra-venues" placeholder="Comma-separated extra venues if DUCE adds new rooms...">
+      <div class="dropzone" id="dropzone">
+        <div class="dz-ic">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        </div>
+        <div class="dz-title">Tap to select or drop DUCE PDF / JSON files</div>
+        <div class="dz-sub">Select Science, Humanities, Education, and Postgraduate PDFs together</div>
+        <input type="file" id="pdf-input" accept=".pdf,.json,application/pdf,application/json" multiple>
       </div>
-    </details>
-  </section>
 
-  <!-- Step 2: Results & Export -->
-  <section class="card" id="result-card" style="display:none">
-    <div class="card-h">
-      <span class="card-h-title"><span class="step-badge">STEP 2</span> Export &amp; Patch App</span>
-      <label class="toggle-row" style="margin:0;cursor:pointer">
-        <input type="checkbox" id="chk-pretty"> Pretty JSON
-      </label>
+      <div class="quick-load-row">
+        <button type="button" class="btn btn-sm btn-primary" id="btn-load-builtin">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Load Built-in 2026/2027 Timetable</span>
+        </button>
+        <span id="data-source-status" style="font-size:12px;color:var(--mu)"></span>
+      </div>
+
+      <div class="file-list" id="file-list"></div>
+
+      <details style="margin-top:10px">
+        <summary style="font-size:12.5px;font-weight:650;color:var(--mu);cursor:pointer">Extra Canonical Venues (optional)</summary>
+        <div style="margin-top:6px">
+          <input type="text" class="input-txt" id="extra-venues" placeholder="Comma-separated extra venues if DUCE adds new rooms...">
+        </div>
+      </details>
+    </section>
+
+    <section class="card" id="result-card" style="display:none">
+      <div class="card-h">
+        <span class="card-h-title"><span class="step-badge">STEP 2</span> Export &amp; Patch App</span>
+        <label class="toggle-row" style="margin:0;cursor:pointer">
+          <input type="checkbox" id="chk-pretty"> Pretty JSON
+        </label>
+      </div>
+
+      <div class="stats">
+        <div class="stat-box"><div class="stat-val" id="st-files">0</div><div class="stat-lbl">Data Sources</div></div>
+        <div class="stat-box"><div class="stat-val ok" id="st-sessions">0</div><div class="stat-lbl">Unique Sessions</div></div>
+        <div class="stat-box"><div class="stat-val" id="st-venues">0</div><div class="stat-lbl">Venues Covered</div></div>
+        <div class="stat-box"><div class="stat-val warn" id="st-overlaps">0</div><div class="stat-lbl">Time Clashes</div></div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-copy-var">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="copy-var-lbl">Copy var DATA={...};</span>
+        </button>
+        <button type="button" class="btn" id="btn-dl-json">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span>Download data.json</span>
+        </button>
+        <button type="button" class="btn btn-success" id="btn-patch-html">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          <span>Patch index.html</span>
+        </button>
+        <input type="file" id="html-patch-input" accept=".html,text/html">
+      </div>
+
+      <div id="patch-status"></div>
+      <div id="diag-box"></div>
+      <textarea class="code-out" id="json-preview" readonly spellcheck="false"></textarea>
+    </section>
+
+    <section class="card" id="preview-card" style="display:none">
+      <div class="card-h">
+        <span class="card-h-title"><span class="step-badge">STEP 3</span> Inspect Venue Schedule</span>
+      </div>
+      <div class="preview-controls">
+        <select class="sel" id="pv-venue"></select>
+        <select class="sel" id="pv-day">
+          <option value="Monday">Monday</option>
+          <option value="Tuesday">Tuesday</option>
+          <option value="Wednesday">Wednesday</option>
+          <option value="Thursday">Thursday</option>
+          <option value="Friday">Friday</option>
+        </select>
+      </div>
+      <div class="slot-list" id="pv-slots"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW 2: PATTERN PLANNER ==================== -->
+  <div id="view-planner" style="display:none">
+    <section class="card" id="planner-empty-card">
+      <div class="card-h">
+        <span class="card-h-title"><span class="step-badge">DATA REQUIRED</span> Load Timetable First</span>
+      </div>
+      <p style="font-size:13px;color:var(--mu);margin:0 0 10px 0">
+        Load the built-in DUCE 2026/2027 Semester 1 timetable or upload your PDFs in the PDF Converter tab to generate clash-free class schedules.
+      </p>
+      <div class="btn-row">
+        <button type="button" class="btn btn-primary" id="btn-planner-load-builtin">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span>Load DUCE Sem 1 Timetable</span>
+        </button>
+        <button type="button" class="btn" id="btn-go-converter">Upload Custom PDFs</button>
+      </div>
+    </section>
+
+    <div id="planner-workspace" style="display:none">
+      <!-- Step 1: Course Selection & Rules -->
+      <section class="card">
+        <div class="card-h">
+          <span class="card-h-title"><span class="step-badge">1</span> Select Courses &amp; Attendance Rules</span>
+          <button type="button" class="btn btn-sm" id="btn-clear-courses" style="display:none">Clear Courses</button>
+        </div>
+
+        <input type="search" class="input-txt" id="course-filter" placeholder="Search courses to add (e.g. IS237, CS151, MT274, EF100)..." autocomplete="off">
+        <div class="course-chips-box" id="course-picker"></div>
+
+        <div class="rule-cards" id="rule-cards"></div>
+      </section>
+
+      <!-- Step 2: Manual Seminars / Custom Classes -->
+      <section class="card">
+        <div class="card-h">
+          <span class="card-h-title"><span class="step-badge">2</span> Manual Seminars / Custom Sessions</span>
+          <span style="font-size:11.5px;color:var(--mu)">Locked into your schedule</span>
+        </div>
+        <div class="manual-form">
+          <div>
+            <label class="fld-lbl" for="mn-course">Course</label>
+            <input type="text" class="input-txt" id="mn-course" placeholder="e.g. DS114">
+          </div>
+          <div>
+            <label class="fld-lbl" for="mn-type">Type</label>
+            <select class="sel" id="mn-type">
+              <option value="Seminar">Seminar</option>
+              <option value="Tutorial">Tutorial</option>
+              <option value="Practicals">Practicals</option>
+              <option value="Lecture">Lecture</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl" for="mn-day">Day</label>
+            <select class="sel" id="mn-day">
+              <option value="Monday">Mon</option>
+              <option value="Tuesday">Tue</option>
+              <option value="Wednesday">Wed</option>
+              <option value="Thursday">Thu</option>
+              <option value="Friday">Fri</option>
+            </select>
+          </div>
+          <div>
+            <label class="fld-lbl" for="mn-start">Start</label>
+            <select class="sel" id="mn-start"></select>
+          </div>
+          <div>
+            <label class="fld-lbl" for="mn-end">End</label>
+            <select class="sel" id="mn-end"></select>
+          </div>
+          <div>
+            <label class="fld-lbl" for="mn-venue">Venue</label>
+            <input type="text" class="input-txt" id="mn-venue" placeholder="e.g. DUCE/SR/2">
+          </div>
+        </div>
+        <div class="btn-row" style="margin-top:8px">
+          <button type="button" class="btn btn-sm btn-primary" id="btn-add-manual">
+            <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Add Manual Class</span>
+          </button>
+        </div>
+        <div class="file-list" id="manual-list"></div>
+      </section>
+
+      <!-- Step 3: Solve & Browse Weekly Patterns -->
+      <section class="card">
+        <div class="card-h">
+          <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-success" id="btn-solve">
+              <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+              <span>Generate Patterns</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="solver-status"></div>
+
+        <div id="pattern-browser" style="display:none">
+          <div class="pattern-bar">
+            <div class="pattern-nav">
+              <button type="button" class="btn btn-sm" id="btn-pat-prev">&lsaquo; Prev</button>
+              <span class="pattern-idx" id="pat-idx-lbl">Pattern 1 of 1</span>
+              <button type="button" class="btn btn-sm" id="btn-pat-next">Next &rsaquo;</button>
+            </div>
+            <div class="pattern-badges" id="pat-badges"></div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-sm" id="btn-copy-schedule">
+                <svg class="svg-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span id="copy-sch-lbl">Copy Schedule</span>
+              </button>
+            </div>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+        </div>
+      </section>
     </div>
-
-    <div class="stats">
-      <div class="stat-box"><div class="stat-val" id="st-files">0</div><div class="stat-lbl">PDF Files</div></div>
-      <div class="stat-box"><div class="stat-val ok" id="st-sessions">0</div><div class="stat-lbl">Unique Sessions</div></div>
-      <div class="stat-box"><div class="stat-val" id="st-venues">0</div><div class="stat-lbl">Venues Covered</div></div>
-      <div class="stat-box"><div class="stat-val warn" id="st-overlaps">0</div><div class="stat-lbl">Time Clashes</div></div>
-    </div>
-
-    <div class="btn-row">
-      <button type="button" class="btn btn-primary" id="btn-copy-var">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-        <span id="copy-var-lbl">Copy var DATA={...};</span>
-      </button>
-      <button type="button" class="btn" id="btn-dl-json">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-        <span>Download data.json</span>
-      </button>
-      <button type="button" class="btn btn-success" id="btn-patch-html">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-        <span>Patch index.html</span>
-      </button>
-      <input type="file" id="html-patch-input" accept=".html,text/html">
-    </div>
-
-    <div id="patch-status"></div>
-    <div id="diag-box"></div>
-
-    <textarea class="code-out" id="json-preview" readonly spellcheck="false"></textarea>
-  </section>
-
-  <!-- Step 3: Schedule Preview -->
-  <section class="card" id="preview-card" style="display:none">
-    <div class="card-h">
-      <span class="card-h-title"><span class="step-badge">STEP 3</span> Inspect Converted Schedule</span>
-    </div>
-    <div class="preview-controls">
-      <select class="sel" id="pv-venue"></select>
-      <select class="sel" id="pv-day">
-        <option value="Monday">Monday</option>
-        <option value="Tuesday">Tuesday</option>
-        <option value="Wednesday">Wednesday</option>
-        <option value="Thursday">Thursday</option>
-        <option value="Friday">Friday</option>
-      </select>
-    </div>
-    <div class="slot-list" id="pv-slots"></div>
-  </section>
+  </div>
 </div>
 
 <script>
@@ -291,9 +533,33 @@ function esc(s){
   });
 }
 function pad2(h){ return (h < 10 ? "0" : "") + h; }
+function loadLS(key, fallback){
+  try {
+    var v = localStorage.getItem(key);
+    return v !== null ? JSON.parse(v) : fallback;
+  } catch(e){ return fallback; }
+}
+function saveLS(key, val){
+  try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
+}
 
-var loadedFiles = []; // { id, name, bytes, sessions, unmatched, error }
+var loadedFiles = []; // { id, name, kind: 'pdf'|'json', bytes?, data?, sessions?, unmatched?, error }
 var currentMaster = null;
+var normalizedCatalog = []; // normalized sessions from currentMaster
+var courseIndex = {};       // baseCourse -> { types: { [type]: Session[] }, totalCount }
+
+// Planner persisted state
+var plannerState = loadLS("duce_planner_state_v1", {
+  selectedCourses: [],
+  rules: {}, // key: "COURSE||TYPE" -> { mode: 'all'|'pick1'|'pick2'|'pick3'|'skip', group: 'any'|'onlyA'|'onlyB'|'prefA'|'prefB' }
+  manualSessions: [], // { id, course, type, day, start, end, venue }
+  activePatternIdx: 0
+});
+if (!Array.isArray(plannerState.selectedCourses)) plannerState.selectedCourses = [];
+if (!plannerState.rules || typeof plannerState.rules !== "object") plannerState.rules = {};
+if (!Array.isArray(plannerState.manualSessions)) plannerState.manualSessions = [];
+
+var solvedPatterns = [];
 
 try {
   var savedExtra = localStorage.getItem("duce_extra_venues");
@@ -308,6 +574,22 @@ function getCanonicalVenues(){
     if (clean) set.add(clean);
   });
   return Array.from(set);
+}
+
+/* ==================== PDF DECOMPRESSION & VECTOR PARSER ==================== */
+function bytesToLatin1(u8){
+  var parts = [];
+  var chunkSize = 32768;
+  for (var i = 0; i < u8.length; i += chunkSize) {
+    parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize)));
+  }
+  return parts.join("");
+}
+
+function latin1ToBytes(str){
+  var u8 = new Uint8Array(str.length);
+  for (var i = 0; i < str.length; i++) u8[i] = str.charCodeAt(i) & 0xff;
+  return u8;
 }
 
 async function inflateZlib(uint8){
@@ -334,21 +616,6 @@ async function inflateZlib(uint8){
     offset += chunks[i].length;
   }
   return bytesToLatin1(merged);
-}
-
-function bytesToLatin1(u8){
-  var parts = [];
-  var chunkSize = 32768;
-  for (var i = 0; i < u8.length; i += chunkSize) {
-    parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize)));
-  }
-  return parts.join("");
-}
-
-function latin1ToBytes(str){
-  var u8 = new Uint8Array(str.length);
-  for (var i = 0; i < str.length; i++) u8[i] = str.charCodeAt(i) & 0xff;
-  return u8;
 }
 
 function extractPdfStrings(text){
@@ -396,8 +663,7 @@ async function getPageStreams(u8){
       var endPos = raw.indexOf("endstream", startPos);
       streamStr = raw.slice(startPos, endPos).replace(/(?:\r\n|\n|\r)$/, "");
     }
-    var isFlate = /\/FlateDecode/.test(dict);
-    if (isFlate) {
+    if (/\/FlateDecode/.test(dict)) {
       try {
         streams.push(await inflateZlib(latin1ToBytes(streamStr)));
       } catch (e) {
@@ -547,19 +813,84 @@ async function parsePdfBytes(u8, canonicalVenues){
   return { sessions: allSessions, unmatched: unmatched };
 }
 
+/* ==================== NORMALIZATION FOR PATTERN PLANNER ==================== */
+function extractCourseTokens(rawCourse){
+  var raw = String(rawCourse || "").trim();
+  if (!raw || raw.toUpperCase() === "RESERVED") return [];
+  var parts = raw.split(/[,/]/);
+  var tokens = [];
+  for (var i = 0; i < parts.length; i++) {
+    var part = parts[i].trim();
+    if (!part) continue;
+    var grp = null;
+    var gm = part.match(/\(([A-Za-z0-9]+)\)/);
+    if (gm) grp = gm[1].toUpperCase();
+    var base = part.replace(/\s*\([^)]*\).*$/, "").replace(/\s+/g, " ").trim().toUpperCase();
+    if (!base) base = part.toUpperCase();
+    tokens.push({ base: base, group: grp, raw: raw });
+  }
+  return tokens;
+}
+
+function buildNormalizedCatalog(master){
+  normalizedCatalog = [];
+  courseIndex = {};
+  if (!master) return;
+  var seq = 1;
+  var venues = Object.keys(master).sort();
+  for (var vi = 0; vi < venues.length; vi++) {
+    var v = venues[vi];
+    for (var di = 0; di < DAYS.length; di++) {
+      var d = DAYS[di];
+      var list = (master[v] && master[v][d]) || [];
+      for (var si = 0; si < list.length; si++) {
+        var s = list[si];
+        var tokens = extractCourseTokens(s[3]);
+        for (var ti = 0; ti < tokens.length; ti++) {
+          var tok = tokens[ti];
+          var sessObj = {
+            id: "pdf_" + (seq++),
+            rawCourse: s[3],
+            baseCourse: tok.base,
+            type: s[2],
+            group: tok.group,
+            day: d,
+            start: s[0],
+            end: s[1],
+            venue: v,
+            source: "pdf"
+          };
+          normalizedCatalog.push(sessObj);
+          if (!courseIndex[tok.base]) {
+            courseIndex[tok.base] = { types: {}, totalCount: 0 };
+          }
+          if (!courseIndex[tok.base].types[s[2]]) {
+            courseIndex[tok.base].types[s[2]] = [];
+          }
+          courseIndex[tok.base].types[s[2]].push(sessObj);
+          courseIndex[tok.base].totalCount++;
+        }
+      }
+    }
+  }
+}
+
+/* ==================== CONVERTER DATA MANAGEMENT ==================== */
 async function reparseAllFiles(){
   var venues = getCanonicalVenues();
   for (var i = 0; i < loadedFiles.length; i++) {
     var item = loadedFiles[i];
-    try {
-      var res = await parsePdfBytes(item.bytes, venues);
-      item.sessions = res.sessions;
-      item.unmatched = res.unmatched;
-      item.error = null;
-    } catch (err) {
-      item.sessions = [];
-      item.unmatched = [];
-      item.error = err.message || "Parse failed";
+    if (item.kind === "pdf") {
+      try {
+        var res = await parsePdfBytes(item.bytes, venues);
+        item.sessions = res.sessions;
+        item.unmatched = res.unmatched;
+        item.error = null;
+      } catch (err) {
+        item.sessions = [];
+        item.unmatched = [];
+        item.error = err.message || "Parse failed";
+      }
     }
   }
   rebuildMaster();
@@ -570,11 +901,21 @@ function rebuildMaster(){
   if (!loadedFiles.length) {
     $("result-card").style.display = "none";
     $("preview-card").style.display = "none";
+    $("data-source-status").textContent = "";
     currentMaster = null;
+    normalizedCatalog = [];
+    courseIndex = {};
+    refreshPlannerUI();
     return;
   }
 
-  var venues = getCanonicalVenues().sort();
+  var venuesSet = new Set(getCanonicalVenues());
+  for (var fi0 = 0; fi0 < loadedFiles.length; fi0++) {
+    if (loadedFiles[fi0].kind === "json" && loadedFiles[fi0].data) {
+      Object.keys(loadedFiles[fi0].data).forEach(function(k){ venuesSet.add(k); });
+    }
+  }
+  var venues = Array.from(venuesSet).sort();
   var master = {};
   for (var vi = 0; vi < venues.length; vi++) {
     master[venues[vi]] = {};
@@ -584,17 +925,35 @@ function rebuildMaster(){
   var allUnmatched = [];
   for (var fi = 0; fi < loadedFiles.length; fi++) {
     var fItem = loadedFiles[fi];
-    for (var si = 0; si < fItem.sessions.length; si++) {
-      var sess = fItem.sessions[si];
-      var v = sess[0], d = sess[1], entry = [sess[2], sess[3], sess[4], sess[5]];
-      var list = master[v][d];
-      var dup = list.some(function(x){
-        return x[0] === entry[0] && x[1] === entry[1] && x[2] === entry[2] && x[3] === entry[3];
-      });
-      if (!dup) list.push(entry);
-    }
-    for (var ui = 0; ui < fItem.unmatched.length; ui++) {
-      allUnmatched.push(fItem.name + ": " + fItem.unmatched[ui]);
+    if (fItem.kind === "pdf") {
+      for (var si = 0; si < fItem.sessions.length; si++) {
+        var sess = fItem.sessions[si];
+        var v = sess[0], d = sess[1], entry = [sess[2], sess[3], sess[4], sess[5]];
+        var list = master[v][d];
+        var dup = list.some(function(x){
+          return x[0] === entry[0] && x[1] === entry[1] && x[2] === entry[2] && x[3] === entry[3];
+        });
+        if (!dup) list.push(entry);
+      }
+      for (var ui = 0; ui < fItem.unmatched.length; ui++) {
+        allUnmatched.push(fItem.name + ": " + fItem.unmatched[ui]);
+      }
+    } else if (fItem.kind === "json" && fItem.data) {
+      for (var jv in fItem.data) {
+        if (!master[jv]) continue;
+        for (var jd in fItem.data[jv]) {
+          if (!master[jv][jd]) continue;
+          var jList = fItem.data[jv][jd] || [];
+          for (var ji = 0; ji < jList.length; ji++) {
+            var je = jList[ji];
+            if (!Array.isArray(je) || je.length < 4) continue;
+            var dupJ = master[jv][jd].some(function(x){
+              return x[0] === je[0] && x[1] === je[1] && x[2] === je[2] && x[3] === je[3];
+            });
+            if (!dupJ) master[jv][jd].push([je[0], je[1], je[2], je[3]]);
+          }
+        }
+      }
     }
   }
 
@@ -624,10 +983,14 @@ function rebuildMaster(){
   }
 
   currentMaster = master;
+  buildNormalizedCatalog(master);
+  saveLS("duce_cached_master_v1", { label: loadedFiles.map(function(f){ return f.name; }).join(", "), data: master });
+
   $("st-files").textContent = String(loadedFiles.length);
   $("st-sessions").textContent = String(totalSessions);
   $("st-venues").textContent = coveredVenues + "/" + venues.length;
   $("st-overlaps").textContent = String(overlaps.length);
+  $("data-source-status").textContent = totalSessions + " sessions ready for Export & Pattern Planner";
 
   updateJsonText();
 
@@ -655,6 +1018,7 @@ function rebuildMaster(){
   $("pv-venue").innerHTML = venues.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join("");
   if (prevSel && venues.indexOf(prevSel) !== -1) $("pv-venue").value = prevSel;
   renderSchedulePreview();
+  refreshPlannerUI();
 }
 
 function updateJsonText(){
@@ -671,17 +1035,26 @@ function renderFileList(){
     return;
   }
   $("file-list").innerHTML = loadedFiles.map(function(item){
+    var count = item.kind === "pdf" ? item.sessions.length : countMasterSessions(item.data);
     var badge = item.error
       ? '<span class="pill-err">' + esc(item.error) + '</span>'
-      : '<span class="pill-ok">' + item.sessions.length + ' sessions</span>';
+      : '<span class="pill-ok">' + count + ' sessions</span>';
+    var meta = item.kind === "pdf" ? (item.bytes.length / 1024).toFixed(1) + " KB PDF" : "JSON Timetable";
     return '<div class="file-item">' +
       '<div class="file-info"><div class="file-name">' + esc(item.name) + '</div>' +
-      '<div class="file-meta">' + (item.bytes.length / 1024).toFixed(1) + ' KB</div></div>' +
+      '<div class="file-meta">' + meta + '</div></div>' +
       badge +
-      '<button type="button" class="icon-btn" data-rm="' + item.id + '" title="Remove">' +
+      '<button type="button" class="icon-btn" data-rm="' + esc(item.id) + '" title="Remove">' +
       '<svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
       '</button></div>';
   }).join("");
+}
+
+function countMasterSessions(data){
+  var n = 0;
+  if (!data) return 0;
+  for (var v in data) for (var d in data[v]) n += (data[v][d] || []).length;
+  return n;
 }
 
 function renderSchedulePreview(){
@@ -705,25 +1078,478 @@ async function handleFiles(fileList){
   var venues = getCanonicalVenues();
   for (var i = 0; i < fileList.length; i++) {
     var file = fileList[i];
-    if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") continue;
-    var buf = new Uint8Array(await file.arrayBuffer());
+    var lname = file.name.toLowerCase();
     var id = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7);
     var existingIdx = loadedFiles.findIndex(function(x){ return x.name === file.name; });
-    var rec = { id: id, name: file.name, bytes: buf, sessions: [], unmatched: [], error: null };
-    try {
-      var res = await parsePdfBytes(buf, venues);
-      rec.sessions = res.sessions;
-      rec.unmatched = res.unmatched;
-    } catch (err) {
-      rec.error = err.message || "Parse failed";
+    var rec = null;
+
+    if (lname.endsWith(".json") || file.type === "application/json") {
+      try {
+        var parsed = JSON.parse(await file.text());
+        rec = { id: id, name: file.name, kind: "json", data: parsed, error: null };
+      } catch (err) {
+        rec = { id: id, name: file.name, kind: "json", data: null, error: "Invalid JSON" };
+      }
+    } else if (lname.endsWith(".pdf") || file.type === "application/pdf") {
+      var buf = new Uint8Array(await file.arrayBuffer());
+      rec = { id: id, name: file.name, kind: "pdf", bytes: buf, sessions: [], unmatched: [], error: null };
+      try {
+        var res = await parsePdfBytes(buf, venues);
+        rec.sessions = res.sessions;
+        rec.unmatched = res.unmatched;
+      } catch (err2) {
+        rec.error = err2.message || "Parse failed";
+      }
+    } else {
+      continue;
     }
+
     if (existingIdx !== -1) loadedFiles[existingIdx] = rec;
     else loadedFiles.push(rec);
   }
   rebuildMaster();
 }
 
-// Event bindings
+async function loadBuiltinDataset(){
+  try {
+    var resp = await fetch("./duce-data.json");
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    var data = await resp.json();
+    loadedFiles = [{
+      id: "builtin_2026_sem1",
+      name: "DUCE Sem 1 2026/2027 (Built-in)",
+      kind: "json",
+      data: data,
+      error: null
+    }];
+    rebuildMaster();
+  } catch (err) {
+    $("data-source-status").textContent = "Failed to load built-in data: " + err.message;
+  }
+}
+
+/* ==================== CLASS PATTERN PLANNER & SOLVER ==================== */
+function getDefaultRule(course, type, pool){
+  var key = course + "||" + type;
+  if (plannerState.rules[key]) return plannerState.rules[key];
+  var mode = "all";
+  if (type === "Practicals" || type === "Tutorial" || type === "Seminar") {
+    mode = pool.length > 1 ? "pick1" : "all";
+  }
+  var r = { mode: mode, group: "any" };
+  plannerState.rules[key] = r;
+  return r;
+}
+
+function savePlannerState(){
+  saveLS("duce_planner_state_v1", plannerState);
+}
+
+function refreshPlannerUI(){
+  var hasData = !!currentMaster && Object.keys(courseIndex).length > 0;
+  $("planner-empty-card").style.display = hasData ? "none" : "block";
+  $("planner-workspace").style.display = hasData ? "block" : "none";
+  if (!hasData) return;
+  renderCoursePicker();
+  renderRuleCards();
+  renderManualList();
+  if (plannerState.selectedCourses.length || plannerState.manualSessions.length) {
+    runSolver(true);
+  } else {
+    $("pattern-browser").style.display = "none";
+    $("solver-status").innerHTML = '<div class="empty-msg">Select one or more courses above and tap <strong>Generate Patterns</strong>.</div>';
+  }
+}
+
+function renderCoursePicker(){
+  var q = ($("course-filter").value || "").trim().toUpperCase();
+  var allCodes = Object.keys(courseIndex).sort();
+  var filtered = q ? allCodes.filter(function(c){ return c.indexOf(q) !== -1; }) : allCodes;
+  $("btn-clear-courses").style.display = plannerState.selectedCourses.length ? "inline-flex" : "none";
+
+  if (!filtered.length) {
+    $("course-picker").innerHTML = '<span style="font-size:12.5px;color:var(--mu)">No matching course codes.</span>';
+    return;
+  }
+  $("course-picker").innerHTML = filtered.slice(0, 120).map(function(code){
+    var sel = plannerState.selectedCourses.indexOf(code) !== -1;
+    return '<button type="button" class="course-chip' + (sel ? ' selected' : '') + '" data-course="' + esc(code) + '">' +
+      '<span>' + esc(code) + '</span>' +
+      '<span class="course-chip-cnt">(' + courseIndex[code].totalCount + ')</span>' +
+      '</button>';
+  }).join("");
+}
+
+function renderRuleCards(){
+  var list = plannerState.selectedCourses.filter(function(c){ return !!courseIndex[c]; });
+  if (!list.length) {
+    $("rule-cards").innerHTML = "";
+    return;
+  }
+  $("rule-cards").innerHTML = list.map(function(code){
+    var info = courseIndex[code];
+    var types = Object.keys(info.types).sort();
+    var rowsHtml = types.map(function(tp){
+      var pool = info.types[tp];
+      var rule = getDefaultRule(code, tp, pool);
+      var key = code + "||" + tp;
+      var hasGroups = pool.some(function(s){ return s.group === "A" || s.group === "B"; });
+      var maxPick = Math.min(4, pool.length);
+      var modeOpts = '<option value="all"' + (rule.mode === "all" ? ' selected' : '') + '>Attend All (' + pool.length + ')</option>';
+      for (var k = 1; k <= maxPick; k++) {
+        var mv = "pick" + k;
+        modeOpts += '<option value="' + mv + '"' + (rule.mode === mv ? ' selected' : '') + '>Pick ' + k + ' / week</option>';
+      }
+      modeOpts += '<option value="skip"' + (rule.mode === "skip" ? ' selected' : '') + '>Skip Category</option>';
+
+      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any Stream / Slot</option>';
+      if (hasGroups) {
+        grpOpts += '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A (+20)</option>';
+        grpOpts += '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B (+20)</option>';
+        grpOpts += '<option value="onlyA"' + (rule.group === "onlyA" ? ' selected' : '') + '>Only Group A</option>';
+        grpOpts += '<option value="onlyB"' + (rule.group === "onlyB" ? ' selected' : '') + '>Only Group B</option>';
+      }
+
+      return '<div class="rule-row">' +
+        '<div class="rule-cat"><span>' + esc(tp) + '</span><span class="rule-pool-cnt">' + pool.length + ' slot(s)</span></div>' +
+        '<select class="sel" data-rule-mode="' + esc(key) + '">' + modeOpts + '</select>' +
+        '<select class="sel" data-rule-grp="' + esc(key) + '">' + grpOpts + '</select>' +
+        '</div>';
+    }).join("");
+
+    return '<div class="rule-card">' +
+      '<div class="rule-head">' +
+        '<span class="rule-title">' + esc(code) + '</span>' +
+        '<button type="button" class="btn btn-sm" data-rm-course="' + esc(code) + '">Remove</button>' +
+      '</div>' +
+      '<div class="rule-rows">' + rowsHtml + '</div>' +
+      '</div>';
+  }).join("");
+}
+
+function renderManualList(){
+  var list = plannerState.manualSessions;
+  if (!list.length) {
+    $("manual-list").innerHTML = "";
+    return;
+  }
+  $("manual-list").innerHTML = list.map(function(m){
+    return '<div class="file-item">' +
+      '<div class="file-info"><div class="file-name">' + esc(m.course) + ' (' + esc(m.type) + ')</div>' +
+      '<div class="file-meta">' + esc(m.day) + ' ' + pad2(m.start) + ':00&ndash;' + pad2(m.end) + ':00 &bull; ' + esc(m.venue || "TBD") + '</div></div>' +
+      '<span class="pill-ok">Manual</span>' +
+      '<button type="button" class="icon-btn" data-rm-manual="' + esc(m.id) + '" title="Remove">' +
+      '<svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button></div>';
+  }).join("");
+}
+
+/* ==================== BACKTRACKING SOLVER & SCORING ==================== */
+function sessionsOverlap(a, b){
+  return a.day === b.day && a.start < b.end && b.start < a.end;
+}
+
+function getOverlapHours(a, b){
+  if (!sessionsOverlap(a, b)) return 0;
+  return Math.min(a.end, b.end) - Math.max(a.start, b.start);
+}
+
+function combinations(arr, k, maxCount){
+  var out = [];
+  if (k <= 0) return [[]];
+  if (k > arr.length) return [];
+  function rec(start, cur){
+    if (out.length >= maxCount) return;
+    if (cur.length === k) {
+      out.push(cur.slice());
+      return;
+    }
+    for (var i = start; i <= arr.length - (k - cur.length); i++) {
+      cur.push(arr[i]);
+      rec(i + 1, cur);
+      cur.pop();
+      if (out.length >= maxCount) return;
+    }
+  }
+  rec(0, []);
+  return out;
+}
+
+function evaluateSchedule(sessions, prefMap){
+  var clashes = 0;
+  var overlapHours = 0;
+  var clashIds = {};
+  var prefBonus = 0;
+  var dayGroups = {};
+
+  for (var i = 0; i < sessions.length; i++) {
+    var s = sessions[i];
+    if (s.source === "pdf") {
+      var pref = prefMap[s.baseCourse + "||" + s.type];
+      if ((pref === "prefA" && s.group === "A") || (pref === "prefB" && s.group === "B")) {
+        prefBonus += 20;
+      }
+    }
+    if (!dayGroups[s.day]) dayGroups[s.day] = [];
+    dayGroups[s.day].push(s);
+
+    for (var j = i + 1; j < sessions.length; j++) {
+      var ov = getOverlapHours(s, sessions[j]);
+      if (ov > 0) {
+        clashes++;
+        overlapHours += ov;
+        clashIds[s.id] = true;
+        clashIds[sessions[j].id] = true;
+      }
+    }
+  }
+
+  var gapHours = 0;
+  var totalHours = 0;
+  for (var d in dayGroups) {
+    var list = dayGroups[d].slice().sort(function(a, b){ return a.start - b.start; });
+    var minS = 24, maxE = 0;
+    // Merge intervals to compute true occupied hours vs idle gaps
+    var merged = [];
+    for (var li = 0; li < list.length; li++) {
+      var cur = list[li];
+      if (cur.start < minS) minS = cur.start;
+      if (cur.end > maxE) maxE = cur.end;
+      totalHours += (cur.end - cur.start);
+      if (!merged.length || cur.start > merged[merged.length - 1][1]) {
+        merged.push([cur.start, cur.end]);
+      } else if (cur.end > merged[merged.length - 1][1]) {
+        merged[merged.length - 1][1] = cur.end;
+      }
+    }
+    var occupiedSpan = 0;
+    for (var mi = 0; mi < merged.length; mi++) occupiedSpan += (merged[mi][1] - merged[mi][0]);
+    if (maxE > minS) gapHours += (maxE - minS) - occupiedSpan;
+  }
+
+  var score = -(clashes * 1000) - (overlapHours * 100) + prefBonus - (gapHours * 5);
+  return {
+    sessions: sessions,
+    clashes: clashes,
+    overlapHours: overlapHours,
+    clashIds: clashIds,
+    gapHours: gapHours,
+    totalHours: totalHours,
+    prefBonus: prefBonus,
+    score: score
+  };
+}
+
+function runSolver(silentIfEmpty){
+  var baseSchedule = plannerState.manualSessions.map(function(m){
+    return {
+      id: m.id, rawCourse: m.course, baseCourse: m.course.toUpperCase(),
+      type: m.type, group: null, day: m.day, start: m.start, end: m.end,
+      venue: m.venue || "TBD", source: "manual"
+    };
+  });
+
+  var choiceBuckets = [];
+  var prefMap = {};
+  var emptyWarnings = [];
+
+  for (var ci = 0; ci < plannerState.selectedCourses.length; ci++) {
+    var code = plannerState.selectedCourses[ci];
+    var info = courseIndex[code];
+    if (!info) continue;
+    var types = Object.keys(info.types).sort();
+    for (var ti = 0; ti < types.length; ti++) {
+      var tp = types[ti];
+      var rawPool = info.types[tp];
+      var rule = getDefaultRule(code, tp, rawPool);
+      if (rule.mode === "skip") continue;
+
+      prefMap[code + "||" + tp] = rule.group;
+      var pool = rawPool;
+      if (rule.group === "onlyA") pool = rawPool.filter(function(s){ return s.group === "A"; });
+      else if (rule.group === "onlyB") pool = rawPool.filter(function(s){ return s.group === "B"; });
+
+      if (!pool.length) {
+        emptyWarnings.push(code + " (" + tp + ") has 0 matching slots under current Group filter.");
+        continue;
+      }
+
+      if (rule.mode === "all") {
+        for (var pi = 0; pi < pool.length; pi++) baseSchedule.push(pool[pi]);
+      } else {
+        var k = parseInt(rule.mode.replace("pick", ""), 10) || 1;
+        if (k >= pool.length) {
+          for (var pi2 = 0; pi2 < pool.length; pi2++) baseSchedule.push(pool[pi2]);
+        } else {
+          // Sort preferred group slots earlier so bounded combinations prioritize preferred group
+          var sortedPool = pool.slice().sort(function(a, b){
+            var pa = (rule.group === "prefA" && a.group === "A") || (rule.group === "prefB" && a.group === "B") ? 0 : 1;
+            var pb = (rule.group === "prefA" && b.group === "A") || (rule.group === "prefB" && b.group === "B") ? 0 : 1;
+            return pa - pb || DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start;
+          });
+          var combos = combinations(sortedPool, k, 40);
+          if (combos.length === 1) {
+            for (var c0 = 0; c0 < combos[0].length; c0++) baseSchedule.push(combos[0][c0]);
+          } else if (combos.length > 1) {
+            choiceBuckets.push(combos);
+          }
+        }
+      }
+    }
+  }
+
+  if (!baseSchedule.length && !choiceBuckets.length) {
+    solvedPatterns = [];
+    $("pattern-browser").style.display = "none";
+    if (!silentIfEmpty) {
+      $("solver-status").innerHTML = '<div class="alert alert-warn">No active sessions selected. Choose courses or add manual classes first.</div>';
+    }
+    return;
+  }
+
+  // Sort smaller buckets first for faster pruning
+  choiceBuckets.sort(function(a, b){ return a.length - b.length; });
+
+  var MAX_RESULTS = 40;
+  var MAX_STATES = 15000;
+  var statesVisited = 0;
+  var topResults = [];
+
+  function insertResult(res){
+    topResults.push(res);
+    topResults.sort(function(a, b){ return b.score - a.score; });
+    if (topResults.length > MAX_RESULTS) topResults.length = MAX_RESULTS;
+  }
+
+  function worstTopClashes(){
+    return topResults.length >= MAX_RESULTS ? topResults[topResults.length - 1].clashes : Infinity;
+  }
+
+  var baseClashes = evaluateSchedule(baseSchedule, prefMap).clashes;
+  var chosen = baseSchedule.slice();
+
+  function backtrack(idx, curClashes){
+    if (statesVisited >= MAX_STATES) return;
+    if (curClashes > worstTopClashes()) return;
+    if (idx === choiceBuckets.length) {
+      statesVisited++;
+      insertResult(evaluateSchedule(chosen.slice(), prefMap));
+      return;
+    }
+    var combos = choiceBuckets[idx];
+    for (var i = 0; i < combos.length; i++) {
+      var combo = combos[i];
+      var addedClashes = 0;
+      for (var c1 = 0; c1 < combo.length; c1++) {
+        for (var c2 = c1 + 1; c2 < combo.length; c2++) {
+          if (sessionsOverlap(combo[c1], combo[c2])) addedClashes++;
+        }
+        for (var ex = 0; ex < chosen.length; ex++) {
+          if (sessionsOverlap(combo[c1], chosen[ex])) addedClashes++;
+        }
+      }
+      if (curClashes + addedClashes > worstTopClashes()) continue;
+      for (var c3 = 0; c3 < combo.length; c3++) chosen.push(combo[c3]);
+      backtrack(idx + 1, curClashes + addedClashes);
+      chosen.length -= combo.length;
+      if (statesVisited >= MAX_STATES) break;
+    }
+  }
+
+  backtrack(0, baseClashes);
+  solvedPatterns = topResults;
+
+  var zeroClashCount = solvedPatterns.filter(function(p){ return p.clashes === 0; }).length;
+  var statusHtml = "";
+  if (emptyWarnings.length) {
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Filtered out:</strong><ul>' +
+      emptyWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
+  }
+  if (!solvedPatterns.length) {
+    $("solver-status").innerHTML = statusHtml + '<div class="alert alert-err">No patterns could be generated with the current rules.</div>';
+    $("pattern-browser").style.display = "none";
+    return;
+  }
+
+  if (zeroClashCount > 0) {
+    statusHtml += '<div class="alert alert-ok" style="margin-bottom:10px"><strong>Found ' + zeroClashCount + ' clash-free weekly pattern(s)</strong>' +
+      (solvedPatterns.length > zeroClashCount ? ' (showing top ' + solvedPatterns.length + ' ranked options).' : '.') + '</div>';
+  } else {
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule exists</strong> for this combination. Showing the lowest-clash patterns (minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).</div>';
+  }
+  $("solver-status").innerHTML = statusHtml;
+
+  if (plannerState.activePatternIdx >= solvedPatterns.length) plannerState.activePatternIdx = 0;
+  $("pattern-browser").style.display = "block";
+  renderActivePattern();
+}
+
+function renderActivePattern(){
+  if (!solvedPatterns.length) return;
+  var idx = Math.max(0, Math.min(plannerState.activePatternIdx, solvedPatterns.length - 1));
+  plannerState.activePatternIdx = idx;
+  savePlannerState();
+
+  var pat = solvedPatterns[idx];
+  $("pat-idx-lbl").textContent = "Pattern " + (idx + 1) + " of " + solvedPatterns.length;
+  $("btn-pat-prev").disabled = (idx === 0);
+  $("btn-pat-next").disabled = (idx === solvedPatterns.length - 1);
+
+  var clashBadge = pat.clashes === 0
+    ? '<span class="pill-ok">0 Clashes</span>'
+    : '<span class="pill-err">' + pat.clashes + ' Clash' + (pat.clashes > 1 ? 'es' : '') + ' (' + pat.overlapHours + 'h)</span>';
+  $("pat-badges").innerHTML = clashBadge +
+    '<span class="pill-acc">Gap: ' + pat.gapHours + 'h/wk</span>' +
+    '<span class="pill-warn">Class: ' + pat.totalHours + 'h/wk</span>';
+
+  var byDay = {};
+  for (var di = 0; di < DAYS.length; di++) byDay[DAYS[di]] = [];
+  for (var si = 0; si < pat.sessions.length; si++) {
+    var s = pat.sessions[si];
+    if (byDay[s.day]) byDay[s.day].push(s);
+  }
+
+  $("week-grid").innerHTML = DAYS.map(function(d){
+    var list = byDay[d].slice().sort(function(a, b){ return a.start - b.start || a.end - b.end; });
+    var slotsHtml = list.length ? list.map(function(s){
+      var isClash = !!pat.clashIds[s.id];
+      var cls = "p-slot" + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
+      var badges = '<span class="pill-acc">' + esc(s.type) + '</span>';
+      if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
+      if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
+      if (isClash) badges += '<span class="pill-err">Clash</span>';
+      return '<div class="' + cls + '">' +
+        '<div class="ps-time">' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</div>' +
+        '<div class="ps-course">' + esc(s.rawCourse) + '</div>' +
+        '<div class="ps-venue">' + esc(s.venue) + '</div>' +
+        '<div class="ps-meta">' + badges + '</div>' +
+        '</div>';
+    }).join("") : '<div style="font-size:11.5px;color:var(--mu);padding:6px 0">Free day</div>';
+
+    return '<div class="day-col">' +
+      '<div class="day-col-h"><span>' + d.slice(0, 3) + '</span><span>' + list.length + '</span></div>' +
+      '<div class="day-slots">' + slotsHtml + '</div>' +
+      '</div>';
+  }).join("");
+}
+
+/* ==================== TAB SWITCHING & EVENTS ==================== */
+function switchTab(tab){
+  var isPlanner = tab === "planner";
+  $("view-converter").style.display = isPlanner ? "none" : "block";
+  $("view-planner").style.display = isPlanner ? "block" : "none";
+  $("tab-converter").classList.toggle("active", !isPlanner);
+  $("tab-planner").classList.toggle("active", isPlanner);
+  if (isPlanner) refreshPlannerUI();
+}
+
+$("tab-converter").onclick = function(){ switchTab("converter"); };
+$("tab-planner").onclick = function(){ switchTab("planner"); };
+$("btn-go-converter").onclick = function(){ switchTab("converter"); };
+$("btn-load-builtin").onclick = loadBuiltinDataset;
+$("btn-planner-load-builtin").onclick = loadBuiltinDataset;
+
+// Converter events
 var dz = $("dropzone");
 dz.onclick = function(){ $("pdf-input").click(); };
 dz.ondragover = function(ev){ ev.preventDefault(); dz.classList.add("drag"); };
@@ -747,6 +1573,7 @@ $("file-list").onclick = function(ev){
 $("btn-clear-files").onclick = function(){
   loadedFiles = [];
   $("patch-status").innerHTML = "";
+  try { localStorage.removeItem("duce_cached_master_v1"); } catch(e){}
   rebuildMaster();
 };
 $("extra-venues").oninput = function(){
@@ -762,15 +1589,13 @@ $("btn-copy-var").onclick = async function(){
   var text = "var DATA=" + JSON.stringify(currentMaster) + ";";
   try {
     await navigator.clipboard.writeText(text);
-    $("copy-var-lbl").textContent = "Copied!";
-    setTimeout(function(){ $("copy-var-lbl").textContent = "Copy var DATA={...};"; }, 1800);
   } catch (e) {
     $("json-preview").value = text;
     $("json-preview").select();
     document.execCommand("copy");
-    $("copy-var-lbl").textContent = "Copied!";
-    setTimeout(function(){ $("copy-var-lbl").textContent = "Copy var DATA={...};"; }, 1800);
   }
+  $("copy-var-lbl").textContent = "Copied!";
+  setTimeout(function(){ $("copy-var-lbl").textContent = "Copy var DATA={...};"; }, 1800);
 };
 
 $("btn-dl-json").onclick = function(){
@@ -809,6 +1634,160 @@ $("html-patch-input").onchange = async function(){
   setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
   $("patch-status").innerHTML = '<div class="alert alert-ok"><strong>Patched &amp; downloaded:</strong> Updated <code>' + esc(file.name) + '</code> with ' + $("st-sessions").textContent + ' sessions.</div>';
 };
+
+// Planner events
+$("course-filter").oninput = renderCoursePicker;
+
+$("course-picker").onclick = function(ev){
+  var chip = ev.target.closest("[data-course]");
+  if (!chip) return;
+  var code = chip.getAttribute("data-course");
+  var idx = plannerState.selectedCourses.indexOf(code);
+  if (idx === -1) plannerState.selectedCourses.push(code);
+  else plannerState.selectedCourses.splice(idx, 1);
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderCoursePicker();
+  renderRuleCards();
+  runSolver(true);
+};
+
+$("btn-clear-courses").onclick = function(){
+  plannerState.selectedCourses = [];
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderCoursePicker();
+  renderRuleCards();
+  runSolver(true);
+};
+
+$("rule-cards").onclick = function(ev){
+  var rmBtn = ev.target.closest("[data-rm-course]");
+  if (!rmBtn) return;
+  var code = rmBtn.getAttribute("data-rm-course");
+  plannerState.selectedCourses = plannerState.selectedCourses.filter(function(c){ return c !== code; });
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderCoursePicker();
+  renderRuleCards();
+  runSolver(true);
+};
+
+$("rule-cards").onchange = function(ev){
+  var mKey = ev.target.getAttribute("data-rule-mode");
+  var gKey = ev.target.getAttribute("data-rule-grp");
+  if (mKey) {
+    if (!plannerState.rules[mKey]) plannerState.rules[mKey] = { mode: "all", group: "any" };
+    plannerState.rules[mKey].mode = ev.target.value;
+  } else if (gKey) {
+    if (!plannerState.rules[gKey]) plannerState.rules[gKey] = { mode: "all", group: "any" };
+    plannerState.rules[gKey].group = ev.target.value;
+  } else {
+    return;
+  }
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  runSolver(true);
+};
+
+// Populate manual seminar hours
+(function initManualHours(){
+  var sh = "", eh = "";
+  for (var h = 7; h <= 19; h++) sh += '<option value="' + h + '">' + pad2(h) + ':00</option>';
+  for (var h2 = 8; h2 <= 20; h2++) eh += '<option value="' + h2 + '">' + pad2(h2) + ':00</option>';
+  $("mn-start").innerHTML = sh;
+  $("mn-end").innerHTML = eh;
+  $("mn-start").value = "10";
+  $("mn-end").value = "11";
+  $("mn-start").onchange = function(){
+    var sv = parseInt(this.value, 10);
+    if (parseInt($("mn-end").value, 10) <= sv) $("mn-end").value = String(sv + 1);
+  };
+})();
+
+$("btn-add-manual").onclick = function(){
+  var c = ($("mn-course").value || "").trim().toUpperCase();
+  if (!c) { $("mn-course").focus(); return; }
+  var st = parseInt($("mn-start").value, 10);
+  var en = parseInt($("mn-end").value, 10);
+  if (en <= st) en = st + 1;
+  plannerState.manualSessions.push({
+    id: "man_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    course: c,
+    type: $("mn-type").value,
+    day: $("mn-day").value,
+    start: st,
+    end: en,
+    venue: ($("mn-venue").value || "").trim() || "TBD"
+  });
+  $("mn-course").value = "";
+  $("mn-venue").value = "";
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderManualList();
+  runSolver(true);
+};
+
+$("manual-list").onclick = function(ev){
+  var btn = ev.target.closest("[data-rm-manual]");
+  if (!btn) return;
+  var id = btn.getAttribute("data-rm-manual");
+  plannerState.manualSessions = plannerState.manualSessions.filter(function(m){ return m.id !== id; });
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderManualList();
+  runSolver(true);
+};
+
+$("btn-solve").onclick = function(){ runSolver(false); };
+$("btn-pat-prev").onclick = function(){
+  if (plannerState.activePatternIdx > 0) {
+    plannerState.activePatternIdx--;
+    renderActivePattern();
+  }
+};
+$("btn-pat-next").onclick = function(){
+  if (plannerState.activePatternIdx < solvedPatterns.length - 1) {
+    plannerState.activePatternIdx++;
+    renderActivePattern();
+  }
+};
+
+$("btn-copy-schedule").onclick = async function(){
+  if (!solvedPatterns.length) return;
+  var pat = solvedPatterns[plannerState.activePatternIdx];
+  var lines = ["DUCE Weekly Schedule (Pattern " + (plannerState.activePatternIdx + 1) + ", " + pat.clashes + " clashes, " + pat.gapHours + "h gap)"];
+  DAYS.forEach(function(d){
+    var items = pat.sessions.filter(function(s){ return s.day === d; }).sort(function(a,b){ return a.start - b.start; });
+    if (items.length) {
+      lines.push("\n" + d + ":");
+      items.forEach(function(s){
+        lines.push("  " + pad2(s.start) + ":00-" + pad2(s.end) + ":00 | " + s.rawCourse + " (" + s.type + ") @ " + s.venue + (pat.clashIds[s.id] ? " [CLASH]" : ""));
+      });
+    }
+  });
+  var txt = lines.join("\n");
+  try {
+    await navigator.clipboard.writeText(txt);
+    $("copy-sch-lbl").textContent = "Copied!";
+    setTimeout(function(){ $("copy-sch-lbl").textContent = "Copy Schedule"; }, 1800);
+  } catch(e){}
+};
+
+// Restore previously cached timetable data if available
+(function restoreCachedData(){
+  var cached = loadLS("duce_cached_master_v1", null);
+  if (cached && cached.data && countMasterSessions(cached.data) > 0) {
+    loadedFiles = [{
+      id: "cached_session",
+      name: (cached.label || "Saved Timetable") + " (Cached)",
+      kind: "json",
+      data: cached.data,
+      error: null
+    }];
+    rebuildMaster();
+  }
+})();
 
 // PWA Install prompt
 var deferredPrompt = null;
