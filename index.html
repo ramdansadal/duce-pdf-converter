@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>DUCE Timetable PDF Converter</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1B202E">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{
+  --bg:#f4f5f8;--card:#ffffff;--tx:#171a1f;--mu:#646d7a;--bd:#d7dde6;--bd-light:#eef2f6;
+  --free:#118347;--freebg:#e5f7ed;--free-bd:#aee8c8;
+  --busy:#c42e24;--busybg:#fdeeed;--busy-bd:#f6bebb;
+  --acc:#2456d6;--acc-bg:#ecf2ff;--acc-bd:#b7ccff;
+  --warn:#b36b00;--warn-bg:#fdf5e6;--warn-bd:#f7dca8;
+  --shadow:0 8px 24px rgba(18,28,45,0.07);
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0f1115;--card:#181b20;--tx:#eaedf1;--mu:#949fad;--bd:#272d36;--bd-light:#1f232b;
+    --free:#44d487;--freebg:#122c1f;--free-bd:#1b4c34;
+    --busy:#ff7a6d;--busybg:#341a17;--busy-bd:#572620;
+    --acc:#7aa5ff;--acc-bg:#162447;--acc-bd:#294680;
+    --warn:#f0ad4e;--warn-bg:#2d2315;--warn-bd:#5c4728;
+    --shadow:0 12px 32px rgba(0,0,0,0.45);
+  }
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;padding:0;background:var(--bg);color:var(--tx);
+  font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  -webkit-tap-highlight-color:transparent;
+}
+.wrap{max-width:740px;margin:0 auto;padding:14px 12px 36px 12px}
+.svg-ic{display:inline-block;vertical-align:-2px;stroke:currentColor;flex:none}
+
+/* Header */
+.hero{
+  background:linear-gradient(135deg,#1b2338 0%,#2456d6 100%);
+  color:#ffffff;border-radius:18px;padding:16px;margin-bottom:12px;
+  box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.hero-left{display:flex;align-items:center;gap:12px}
+.hero-icon{
+  width:46px;height:46px;border-radius:13px;background:rgba(255,255,255,0.16);
+  border:1px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center;flex:none;
+}
+.hero-title{font-size:18px;font-weight:800;letter-spacing:-0.2px}
+.hero-sub{font-size:12.5px;color:rgba(255,255,255,0.84);margin-top:2px}
+.btn-install{
+  font:inherit;font-size:12.5px;font-weight:700;padding:7px 12px;border-radius:10px;
+  border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);
+  color:#ffffff;cursor:pointer;display:none;align-items:center;gap:6px;
+}
+
+/* Cards */
+.card{
+  background:var(--card);border:1px solid var(--bd);border-radius:16px;
+  padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.03);
+}
+.card-h{
+  font-size:14.5px;font-weight:750;margin:0 0 10px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.card-h-title{display:inline-flex;align-items:center;gap:7px;color:var(--tx)}
+.step-badge{
+  font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;
+  background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-bd);
+}
+
+/* Dropzone */
+.dropzone{
+  border:2px dashed var(--bd);border-radius:14px;padding:22px 14px;text-align:center;
+  background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s;
+}
+.dropzone.drag{border-color:var(--acc);background:var(--acc-bg)}
+.dz-ic{color:var(--acc);margin-bottom:6px}
+.dz-title{font-weight:700;font-size:14.5px;margin-bottom:3px}
+.dz-sub{font-size:12.5px;color:var(--mu)}
+input[type="file"]{display:none}
+
+/* File List */
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.file-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 10px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);font-size:13px;
+}
+.file-info{min-width:0;flex:1}
+.file-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta{font-size:11.5px;color:var(--mu);margin-top:1px}
+.pill-ok{
+  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
+  background:var(--freebg);color:var(--free);border:1px solid var(--free-bd);white-space:nowrap;
+}
+.pill-err{
+  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
+  background:var(--busybg);color:var(--busy);border:1px solid var(--busy-bd);white-space:nowrap;
+}
+.icon-btn{
+  background:transparent;border:none;color:var(--mu);cursor:pointer;padding:4px;
+  border-radius:8px;display:flex;align-items:center;justify-content:center;
+}
+.icon-btn:hover{color:var(--busy);background:var(--busybg)}
+
+/* Stats Grid */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+@media (max-width:520px){.stats{grid-template-columns:repeat(2,1fr)}}
+.stat-box{
+  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:10px;text-align:center;
+}
+.stat-val{font-size:20px;font-weight:800;color:var(--acc);line-height:1.15}
+.stat-val.warn{color:var(--warn)}
+.stat-val.ok{color:var(--free)}
+.stat-lbl{font-size:11.5px;color:var(--mu);margin-top:3px;font-weight:600}
+
+/* Action Buttons */
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn{
+  font:inherit;font-size:13px;font-weight:700;padding:9px 13px;border-radius:11px;
+  border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,background .15s;
+}
+.btn:active{opacity:0.8}
+.btn-primary{background:var(--acc);border-color:var(--acc);color:#ffffff}
+.btn-success{background:var(--free);border-color:var(--free);color:#ffffff}
+.btn-sm{padding:6px 10px;font-size:12px;border-radius:9px}
+.btn:disabled{opacity:0.45;cursor:not-allowed}
+
+/* Alerts & Diagnostics */
+.alert{
+  border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:10px;
+}
+.alert-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--tx)}
+.alert-ok{background:var(--freebg);border:1px solid var(--free-bd);color:var(--tx)}
+.alert ul{margin:6px 0 0 18px;padding:0}
+.alert li{margin-bottom:3px}
+
+/* Code / JSON Preview & Custom Venues */
+.toggle-row{
+  display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--mu);margin:8px 0;
+}
+.input-txt, select.sel{
+  font:inherit;font-size:13px;padding:8px 10px;border-radius:10px;
+  border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%;
+}
+textarea.code-out{
+  width:100%;height:150px;font:12px/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;
+  padding:10px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);
+  color:var(--tx);resize:vertical;margin-top:8px;
+}
+
+/* Schedule Preview Table */
+.preview-controls{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.preview-controls > *{flex:1;min-width:140px}
+.slot-list{display:flex;flex-direction:column;gap:5px}
+.slot-row{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:7px 10px;border-radius:9px;font-size:13px;border:1px solid var(--bd-light);background:var(--bg);
+}
+.slot-time{font-weight:700;font-variant-numeric:tabular-nums;color:var(--mu);white-space:nowrap}
+.slot-course{font-weight:650;text-align:right}
+.slot-type{font-size:11.5px;color:var(--mu);font-weight:500}
+.empty-msg{font-size:13px;color:var(--mu);text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-left">
+      <div class="hero-icon">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15h6"/><path d="M12 18v-6"/></svg>
+      </div>
+      <div>
+        <div class="hero-title">DUCE Timetable PDF Converter</div>
+        <div class="hero-sub">Convert official DUCE PDFs into app-ready JSON locally &amp; offline</div>
+      </div>
+    </div>
+    <button type="button" class="btn-install" id="btn-install">
+      <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="m9 11 3 3 3-3M12 6v8"/></svg>
+      <span>Install App</span>
+    </button>
+  </header>
+
+  <!-- Step 1: Select PDFs -->
+  <section class="card">
+    <div class="card-h">
+      <span class="card-h-title"><span class="step-badge">STEP 1</span> Upload Timetable PDF(s)</span>
+      <button type="button" class="btn btn-sm" id="btn-clear-files" style="display:none">Clear All</button>
+    </div>
+    <div class="dropzone" id="dropzone">
+      <div class="dz-ic">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      </div>
+      <div class="dz-title">Tap to select or drop DUCE PDF files here</div>
+      <div class="dz-sub">Select Science, Humanities, Education, and/or Postgraduate PDFs together</div>
+      <input type="file" id="pdf-input" accept=".pdf,application/pdf" multiple>
+    </div>
+
+    <div class="file-list" id="file-list"></div>
+
+    <details style="margin-top:10px">
+      <summary style="font-size:12.5px;font-weight:650;color:var(--mu);cursor:pointer">Extra Canonical Venues (optional)</summary>
+      <div style="margin-top:6px">
+        <input type="text" class="input-txt" id="extra-venues" placeholder="Comma-separated extra venues if DUCE adds new rooms...">
+      </div>
+    </details>
+  </section>
+
+  <!-- Step 2: Results & Export -->
+  <section class="card" id="result-card" style="display:none">
+    <div class="card-h">
+      <span class="card-h-title"><span class="step-badge">STEP 2</span> Export &amp; Patch App</span>
+      <label class="toggle-row" style="margin:0;cursor:pointer">
+        <input type="checkbox" id="chk-pretty"> Pretty JSON
+      </label>
+    </div>
+
+    <div class="stats">
+      <div class="stat-box"><div class="stat-val" id="st-files">0</div><div class="stat-lbl">PDF Files</div></div>
+      <div class="stat-box"><div class="stat-val ok" id="st-sessions">0</div><div class="stat-lbl">Unique Sessions</div></div>
+      <div class="stat-box"><div class="stat-val" id="st-venues">0</div><div class="stat-lbl">Venues Covered</div></div>
+      <div class="stat-box"><div class="stat-val warn" id="st-overlaps">0</div><div class="stat-lbl">Time Clashes</div></div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-primary" id="btn-copy-var">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+        <span id="copy-var-lbl">Copy var DATA={...};</span>
+      </button>
+      <button type="button" class="btn" id="btn-dl-json">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>Download data.json</span>
+      </button>
+      <button type="button" class="btn btn-success" id="btn-patch-html">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Patch index.html</span>
+      </button>
+      <input type="file" id="html-patch-input" accept=".html,text/html">
+    </div>
+
+    <div id="patch-status"></div>
+    <div id="diag-box"></div>
+
+    <textarea class="code-out" id="json-preview" readonly spellcheck="false"></textarea>
+  </section>
+
+  <!-- Step 3: Schedule Preview -->
+  <section class="card" id="preview-card" style="display:none">
+    <div class="card-h">
+      <span class="card-h-title"><span class="step-badge">STEP 3</span> Inspect Converted Schedule</span>
+    </div>
+    <div class="preview-controls">
+      <select class="sel" id="pv-venue"></select>
+      <select class="sel" id="pv-day">
+        <option value="Monday">Monday</option>
+        <option value="Tuesday">Tuesday</option>
+        <option value="Wednesday">Wednesday</option>
+        <option value="Thursday">Thursday</option>
+        <option value="Friday">Friday</option>
+      </select>
+    </div>
+    <div class="slot-list" id="pv-slots"></div>
+  </section>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+var BASE_VENUES = [
+  "BIOLOGY LAB I", "BIOLOGY LAB II", "CHEM LAB", "COMP LAB - GIS", "COMP LAB - SC",
+  "COMPUTER LAB 106", "DUCE LRA", "DUCE LRB", "DUCE LRC", "DUCE LRD", "DUCE LRE",
+  "DUCE/MTR", "DUCE/SR/1", "DUCE/SR/2", "DUCE/SR/3", "FRENCH LAB", "L HALL",
+  "N L TH A", "N L TH B", "N L TH C", "PHYSICS LAB", "SEMINAR ROOM 201",
+  "SEMINAR ROOM 207", "SEMINAR ROOM 209", "SEMINAR ROOM 309"
+];
+var VENUE_NORM = {
+  "FRENCH- LAB": "FRENCH LAB",
+  "FRENCH-LAB": "FRENCH LAB",
+  "FRENCH LAB": "FRENCH LAB"
+};
+var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+var TYPES = ["Lecture", "Tutorial", "Practicals", "Seminar", "Short Course", "Reserved"];
+
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){
+  return String(s).replace(/[&<>"']/g, function(ch){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch];
+  });
+}
+function pad2(h){ return (h < 10 ? "0" : "") + h; }
+
+var loadedFiles = []; // { id, name, bytes, sessions, unmatched, error }
+var currentMaster = null;
+
+try {
+  var savedExtra = localStorage.getItem("duce_extra_venues");
+  if (savedExtra) $("extra-venues").value = savedExtra;
+} catch(e){}
+
+function getCanonicalVenues(){
+  var raw = ($("extra-venues").value || "").split(",");
+  var set = new Set(BASE_VENUES);
+  raw.forEach(function(item){
+    var clean = item.trim().toUpperCase();
+    if (clean) set.add(clean);
+  });
+  return Array.from(set);
+}
+
+async function inflateZlib(uint8){
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("This browser does not support DecompressionStream API.");
+  }
+  var ds = new DecompressionStream("deflate");
+  var writer = ds.writable.getWriter();
+  var wp = writer.write(uint8).then(function(){ return writer.close(); }).catch(function(){});
+  var reader = ds.readable.getReader();
+  var chunks = [];
+  var totalLen = 0;
+  while (true) {
+    var res = await reader.read();
+    if (res.done) break;
+    chunks.push(res.value);
+    totalLen += res.value.length;
+  }
+  await wp;
+  var merged = new Uint8Array(totalLen);
+  var offset = 0;
+  for (var i = 0; i < chunks.length; i++) {
+    merged.set(chunks[i], offset);
+    offset += chunks[i].length;
+  }
+  return bytesToLatin1(merged);
+}
+
+function bytesToLatin1(u8){
+  var parts = [];
+  var chunkSize = 32768;
+  for (var i = 0; i < u8.length; i += chunkSize) {
+    parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize)));
+  }
+  return parts.join("");
+}
+
+function latin1ToBytes(str){
+  var u8 = new Uint8Array(str.length);
+  for (var i = 0; i < str.length; i++) u8[i] = str.charCodeAt(i) & 0xff;
+  return u8;
+}
+
+function extractPdfStrings(text){
+  var re = /\(((?:\\.|[^\\)])*)\)/g;
+  var m, out = "";
+  while ((m = re.exec(text)) !== null) out += m[1];
+  return out.replace(/\\\(/g, "(").replace(/\\\)/g, ")").replace(/\\\\/g, "\\");
+}
+
+async function getPageStreams(u8){
+  var raw = bytesToLatin1(u8);
+  var kidsMatches = Array.from(raw.matchAll(/\/Kids\s*\[([\s\S]*?)\]/g));
+  var allKids = [];
+  for (var i = 0; i < kidsMatches.length; i++) {
+    var refs = Array.from(kidsMatches[i][1].matchAll(/(\d+)\s+\d+\s+R/g));
+    for (var j = 0; j < refs.length; j++) allKids.push(refs[j][1]);
+  }
+  var streams = [];
+  for (var kIdx = 0; kIdx < allKids.length; kIdx++) {
+    var k = allKids[kIdx];
+    var m = raw.match(new RegExp("\\b" + k + "\\s+\\d+\\s+obj[\\s\\S]*?\\bendobj"));
+    if (!m) continue;
+    var cm = m[0].match(/\/Contents\s+(\d+)\s+\d+\s+R/);
+    if (!cm) continue;
+    var hdrRe = new RegExp("\\b" + cm[1] + "\\s+\\d+\\s+obj([\\s\\S]*?)stream(?:\\r\\n|\\n|\\r)");
+    var hm = raw.match(hdrRe);
+    if (!hm) continue;
+    var dict = hm[1];
+    var startPos = hm.index + hm[0].length;
+    var streamLen = null;
+    var directLen = dict.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/);
+    if (directLen) {
+      streamLen = parseInt(directLen[1], 10);
+    } else {
+      var refLen = dict.match(/\/Length\s+(\d+)\s+\d+\s+R/);
+      if (refLen) {
+        var lm = raw.match(new RegExp("\\b" + refLen[1] + "\\s+\\d+\\s+obj\\s*(\\d+)\\s*endobj"));
+        if (lm) streamLen = parseInt(lm[1], 10);
+      }
+    }
+    var streamStr;
+    if (streamLen !== null) {
+      streamStr = raw.slice(startPos, startPos + streamLen);
+    } else {
+      var endPos = raw.indexOf("endstream", startPos);
+      streamStr = raw.slice(startPos, endPos).replace(/(?:\r\n|\n|\r)$/, "");
+    }
+    var isFlate = /\/FlateDecode/.test(dict);
+    if (isFlate) {
+      try {
+        streams.push(await inflateZlib(latin1ToBytes(streamStr)));
+      } catch (e) {
+        streams.push(streamStr);
+      }
+    } else {
+      streams.push(streamStr);
+    }
+  }
+  return streams;
+}
+
+async function parsePdfBytes(u8, canonicalVenues){
+  var streams = await getPageStreams(u8);
+  if (!streams.length) throw new Error("No PDF page content streams found.");
+  var allSessions = [];
+  var unmatched = [];
+  var sortedVenues = canonicalVenues.slice().sort(function(a, b){ return b.length - a.length; });
+
+  for (var pIdx = 0; pIdx < streams.length; pIdx++) {
+    var s = streams[pIdx];
+    var divSet = new Set();
+    var divMatches = Array.from(s.matchAll(/(\d+)\s+118\s+m\s+(\d+)\s+6482\s+l\s+S/g));
+    for (var dm = 0; dm < divMatches.length; dm++) {
+      if (divMatches[dm][1] === divMatches[dm][2]) {
+        divSet.add(parseInt(divMatches[dm][1], 10) * 0.12);
+      }
+    }
+    var divs = Array.from(divSet).sort(function(a, b){ return a - b; });
+    var btBlocks = Array.from(s.matchAll(/BT([\s\S]*?)ET/g));
+
+    var dayLabels = [];
+    for (var bi = 0; bi < btBlocks.length; bi++) {
+      var t = extractPdfStrings(btBlocks[bi][1]);
+      for (var di = 0; di < DAYS.length; di++) {
+        if (t.indexOf(DAYS[di]) !== -1) {
+          var tmD = btBlocks[bi][1].match(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
+          if (tmD && parseFloat(tmD[6]) < 70) {
+            dayLabels.push([DAYS[di], parseFloat(tmD[5])]);
+          }
+        }
+      }
+    }
+    dayLabels.sort(function(a, b){ return a[1] - b[1]; });
+
+    var bands = [];
+    for (var k = 0; k < divs.length - 1; k++) {
+      if (divs[k] >= 55.0 && divs[k + 1] - divs[k] > 40.0) bands.push([divs[k], divs[k + 1]]);
+    }
+    var bandDayMap = [];
+    for (var bi2 = 0; bi2 < bands.length; bi2++) {
+      var bMin = bands[bi2][0], bMax = bands[bi2][1];
+      var matchedDay = null;
+      for (var dl = 0; dl < dayLabels.length; dl++) {
+        if (bMin - 20 <= dayLabels[dl][1] && dayLabels[dl][1] <= bMax + 20) {
+          matchedDay = dayLabels[dl][0];
+          break;
+        }
+      }
+      if (matchedDay) bandDayMap.push([bMin, bMax, matchedDay]);
+    }
+
+    for (var bIdx = 0; bIdx < btBlocks.length; bIdx++) {
+      var b = btBlocks[bIdx];
+      var bText = b[1];
+      var tm = bText.match(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
+      if (!tm) continue;
+      var e = parseFloat(tm[5]), f = parseFloat(tm[6]);
+      if (f < 75 || f > 750 || e < 75) continue;
+
+      var sessionDay = null;
+      for (var bm = 0; bm < bandDayMap.length; bm++) {
+        if (bandDayMap[bm][0] <= e && e <= bandDayMap[bm][1]) {
+          sessionDay = bandDayMap[bm][2];
+          break;
+        }
+      }
+      if (!sessionDay && bandDayMap.length) {
+        var bestDist = Infinity;
+        for (var bm2 = 0; bm2 < bandDayMap.length; bm2++) {
+          var dist = Math.min(Math.abs(e - bandDayMap[bm2][0]), Math.abs(e - bandDayMap[bm2][1]));
+          if (dist < bestDist) { bestDist = dist; sessionDay = bandDayMap[bm2][2]; }
+        }
+      }
+      if (!sessionDay) continue;
+
+      var preText = s.slice(Math.max(0, b.index - 300), b.index);
+      var rects = Array.from(preText.matchAll(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+re/g));
+      if (!rects.length) continue;
+
+      var h = parseFloat(rects[rects.length - 1][4]);
+      var dur = Math.round(h / 449.0);
+      if (dur < 1) dur = 1;
+      var startHr = Math.round(7 + (f - 80.88) / 53.88);
+      var endHr = startHr + dur;
+
+      var lines = [];
+      var rawLines = bText.split("T*");
+      for (var li = 0; li < rawLines.length; li++) {
+        var lineStr = extractPdfStrings(rawLines[li]).trim();
+        if (lineStr) lines.push(lineStr);
+      }
+      if (!lines.length || lines.some(function(x){ return x.indexOf("published") !== -1 || x.indexOf("continued") !== -1; })) continue;
+
+      var venue = null, stype = "Lecture", course = "";
+      if (lines.length === 2 && lines[1] === "RESERVED") {
+        for (var vi = 0; vi < canonicalVenues.length; vi++) {
+          var cv = canonicalVenues[vi];
+          if (cv === lines[0] || VENUE_NORM[lines[0]] === cv) {
+            venue = cv; stype = "Reserved"; course = "RESERVED"; break;
+          }
+        }
+      } else {
+        var contentLines = lines;
+        if (TYPES.indexOf(lines[0]) !== -1) {
+          stype = lines[0];
+          contentLines = lines.slice(1);
+        }
+        for (var sv = 0; sv < sortedVenues.length; sv++) {
+          var vCand = sortedVenues[sv];
+          for (var ci = 1; ci <= contentLines.length; ci++) {
+            var cand = contentLines.slice(0, ci).join(" ");
+            var candNorm = VENUE_NORM[cand] || cand;
+            if (candNorm === vCand) {
+              venue = vCand;
+              course = contentLines.slice(ci).join(" ").trim();
+              break;
+            }
+          }
+          if (venue) break;
+        }
+      }
+
+      if (venue) {
+        course = course.replace(/\\/g, "").trim();
+        if (course === "CL106 (A B.A") course = "CL106 (A) B.A";
+        else if ((course.match(/\(/g) || []).length > (course.match(/\)/g) || []).length) course += ")";
+        allSessions.push([venue, sessionDay, startHr, endHr, stype, course]);
+      } else {
+        var joined = lines.join(" | ");
+        if (joined.indexOf("DAR ES SALAAM") === -1 && joined.indexOf("TEACHING TIMETABLE") === -1) {
+          unmatched.push(sessionDay + " " + pad2(startHr) + ":00 — " + joined);
+        }
+      }
+    }
+  }
+  return { sessions: allSessions, unmatched: unmatched };
+}
+
+async function reparseAllFiles(){
+  var venues = getCanonicalVenues();
+  for (var i = 0; i < loadedFiles.length; i++) {
+    var item = loadedFiles[i];
+    try {
+      var res = await parsePdfBytes(item.bytes, venues);
+      item.sessions = res.sessions;
+      item.unmatched = res.unmatched;
+      item.error = null;
+    } catch (err) {
+      item.sessions = [];
+      item.unmatched = [];
+      item.error = err.message || "Parse failed";
+    }
+  }
+  rebuildMaster();
+}
+
+function rebuildMaster(){
+  renderFileList();
+  if (!loadedFiles.length) {
+    $("result-card").style.display = "none";
+    $("preview-card").style.display = "none";
+    currentMaster = null;
+    return;
+  }
+
+  var venues = getCanonicalVenues().sort();
+  var master = {};
+  for (var vi = 0; vi < venues.length; vi++) {
+    master[venues[vi]] = {};
+    for (var di = 0; di < DAYS.length; di++) master[venues[vi]][DAYS[di]] = [];
+  }
+
+  var allUnmatched = [];
+  for (var fi = 0; fi < loadedFiles.length; fi++) {
+    var fItem = loadedFiles[fi];
+    for (var si = 0; si < fItem.sessions.length; si++) {
+      var sess = fItem.sessions[si];
+      var v = sess[0], d = sess[1], entry = [sess[2], sess[3], sess[4], sess[5]];
+      var list = master[v][d];
+      var dup = list.some(function(x){
+        return x[0] === entry[0] && x[1] === entry[1] && x[2] === entry[2] && x[3] === entry[3];
+      });
+      if (!dup) list.push(entry);
+    }
+    for (var ui = 0; ui < fItem.unmatched.length; ui++) {
+      allUnmatched.push(fItem.name + ": " + fItem.unmatched[ui]);
+    }
+  }
+
+  var totalSessions = 0;
+  var coveredVenues = 0;
+  var overlaps = [];
+
+  for (var vi2 = 0; vi2 < venues.length; vi2++) {
+    var vn = venues[vi2];
+    var vHas = false;
+    for (var di2 = 0; di2 < DAYS.length; di2++) {
+      var dn = DAYS[di2];
+      var dayList = master[vn][dn];
+      dayList.sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+      totalSessions += dayList.length;
+      if (dayList.length) vHas = true;
+      for (var i1 = 0; i1 < dayList.length; i1++) {
+        for (var i2 = i1 + 1; i2 < dayList.length; i2++) {
+          var s1 = dayList[i1], s2 = dayList[i2];
+          if (Math.max(s1[0], s2[0]) < Math.min(s1[1], s2[1])) {
+            overlaps.push(vn + " (" + dn + " " + pad2(s1[0]) + ":00–" + pad2(s1[1]) + ":00 " + s1[3] + " vs " + pad2(s2[0]) + ":00–" + pad2(s2[1]) + ":00 " + s2[3] + ")");
+          }
+        }
+      }
+    }
+    if (vHas) coveredVenues++;
+  }
+
+  currentMaster = master;
+  $("st-files").textContent = String(loadedFiles.length);
+  $("st-sessions").textContent = String(totalSessions);
+  $("st-venues").textContent = coveredVenues + "/" + venues.length;
+  $("st-overlaps").textContent = String(overlaps.length);
+
+  updateJsonText();
+
+  var diagHtml = "";
+  if (overlaps.length || allUnmatched.length) {
+    diagHtml += '<div class="alert alert-warn">';
+    if (overlaps.length) {
+      diagHtml += '<strong>Same-venue time overlaps detected (' + overlaps.length + '):</strong><ul>' +
+        overlaps.map(function(o){ return '<li>' + esc(o) + '</li>'; }).join("") + '</ul>';
+    }
+    if (allUnmatched.length) {
+      diagHtml += '<div style="margin-top:6px"><strong>Unrecognized venue blocks (' + allUnmatched.length + '):</strong><ul>' +
+        allUnmatched.slice(0, 15).map(function(u){ return '<li>' + esc(u) + '</li>'; }).join("") + '</ul></div>';
+    }
+    diagHtml += '</div>';
+  } else if (totalSessions > 0) {
+    diagHtml = '<div class="alert alert-ok"><strong>Clean conversion:</strong> Zero same-venue clashes and zero unrecognized venue blocks.</div>';
+  }
+  $("diag-box").innerHTML = diagHtml;
+
+  $("result-card").style.display = "block";
+  $("preview-card").style.display = "block";
+
+  var prevSel = $("pv-venue").value;
+  $("pv-venue").innerHTML = venues.map(function(v){ return '<option value="' + esc(v) + '">' + esc(v) + '</option>'; }).join("");
+  if (prevSel && venues.indexOf(prevSel) !== -1) $("pv-venue").value = prevSel;
+  renderSchedulePreview();
+}
+
+function updateJsonText(){
+  if (!currentMaster) return;
+  $("json-preview").value = $("chk-pretty").checked
+    ? JSON.stringify(currentMaster, null, 2)
+    : JSON.stringify(currentMaster);
+}
+
+function renderFileList(){
+  $("btn-clear-files").style.display = loadedFiles.length ? "inline-flex" : "none";
+  if (!loadedFiles.length) {
+    $("file-list").innerHTML = "";
+    return;
+  }
+  $("file-list").innerHTML = loadedFiles.map(function(item){
+    var badge = item.error
+      ? '<span class="pill-err">' + esc(item.error) + '</span>'
+      : '<span class="pill-ok">' + item.sessions.length + ' sessions</span>';
+    return '<div class="file-item">' +
+      '<div class="file-info"><div class="file-name">' + esc(item.name) + '</div>' +
+      '<div class="file-meta">' + (item.bytes.length / 1024).toFixed(1) + ' KB</div></div>' +
+      badge +
+      '<button type="button" class="icon-btn" data-rm="' + item.id + '" title="Remove">' +
+      '<svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+      '</button></div>';
+  }).join("");
+}
+
+function renderSchedulePreview(){
+  if (!currentMaster) return;
+  var v = $("pv-venue").value;
+  var d = $("pv-day").value;
+  var list = (currentMaster[v] && currentMaster[v][d]) || [];
+  if (!list.length) {
+    $("pv-slots").innerHTML = '<div class="empty-msg">No classes scheduled in ' + esc(v) + ' on ' + esc(d) + '.</div>';
+    return;
+  }
+  $("pv-slots").innerHTML = list.map(function(s){
+    return '<div class="slot-row">' +
+      '<span class="slot-time">' + pad2(s[0]) + ':00 &ndash; ' + pad2(s[1]) + ':00</span>' +
+      '<span class="slot-course">' + esc(s[3]) + ' <span class="slot-type">(' + esc(s[2]) + ')</span></span>' +
+      '</div>';
+  }).join("");
+}
+
+async function handleFiles(fileList){
+  var venues = getCanonicalVenues();
+  for (var i = 0; i < fileList.length; i++) {
+    var file = fileList[i];
+    if (!file.name.toLowerCase().endsWith(".pdf") && file.type !== "application/pdf") continue;
+    var buf = new Uint8Array(await file.arrayBuffer());
+    var id = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7);
+    var existingIdx = loadedFiles.findIndex(function(x){ return x.name === file.name; });
+    var rec = { id: id, name: file.name, bytes: buf, sessions: [], unmatched: [], error: null };
+    try {
+      var res = await parsePdfBytes(buf, venues);
+      rec.sessions = res.sessions;
+      rec.unmatched = res.unmatched;
+    } catch (err) {
+      rec.error = err.message || "Parse failed";
+    }
+    if (existingIdx !== -1) loadedFiles[existingIdx] = rec;
+    else loadedFiles.push(rec);
+  }
+  rebuildMaster();
+}
+
+// Event bindings
+var dz = $("dropzone");
+dz.onclick = function(){ $("pdf-input").click(); };
+dz.ondragover = function(ev){ ev.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = function(){ dz.classList.remove("drag"); };
+dz.ondrop = function(ev){
+  ev.preventDefault();
+  dz.classList.remove("drag");
+  if (ev.dataTransfer && ev.dataTransfer.files.length) handleFiles(ev.dataTransfer.files);
+};
+$("pdf-input").onchange = function(){
+  if (this.files && this.files.length) handleFiles(this.files);
+  this.value = "";
+};
+$("file-list").onclick = function(ev){
+  var btn = ev.target.closest("[data-rm]");
+  if (!btn) return;
+  var rmId = btn.getAttribute("data-rm");
+  loadedFiles = loadedFiles.filter(function(x){ return x.id !== rmId; });
+  rebuildMaster();
+};
+$("btn-clear-files").onclick = function(){
+  loadedFiles = [];
+  $("patch-status").innerHTML = "";
+  rebuildMaster();
+};
+$("extra-venues").oninput = function(){
+  try { localStorage.setItem("duce_extra_venues", this.value); } catch(e){}
+  if (loadedFiles.length) reparseAllFiles();
+};
+$("chk-pretty").onchange = updateJsonText;
+$("pv-venue").onchange = renderSchedulePreview;
+$("pv-day").onchange = renderSchedulePreview;
+
+$("btn-copy-var").onclick = async function(){
+  if (!currentMaster) return;
+  var text = "var DATA=" + JSON.stringify(currentMaster) + ";";
+  try {
+    await navigator.clipboard.writeText(text);
+    $("copy-var-lbl").textContent = "Copied!";
+    setTimeout(function(){ $("copy-var-lbl").textContent = "Copy var DATA={...};"; }, 1800);
+  } catch (e) {
+    $("json-preview").value = text;
+    $("json-preview").select();
+    document.execCommand("copy");
+    $("copy-var-lbl").textContent = "Copied!";
+    setTimeout(function(){ $("copy-var-lbl").textContent = "Copy var DATA={...};"; }, 1800);
+  }
+};
+
+$("btn-dl-json").onclick = function(){
+  if (!currentMaster) return;
+  var txt = $("chk-pretty").checked ? JSON.stringify(currentMaster, null, 2) : JSON.stringify(currentMaster);
+  var blob = new Blob([txt], { type: "application/json" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "duce-data.json";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+};
+
+$("btn-patch-html").onclick = function(){
+  if (!currentMaster) return;
+  $("html-patch-input").click();
+};
+
+$("html-patch-input").onchange = async function(){
+  if (!this.files || !this.files.length || !currentMaster) return;
+  var file = this.files[0];
+  this.value = "";
+  var html = await file.text();
+  var re = /var DATA=\{[\s\S]*?\};/;
+  if (!re.test(html)) {
+    $("patch-status").innerHTML = '<div class="alert alert-warn">Could not find <code>var DATA={...};</code> inside the selected HTML file.</div>';
+    return;
+  }
+  var jsonStr = JSON.stringify(currentMaster);
+  var patched = html.replace(re, function(){ return "var DATA=" + jsonStr + ";"; });
+  var blob = new Blob([patched], { type: "text/html" });
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = file.name || "index.html";
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1500);
+  $("patch-status").innerHTML = '<div class="alert alert-ok"><strong>Patched &amp; downloaded:</strong> Updated <code>' + esc(file.name) + '</code> with ' + $("st-sessions").textContent + ' sessions.</div>';
+};
+
+// PWA Install prompt
+var deferredPrompt = null;
+window.addEventListener("beforeinstallprompt", function(ev){
+  ev.preventDefault();
+  deferredPrompt = ev;
+  $("btn-install").style.display = "inline-flex";
+});
+$("btn-install").onclick = function(){
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  deferredPrompt.userChoice.then(function(){
+    deferredPrompt = null;
+    $("btn-install").style.display = "none";
+  });
+};
+window.addEventListener("appinstalled", function(){
+  deferredPrompt = null;
+  $("btn-install").style.display = "none";
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+})();
+</script>
+</body>
+</html>
