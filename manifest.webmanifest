@@ -1,7 +1,7 @@
 {
-  "name": "DUCE Timetable PDF Converter",
-  "short_name": "PDF Converter",
-  "description": "Offline browser tool to convert DUCE teaching timetable PDFs into structured venue JSON and patch DUCE Venues index.html.",
+  "name": "DUCE Class Pattern Planner",
+  "short_name": "Class Planner",
+  "description": "Offline clash-free weekly class attendance pattern generator for DUCE students.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
