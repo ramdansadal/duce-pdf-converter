@@ -1303,7 +1303,11 @@ function renderSourceUI(totalSlots, allUnmatched){
   }
 
   if (allUnmatched && allUnmatched.length) {
-    $("source-warn-box").innerHTML = '<div class="alert alert-warn"><strong>' + allUnmatched.length + ' unrecognized block(s) skipped</strong> (e.g. non-standard venue names).</div>';
+    $("source-warn-box").innerHTML =
+      '<details class="alert alert-warn">' +
+        '<summary style="cursor:pointer;font-weight:700">' + allUnmatched.length + ' unrecognized block(s) skipped (tap to view)</summary>' +
+        '<ul>' + allUnmatched.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join("") + '</ul>' +
+      '</details>';
   } else {
     $("source-warn-box").innerHTML = "";
   }
