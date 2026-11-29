@@ -769,8 +769,8 @@ function runSolver(silentIfEmpty){
   choiceBuckets.sort(function(a, b){ return a.length - b.length; });
 
   var MAX_RESULTS = 40;
-  var MAX_STATES = 15000;
-  var statesVisited = 0;
+  var MAX_STATES = 6000;
+  var MAX_NODES = 80000;
   var topResults = [];
 
   function insertResult(res){
@@ -779,16 +779,15 @@ function runSolver(silentIfEmpty){
     if (topResults.length > MAX_RESULTS) topResults.length = MAX_RESULTS;
   }
 
-  function worstTopClashes(){
-    return topResults.length >= MAX_RESULTS ? topResults[topResults.length - 1].clashes : Infinity;
-  }
-
   var baseClashes = evaluateSchedule(baseSchedule, prefMap).clashes;
   var chosen = baseSchedule.slice();
+  var statesVisited = 0;
+  var nodesVisited = 0;
 
-  function backtrack(idx, curClashes){
-    if (statesVisited >= MAX_STATES) return;
-    if (curClashes > worstTopClashes()) return;
+  function backtrack(idx, curClashes, clashLimit){
+    if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) return;
+    if (curClashes > clashLimit) return;
+    nodesVisited++;
     if (idx === choiceBuckets.length) {
       statesVisited++;
       insertResult(evaluateSchedule(chosen.slice(), prefMap));
@@ -806,15 +805,22 @@ function runSolver(silentIfEmpty){
           if (sessionsOverlap(combo[c1], chosen[ex])) addedClashes++;
         }
       }
-      if (curClashes + addedClashes > worstTopClashes()) continue;
+      if (curClashes + addedClashes > clashLimit) continue;
       for (var c3 = 0; c3 < combo.length; c3++) chosen.push(combo[c3]);
-      backtrack(idx + 1, curClashes + addedClashes);
+      backtrack(idx + 1, curClashes + addedClashes, clashLimit);
       chosen.length -= combo.length;
-      if (statesVisited >= MAX_STATES) break;
+      if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) break;
     }
   }
 
-  backtrack(0, baseClashes);
+  // Iterative clash-bounded search: always exhaustively seek minimum-clash solutions first
+  // so a clashing Group A branch can never burn the budget before Group B is tried.
+  for (var clashLimit = baseClashes; clashLimit <= baseClashes + 6; clashLimit++) {
+    statesVisited = 0;
+    nodesVisited = 0;
+    backtrack(0, baseClashes, clashLimit);
+    if (topResults.length > 0) break;
+  }
   solvedPatterns = topResults;
 
   var zeroClashCount = solvedPatterns.filter(function(p){ return p.clashes === 0; }).length;
