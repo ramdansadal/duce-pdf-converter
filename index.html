@@ -481,8 +481,12 @@ function getDefaultRule(course, type, pool){
   var key = course + "||" + type;
   if (plannerState.rules[key]) return plannerState.rules[key];
   var mode = "all";
+  var grps = new Set(pool.map(function(s){ return s.group; }).filter(Boolean));
   if (type === "Practicals" || type === "Tutorial" || type === "Seminar") {
     mode = pool.length > 1 ? "pick1" : "all";
+  } else if (type === "Lecture" && grps.size > 1) {
+    // Multi-stream lecture (e.g. Stream A and Stream B): attend 1 stream by default
+    mode = "pick1";
   }
   var r = { mode: mode, group: "any" };
   plannerState.rules[key] = r;
@@ -559,7 +563,7 @@ function renderRuleCards(){
       }
       modeOpts += '<option value="skip"' + (rule.mode === "skip" ? ' selected' : '') + '>Skip Category</option>';
 
-      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any Stream / Slot</option>';
+      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any Stream (Auto-resolve clashes)</option>';
       if (hasGroups) {
         grpOpts += '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A (+20)</option>';
         grpOpts += '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B (+20)</option>';
@@ -1303,11 +1307,62 @@ function renderSourceUI(totalSlots, allUnmatched){
   }
 
   if (allUnmatched && allUnmatched.length) {
-    $("source-warn-box").innerHTML =
-      '<details class="alert alert-warn">' +
-        '<summary style="cursor:pointer;font-weight:700">' + allUnmatched.length + ' unrecognized block(s) skipped (tap to view)</summary>' +
-        '<ul>' + allUnmatched.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join("") + '</ul>' +
+    var missingVenues = [];
+    var otherUnrecognized = [];
+
+    allUnmatched.forEach(function(u){
+      // format: "File: Day HH:00 — ..." or "Day HH:00 — ..."
+      var body = u;
+      var filePrefix = "";
+      var colonIdx = u.indexOf(": ");
+      if (colonIdx !== -1 && (u.slice(0, colonIdx).indexOf(".pdf") !== -1 || u.slice(0, colonIdx).indexOf(".json") !== -1)) {
+        filePrefix = u.slice(0, colonIdx + 2);
+        body = u.slice(colonIdx + 2);
+      }
+      var m = body.match(/^([A-Za-z]+)\s+(\d{2}:\d{2})\s+—\s+(.*)$/);
+      if (m) {
+        var day = m[1], time = m[2], rest = m[3];
+        var parts = rest.split(" | ").map(function(p){ return p.trim(); }).filter(Boolean);
+        var foundType = null;
+        var courseParts = [];
+        parts.forEach(function(p){
+          if (TYPES.indexOf(p) !== -1) foundType = p;
+          else courseParts.push(p);
+        });
+        var courseStr = courseParts.join(" ");
+        if (foundType || /[A-Za-z]{2,4}\s*\d{2,4}/i.test(courseStr)) {
+          missingVenues.push({
+            file: filePrefix.replace(/:\s*$/, ""),
+            day: day,
+            time: time,
+            type: foundType || "Class",
+            course: courseStr,
+            raw: u
+          });
+          return;
+        }
+      }
+      otherUnrecognized.push(u);
+    });
+
+    var warnHtml = "";
+    if (missingVenues.length) {
+      warnHtml += '<details class="alert alert-warn" open style="margin-bottom:8px">' +
+        '<summary style="cursor:pointer;font-weight:700">' + missingVenues.length + ' class session(s) missing a venue / room name</summary>' +
+        '<div style="font-size:12px;color:var(--mu);margin:6px 0 4px 0">These classes appeared in the timetable grid without an assigned venue.</div>' +
+        '<ul>' + missingVenues.map(function(m){
+          var prefix = m.file ? '<strong>[' + esc(m.file) + ']</strong> ' : '';
+          return '<li>' + prefix + esc(m.day) + ' ' + esc(m.time) + ' &bull; <strong>' + esc(m.course) + '</strong> (' + esc(m.type) + ') &mdash; <em style="color:var(--busy)">No venue specified in timetable</em></li>';
+        }).join("") + '</ul>' +
       '</details>';
+    }
+    if (otherUnrecognized.length) {
+      warnHtml += '<details class="alert" style="background:var(--bg);border:1px solid var(--bd)">' +
+        '<summary style="cursor:pointer;font-weight:600;font-size:12.5px;color:var(--mu)">' + otherUnrecognized.length + ' non-standard timetable block(s) skipped (tap to view)</summary>' +
+        '<ul>' + otherUnrecognized.map(function(u){ return '<li>' + esc(u) + '</li>'; }).join("") + '</ul>' +
+      '</details>';
+    }
+    $("source-warn-box").innerHTML = warnHtml;
   } else {
     $("source-warn-box").innerHTML = "";
   }
