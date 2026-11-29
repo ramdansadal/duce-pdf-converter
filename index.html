@@ -210,6 +210,8 @@ input,textarea,select{
 .ps-course{font-weight:800;font-size:13px;margin:2px 0}
 .ps-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
 .ps-venue{font-size:11px;color:var(--mu);font-weight:600;margin-top:3px}
+.source-card.drag{border-color:var(--acc);background:var(--acc-bg)}
+.source-summary{font-size:12.5px;color:var(--mu)}
 </style>
 </head>
 <body>
@@ -233,6 +235,27 @@ input,textarea,select{
   </header>
 
   <div id="load-error-box"></div>
+
+  <!-- Timetable Source: Upload PDFs or Use Built-in Sem 1 -->
+  <section class="card source-card" id="source-card">
+    <div class="card-h" style="margin-bottom:6px">
+      <span class="card-h-title">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Timetable Source</span>
+      </span>
+      <div class="btn-row">
+        <input type="file" id="pdf-input" accept=".pdf,application/pdf,.json,application/json" multiple hidden>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-upload-pdfs">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload PDFs</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-use-builtin" style="display:none">Use Built-in Sem 1</button>
+      </div>
+    </div>
+    <div class="source-summary" id="source-summary">Loading timetable...</div>
+    <div class="file-list" id="source-file-list" style="display:none"></div>
+    <div id="source-warn-box"></div>
+  </section>
 
   <div id="planner-workspace" style="display:none">
     <!-- Step 1: Course Selection & Rules -->
@@ -338,7 +361,20 @@ input,textarea,select{
 (function(){
 "use strict";
 
+var BASE_VENUES = [
+  "BIOLOGY LAB I", "BIOLOGY LAB II", "CHEM LAB", "COMP LAB - GIS", "COMP LAB - SC",
+  "COMPUTER LAB 106", "DUCE LRA", "DUCE LRB", "DUCE LRC", "DUCE LRD", "DUCE LRE",
+  "DUCE/MTR", "DUCE/SR/1", "DUCE/SR/2", "DUCE/SR/3", "FRENCH LAB", "L HALL",
+  "N L TH A", "N L TH B", "N L TH C", "PHYSICS LAB", "SEMINAR ROOM 201",
+  "SEMINAR ROOM 207", "SEMINAR ROOM 209", "SEMINAR ROOM 309"
+];
+var VENUE_NORM = {
+  "FRENCH- LAB": "FRENCH LAB",
+  "FRENCH-LAB": "FRENCH LAB",
+  "FRENCH LAB": "FRENCH LAB"
+};
 var DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
+var TYPES = ["Lecture", "Tutorial", "Practicals", "Seminar", "Short Course", "Reserved"];
 var $ = function(id){ return document.getElementById(id); };
 function esc(s){
   return String(s).replace(/[&<>"']/g, function(ch){
@@ -356,6 +392,7 @@ function saveLS(key, val){
   try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){}
 }
 
+var loadedFiles = []; // { id, name, kind: 'pdf'|'json'|'builtin', data?, sessions?, unmatched?, error }
 var currentMaster = null;
 var courseIndex = {}; // baseCourse -> { types: { [type]: Session[] }, totalCount }
 var solvedPatterns = [];
@@ -988,29 +1025,493 @@ $("btn-copy-schedule").onclick = async function(){
   } catch(e){}
 };
 
-// Auto-load Semester 1 2026/2027 timetable on startup (with localStorage fallback)
-async function bootTimetable(){
+/* ==================== PDF DECOMPRESSION & VECTOR PARSER ==================== */
+function bytesToLatin1(u8){
+  var parts = [];
+  var chunkSize = 32768;
+  for (var i = 0; i < u8.length; i += chunkSize) {
+    parts.push(String.fromCharCode.apply(null, u8.subarray(i, i + chunkSize)));
+  }
+  return parts.join("");
+}
+
+function latin1ToBytes(str){
+  var u8 = new Uint8Array(str.length);
+  for (var i = 0; i < str.length; i++) u8[i] = str.charCodeAt(i) & 0xff;
+  return u8;
+}
+
+async function inflateZlib(uint8){
+  if (typeof DecompressionStream === "undefined") {
+    throw new Error("This browser does not support DecompressionStream API.");
+  }
+  var ds = new DecompressionStream("deflate");
+  var writer = ds.writable.getWriter();
+  var wp = writer.write(uint8).then(function(){ return writer.close(); }).catch(function(){});
+  var reader = ds.readable.getReader();
+  var chunks = [];
+  var totalLen = 0;
+  while (true) {
+    var res = await reader.read();
+    if (res.done) break;
+    chunks.push(res.value);
+    totalLen += res.value.length;
+  }
+  await wp;
+  var merged = new Uint8Array(totalLen);
+  var offset = 0;
+  for (var i = 0; i < chunks.length; i++) {
+    merged.set(chunks[i], offset);
+    offset += chunks[i].length;
+  }
+  return bytesToLatin1(merged);
+}
+
+function extractPdfStrings(text){
+  var re = /\(((?:\\.|[^\\)])*)\)/g;
+  var m, out = "";
+  while ((m = re.exec(text)) !== null) out += m[1];
+  return out.replace(/\\\(/g, "(").replace(/\\\)/g, ")").replace(/\\\\/g, "\\");
+}
+
+async function getPageStreams(u8){
+  var raw = bytesToLatin1(u8);
+  var kidsMatches = Array.from(raw.matchAll(/\/Kids\s*\[([\s\S]*?)\]/g));
+  var allKids = [];
+  for (var i = 0; i < kidsMatches.length; i++) {
+    var refs = Array.from(kidsMatches[i][1].matchAll(/(\d+)\s+\d+\s+R/g));
+    for (var j = 0; j < refs.length; j++) allKids.push(refs[j][1]);
+  }
+  var streams = [];
+  for (var kIdx = 0; kIdx < allKids.length; kIdx++) {
+    var k = allKids[kIdx];
+    var m = raw.match(new RegExp("\\b" + k + "\\s+\\d+\\s+obj[\\s\\S]*?\\bendobj"));
+    if (!m) continue;
+    var cm = m[0].match(/\/Contents\s+(\d+)\s+\d+\s+R/);
+    if (!cm) continue;
+    var hdrRe = new RegExp("\\b" + cm[1] + "\\s+\\d+\\s+obj([\\s\\S]*?)stream(?:\\r\\n|\\n|\\r)");
+    var hm = raw.match(hdrRe);
+    if (!hm) continue;
+    var dict = hm[1];
+    var startPos = hm.index + hm[0].length;
+    var streamLen = null;
+    var directLen = dict.match(/\/Length\s+(\d+)\b(?!\s+\d+\s+R)/);
+    if (directLen) {
+      streamLen = parseInt(directLen[1], 10);
+    } else {
+      var refLen = dict.match(/\/Length\s+(\d+)\s+\d+\s+R/);
+      if (refLen) {
+        var lm = raw.match(new RegExp("\\b" + refLen[1] + "\\s+\\d+\\s+obj\\s*(\\d+)\\s*endobj"));
+        if (lm) streamLen = parseInt(lm[1], 10);
+      }
+    }
+    var streamStr;
+    if (streamLen !== null) {
+      streamStr = raw.slice(startPos, startPos + streamLen);
+    } else {
+      var endPos = raw.indexOf("endstream", startPos);
+      streamStr = raw.slice(startPos, endPos).replace(/(?:\r\n|\n|\r)$/, "");
+    }
+    if (/\/FlateDecode/.test(dict)) {
+      try {
+        streams.push(await inflateZlib(latin1ToBytes(streamStr)));
+      } catch (e) {
+        streams.push(streamStr);
+      }
+    } else {
+      streams.push(streamStr);
+    }
+  }
+  return streams;
+}
+
+async function parsePdfBytes(u8, canonicalVenues){
+  var streams = await getPageStreams(u8);
+  if (!streams.length) throw new Error("No PDF page content streams found.");
+  var allSessions = [];
+  var unmatched = [];
+  var sortedVenues = canonicalVenues.slice().sort(function(a, b){ return b.length - a.length; });
+
+  for (var pIdx = 0; pIdx < streams.length; pIdx++) {
+    var s = streams[pIdx];
+    var divSet = new Set();
+    var divMatches = Array.from(s.matchAll(/(\d+)\s+118\s+m\s+(\d+)\s+6482\s+l\s+S/g));
+    for (var dm = 0; dm < divMatches.length; dm++) {
+      if (divMatches[dm][1] === divMatches[dm][2]) {
+        divSet.add(parseInt(divMatches[dm][1], 10) * 0.12);
+      }
+    }
+    var divs = Array.from(divSet).sort(function(a, b){ return a - b; });
+    var btBlocks = Array.from(s.matchAll(/BT([\s\S]*?)ET/g));
+
+    var dayLabels = [];
+    for (var bi = 0; bi < btBlocks.length; bi++) {
+      var t = extractPdfStrings(btBlocks[bi][1]);
+      for (var di = 0; di < DAYS.length; di++) {
+        if (t.indexOf(DAYS[di]) !== -1) {
+          var tmD = btBlocks[bi][1].match(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
+          if (tmD && parseFloat(tmD[6]) < 70) {
+            dayLabels.push([DAYS[di], parseFloat(tmD[5])]);
+          }
+        }
+      }
+    }
+    dayLabels.sort(function(a, b){ return a[1] - b[1]; });
+
+    var bands = [];
+    for (var k = 0; k < divs.length - 1; k++) {
+      if (divs[k] >= 55.0 && divs[k + 1] - divs[k] > 40.0) bands.push([divs[k], divs[k + 1]]);
+    }
+    var bandDayMap = [];
+    for (var bi2 = 0; bi2 < bands.length; bi2++) {
+      var bMin = bands[bi2][0], bMax = bands[bi2][1];
+      var matchedDay = null;
+      for (var dl = 0; dl < dayLabels.length; dl++) {
+        if (bMin - 20 <= dayLabels[dl][1] && dayLabels[dl][1] <= bMax + 20) {
+          matchedDay = dayLabels[dl][0];
+          break;
+        }
+      }
+      if (matchedDay) bandDayMap.push([bMin, bMax, matchedDay]);
+    }
+
+    for (var bIdx = 0; bIdx < btBlocks.length; bIdx++) {
+      var b = btBlocks[bIdx];
+      var bText = b[1];
+      var tm = bText.match(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+Tm/);
+      if (!tm) continue;
+      var e = parseFloat(tm[5]), f = parseFloat(tm[6]);
+      if (f < 75 || f > 750 || e < 75) continue;
+
+      var sessionDay = null;
+      for (var bm = 0; bm < bandDayMap.length; bm++) {
+        if (bandDayMap[bm][0] <= e && e <= bandDayMap[bm][1]) {
+          sessionDay = bandDayMap[bm][2];
+          break;
+        }
+      }
+      if (!sessionDay && bandDayMap.length) {
+        var bestDist = Infinity;
+        for (var bm2 = 0; bm2 < bandDayMap.length; bm2++) {
+          var dist = Math.min(Math.abs(e - bandDayMap[bm2][0]), Math.abs(e - bandDayMap[bm2][1]));
+          if (dist < bestDist) { bestDist = dist; sessionDay = bandDayMap[bm2][2]; }
+        }
+      }
+      if (!sessionDay) continue;
+
+      var preText = s.slice(Math.max(0, b.index - 300), b.index);
+      var rects = Array.from(preText.matchAll(/([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+([\d.\-]+)\s+re/g));
+      if (!rects.length) continue;
+
+      var h = parseFloat(rects[rects.length - 1][4]);
+      var dur = Math.round(h / 449.0);
+      if (dur < 1) dur = 1;
+      var startHr = Math.round(7 + (f - 80.88) / 53.88);
+      var endHr = startHr + dur;
+
+      var lines = [];
+      var rawLines = bText.split("T*");
+      for (var li = 0; li < rawLines.length; li++) {
+        var lineStr = extractPdfStrings(rawLines[li]).trim();
+        if (lineStr) lines.push(lineStr);
+      }
+      if (!lines.length || lines.some(function(x){ return x.indexOf("published") !== -1 || x.indexOf("continued") !== -1; })) continue;
+
+      var venue = null, stype = "Lecture", course = "";
+      if (lines.length === 2 && lines[1] === "RESERVED") {
+        for (var vi = 0; vi < canonicalVenues.length; vi++) {
+          var cv = canonicalVenues[vi];
+          if (cv === lines[0] || VENUE_NORM[lines[0]] === cv) {
+            venue = cv; stype = "Reserved"; course = "RESERVED"; break;
+          }
+        }
+      } else {
+        var contentLines = lines;
+        if (TYPES.indexOf(lines[0]) !== -1) {
+          stype = lines[0];
+          contentLines = lines.slice(1);
+        }
+        for (var sv = 0; sv < sortedVenues.length; sv++) {
+          var vCand = sortedVenues[sv];
+          for (var ci = 1; ci <= contentLines.length; ci++) {
+            var cand = contentLines.slice(0, ci).join(" ");
+            var candNorm = VENUE_NORM[cand] || cand;
+            if (candNorm === vCand) {
+              venue = vCand;
+              course = contentLines.slice(ci).join(" ").trim();
+              break;
+            }
+          }
+          if (venue) break;
+        }
+      }
+
+      if (venue) {
+        course = course.replace(/\\/g, "").trim();
+        if (course === "CL106 (A B.A") course = "CL106 (A) B.A";
+        else if ((course.match(/\(/g) || []).length > (course.match(/\)/g) || []).length) course += ")";
+        allSessions.push([venue, sessionDay, startHr, endHr, stype, course]);
+      } else {
+        var joined = lines.join(" | ");
+        if (joined.indexOf("DAR ES SALAAM") === -1 && joined.indexOf("TEACHING TIMETABLE") === -1) {
+          unmatched.push(sessionDay + " " + pad2(startHr) + ":00 — " + joined);
+        }
+      }
+    }
+  }
+  return { sessions: allSessions, unmatched: unmatched };
+}
+
+function renderSourceUI(totalSlots, allUnmatched){
+  var hasCustom = loadedFiles.some(function(f){ return f.kind !== "builtin"; });
+  $("btn-use-builtin").style.display = hasCustom ? "inline-flex" : "none";
+
+  var courseCount = Object.keys(courseIndex).length;
+  if (!loadedFiles.length) {
+    $("source-summary").textContent = "No timetable loaded. Upload one or more DUCE timetable PDFs or use the built-in Sem 1 dataset.";
+    $("source-file-list").style.display = "none";
+    $("source-file-list").innerHTML = "";
+    $("source-warn-box").innerHTML = "";
+    $("hero-sub").textContent = "Upload timetable PDFs to get started";
+    return;
+  }
+
+  if (hasCustom) {
+    $("source-summary").textContent = loadedFiles.length + " uploaded file(s) • " + courseCount + " courses • " + totalSlots + " slots";
+    $("hero-sub").textContent = "Custom PDFs (" + loadedFiles.length + ") \u2022 " + courseCount + " courses (" + totalSlots + " slots)";
+  } else {
+    $("source-summary").textContent = "Built-in Semester 1 (2026/2027) • " + courseCount + " courses • " + totalSlots + " slots (or upload your own PDFs above)";
+    $("hero-sub").textContent = "Semester 1 \u2022 2026/2027 \u2022 " + courseCount + " courses (" + totalSlots + " slots)";
+  }
+
+  if (hasCustom) {
+    $("source-file-list").style.display = "flex";
+    $("source-file-list").innerHTML = loadedFiles.map(function(item){
+      var meta = item.error ? item.error : (item.kind === "pdf" ? (item.sessions.length + " sessions extracted") : "JSON timetable");
+      var pill = item.error ? '<span class="pill-err">Error</span>' : '<span class="pill-ok">Ready</span>';
+      return '<div class="file-item">' +
+        '<div class="file-info"><div class="file-name">' + esc(item.name) + '</div><div class="file-meta">' + esc(meta) + '</div></div>' +
+        pill +
+        '<button type="button" class="icon-btn" data-rm-file="' + esc(item.id) + '" title="Remove file">' +
+          '<svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '</button>' +
+      '</div>';
+    }).join("");
+  } else {
+    $("source-file-list").style.display = "none";
+    $("source-file-list").innerHTML = "";
+  }
+
+  if (allUnmatched && allUnmatched.length) {
+    $("source-warn-box").innerHTML = '<div class="alert alert-warn"><strong>' + allUnmatched.length + ' unrecognized block(s) skipped</strong> (e.g. non-standard venue names).</div>';
+  } else {
+    $("source-warn-box").innerHTML = "";
+  }
+}
+
+function rebuildMaster(){
+  if (!loadedFiles.length) {
+    currentMaster = null;
+    courseIndex = {};
+    renderSourceUI(0, []);
+    refreshPlannerUI();
+    return;
+  }
+
+  var venuesSet = new Set(BASE_VENUES);
+  for (var fi0 = 0; fi0 < loadedFiles.length; fi0++) {
+    if ((loadedFiles[fi0].kind === "json" || loadedFiles[fi0].kind === "builtin") && loadedFiles[fi0].data) {
+      Object.keys(loadedFiles[fi0].data).forEach(function(k){ venuesSet.add(k); });
+    }
+  }
+  var venues = Array.from(venuesSet).sort();
+  var master = {};
+  for (var vi = 0; vi < venues.length; vi++) {
+    master[venues[vi]] = {};
+    for (var di = 0; di < DAYS.length; di++) master[venues[vi]][DAYS[di]] = [];
+  }
+
+  var allUnmatched = [];
+  for (var fi = 0; fi < loadedFiles.length; fi++) {
+    var fItem = loadedFiles[fi];
+    if (fItem.kind === "pdf" && fItem.sessions) {
+      for (var si = 0; si < fItem.sessions.length; si++) {
+        var sess = fItem.sessions[si];
+        var v = sess[0], d = sess[1], entry = [sess[2], sess[3], sess[4], sess[5]];
+        var list = master[v][d];
+        var dup = list.some(function(x){
+          return x[0] === entry[0] && x[1] === entry[1] && x[2] === entry[2] && x[3] === entry[3];
+        });
+        if (!dup) list.push(entry);
+      }
+      if (fItem.unmatched) {
+        for (var ui = 0; ui < fItem.unmatched.length; ui++) {
+          allUnmatched.push(fItem.name + ": " + fItem.unmatched[ui]);
+        }
+      }
+    } else if ((fItem.kind === "json" || fItem.kind === "builtin") && fItem.data) {
+      for (var jv in fItem.data) {
+        if (!master[jv]) continue;
+        for (var jd in fItem.data[jv]) {
+          if (!master[jv][jd]) continue;
+          var jList = fItem.data[jv][jd] || [];
+          for (var ji = 0; ji < jList.length; ji++) {
+            var je = jList[ji];
+            if (!Array.isArray(je) || je.length < 4) continue;
+            var dupJ = master[jv][jd].some(function(x){
+              return x[0] === je[0] && x[1] === je[1] && x[2] === je[2] && x[3] === je[3];
+            });
+            if (!dupJ) master[jv][jd].push([je[0], je[1], je[2], je[3]]);
+          }
+        }
+      }
+    }
+  }
+
+  for (var vi2 = 0; vi2 < venues.length; vi2++) {
+    for (var di2 = 0; di2 < DAYS.length; di2++) {
+      master[venues[vi2]][DAYS[di2]].sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+    }
+  }
+
+  currentMaster = master;
+  var totalSlots = buildNormalizedCatalog(master);
+  var isCustom = loadedFiles.some(function(f){ return f.kind !== "builtin"; });
+  saveLS("duce_cached_master_v1", {
+    sourceType: isCustom ? "custom" : "builtin",
+    files: loadedFiles.map(function(f){
+      return { id: f.id, name: f.name, kind: f.kind, sessions: f.sessions || null, data: f.kind === "json" ? f.data : null, error: f.error || null };
+    }),
+    data: master
+  });
+
+  $("load-error-box").innerHTML = "";
+  renderSourceUI(totalSlots, allUnmatched);
+  refreshPlannerUI();
+}
+
+async function handleFiles(files){
+  if (!files || !files.length) return;
+  // If only the built-in dataset is active, replace it with the student's uploaded PDFs
+  if (loadedFiles.length === 1 && loadedFiles[0].kind === "builtin") {
+    loadedFiles = [];
+  }
+  $("source-summary").textContent = "Reading " + files.length + " file(s)...";
+
+  for (var i = 0; i < files.length; i++) {
+    var file = files[i];
+    var lname = file.name.toLowerCase();
+    var id = String(Date.now()) + "_" + Math.random().toString(36).slice(2, 7);
+    var existingIdx = loadedFiles.findIndex(function(x){ return x.name === file.name; });
+    var rec = null;
+
+    if (lname.endsWith(".json") || file.type === "application/json") {
+      try {
+        var parsed = JSON.parse(await file.text());
+        rec = { id: id, name: file.name, kind: "json", data: parsed, error: null };
+      } catch (err) {
+        rec = { id: id, name: file.name, kind: "json", data: null, error: "Invalid JSON" };
+      }
+    } else if (lname.endsWith(".pdf") || file.type === "application/pdf") {
+      try {
+        var buf = new Uint8Array(await file.arrayBuffer());
+        var res = await parsePdfBytes(buf, BASE_VENUES);
+        rec = { id: id, name: file.name, kind: "pdf", sessions: res.sessions, unmatched: res.unmatched, error: null };
+      } catch (err2) {
+        rec = { id: id, name: file.name, kind: "pdf", sessions: [], unmatched: [], error: err2.message || "Parse failed" };
+      }
+    } else {
+      continue;
+    }
+
+    if (existingIdx !== -1) loadedFiles[existingIdx] = rec;
+    else loadedFiles.push(rec);
+  }
+  rebuildMaster();
+}
+
+async function loadBuiltinDataset(){
   try {
     var resp = await fetch("./duce-data.json");
     if (!resp.ok) throw new Error("HTTP " + resp.status);
     var data = await resp.json();
-    currentMaster = data;
-    var slots = buildNormalizedCatalog(data);
-    saveLS("duce_cached_master_v1", { data: data });
-    $("hero-sub").textContent = "Semester 1 \u2022 2026/2027 \u2022 " + Object.keys(courseIndex).length + " courses (" + slots + " slots)";
-    refreshPlannerUI();
+    loadedFiles = [{
+      id: "builtin_2026_sem1",
+      name: "DUCE Sem 1 2026/2027",
+      kind: "builtin",
+      data: data,
+      error: null
+    }];
+    rebuildMaster();
   } catch (err) {
     var cached = loadLS("duce_cached_master_v1", null);
     if (cached && cached.data) {
-      currentMaster = cached.data;
-      var slots2 = buildNormalizedCatalog(cached.data);
-      $("hero-sub").textContent = "Offline Cache \u2022 " + Object.keys(courseIndex).length + " courses (" + slots2 + " slots)";
-      refreshPlannerUI();
+      loadedFiles = [{
+        id: "builtin_2026_sem1",
+        name: "Offline Cache",
+        kind: "builtin",
+        data: cached.data,
+        error: null
+      }];
+      rebuildMaster();
     } else {
-      $("hero-sub").textContent = "Could not load timetable data";
-      $("load-error-box").innerHTML = '<div class="alert alert-err">Failed to load <code>duce-data.json</code> (' + esc(err.message) + '). Please refresh while online once to cache for offline use.</div>';
+      $("hero-sub").textContent = "Upload timetable PDFs to get started";
+      $("source-summary").textContent = "Could not load built-in dataset offline. You can still upload your timetable PDFs above.";
+      $("load-error-box").innerHTML = '<div class="alert alert-warn">Built-in <code>duce-data.json</code> could not be loaded (' + esc(err.message) + '). Upload your timetable PDFs above to continue.</div>';
     }
   }
+}
+
+$("btn-upload-pdfs").onclick = function(){ $("pdf-input").click(); };
+$("pdf-input").onchange = function(){
+  // Snapshot FileList BEFORE clearing input.value (clearing live FileList truncates multi-file uploads)
+  var files = Array.from(this.files || []);
+  this.value = "";
+  if (files.length) handleFiles(files);
+};
+$("btn-use-builtin").onclick = loadBuiltinDataset;
+$("source-file-list").onclick = function(ev){
+  var btn = ev.target.closest("[data-rm-file]");
+  if (!btn) return;
+  var rmId = btn.getAttribute("data-rm-file");
+  loadedFiles = loadedFiles.filter(function(x){ return x.id !== rmId; });
+  if (!loadedFiles.length) {
+    loadBuiltinDataset();
+  } else {
+    rebuildMaster();
+  }
+};
+var srcCard = $("source-card");
+srcCard.ondragover = function(ev){ ev.preventDefault(); srcCard.classList.add("drag"); };
+srcCard.ondragleave = function(){ srcCard.classList.remove("drag"); };
+srcCard.ondrop = function(ev){
+  ev.preventDefault();
+  srcCard.classList.remove("drag");
+  if (ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files.length) {
+    handleFiles(Array.from(ev.dataTransfer.files));
+  }
+};
+
+// Startup: restore custom uploaded timetable if cached, otherwise load built-in Sem 1
+async function bootTimetable(){
+  var cached = loadLS("duce_cached_master_v1", null);
+  if (cached && cached.sourceType === "custom" && cached.data) {
+    loadedFiles = (cached.files || []).map(function(f){
+      if (f.kind === "pdf" && Array.isArray(f.sessions)) {
+        return { id: f.id, name: f.name, kind: "pdf", sessions: f.sessions, unmatched: [], error: f.error || null };
+      }
+      return { id: f.id, name: f.name, kind: "json", data: f.data || cached.data, error: f.error || null };
+    });
+    if (!loadedFiles.length) {
+      loadedFiles = [{ id: "cached_custom", name: "Uploaded PDFs (Cached)", kind: "json", data: cached.data, error: null }];
+    }
+    currentMaster = cached.data;
+    var slots = buildNormalizedCatalog(cached.data);
+    renderSourceUI(slots, []);
+    refreshPlannerUI();
+    return;
+  }
+  await loadBuiltinDataset();
 }
 bootTimetable();
 
