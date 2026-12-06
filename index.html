@@ -564,6 +564,63 @@ button,a,input,select{
 .btn-danger{background:var(--busybg);border-color:var(--busy-bd);color:var(--busy)}
 .btn-danger:hover:not(:disabled){background:var(--busy);border-color:var(--busy);color:#FFFFFF}
 
+/* Pinned Sessions UI */
+.pin-summary{
+  margin-top:12px;padding:10px 12px;border-radius:var(--r-md);
+  background:var(--acc-bg);border:1px solid var(--acc-bd);
+  display:flex;flex-direction:column;gap:8px;
+}
+.pin-summary-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-size:12.5px;font-weight:700;color:var(--acc);
+}
+.pin-summary-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pin-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  font:inherit;font-size:12px;font-weight:600;
+  padding:4px 9px;border-radius:99px;
+  background:var(--card);color:var(--tx);border:1px solid var(--acc-bd);
+  font-variant-numeric:tabular-nums;
+}
+.pin-chip-rm{
+  background:transparent;border:none;color:var(--mu);cursor:pointer;
+  padding:2px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;
+}
+.pin-chip-rm:hover{color:var(--busy);background:var(--busybg)}
+.pin-slots-details{margin-top:6px;font-size:12px}
+.pin-slots-summary{
+  cursor:pointer;color:var(--acc);font-weight:600;display:inline-flex;align-items:center;gap:5px;
+  padding:2px 0;user-select:none;
+}
+.pin-slots-summary:hover{text-decoration:underline}
+.slot-pin-grid{
+  display:flex;flex-wrap:wrap;gap:6px;margin-top:6px;
+}
+.slot-pin-chip{
+  font:inherit;font-size:11.5px;font-weight:600;min-height:32px;padding:4px 9px;
+  border-radius:9px;border:1px solid var(--bd);background:var(--surface-2);color:var(--tx);
+  cursor:pointer;display:inline-flex;align-items:center;gap:5px;
+  font-variant-numeric:tabular-nums;
+}
+.slot-pin-chip:hover{border-color:var(--acc);background:var(--acc-bg)}
+.slot-pin-chip.pinned{
+  background:var(--duce-navy);border-color:var(--duce-navy);color:#FFFFFF;
+}
+:root[data-theme="dark"] .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+}
+.cal-ev.pinned{
+  box-shadow:inset 0 0 0 1.5px var(--duce-navy),0 2px 6px rgba(15,23,42,0.12);
+}
+:root[data-theme="dark"] .cal-ev.pinned{box-shadow:inset 0 0 0 1.5px #FFFFFF,0 2px 6px rgba(0,0,0,0.35)}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .cal-ev.pinned{box-shadow:inset 0 0 0 1.5px #FFFFFF,0 2px 6px rgba(0,0,0,0.35)}
+}
+.p-slot.pinned{
+  box-shadow:inset 0 0 0 1px var(--acc);
+}
+
 /* Collapsible details summary */
 details summary{list-style:none}
 details summary::-webkit-details-marker{display:none}
@@ -638,6 +695,7 @@ details summary::-webkit-details-marker{display:none}
       <div class="course-chips-box" id="course-picker" role="group" aria-label="Available courses"></div>
 
       <div class="rule-cards" id="rule-cards"></div>
+      <div id="pinned-summary-bar"></div>
     </section>
 
     <!-- Step 2: Manual Seminars / Custom Classes -->
@@ -812,11 +870,71 @@ var plannerState = loadLS("duce_planner_state_v1", {
   selectedCourses: [],
   rules: {},
   manualSessions: [],
+  pinnedSessionIds: [],
   activePatternIdx: 0
 });
 if (!Array.isArray(plannerState.selectedCourses)) plannerState.selectedCourses = [];
 if (!plannerState.rules || typeof plannerState.rules !== "object") plannerState.rules = {};
 if (!Array.isArray(plannerState.manualSessions)) plannerState.manualSessions = [];
+if (!Array.isArray(plannerState.pinnedSessionIds)) plannerState.pinnedSessionIds = [];
+
+function isSessionPinned(id){
+  return plannerState.pinnedSessionIds.indexOf(id) !== -1;
+}
+
+function findSessionById(id){
+  for (var code in courseIndex) {
+    var types = courseIndex[code].types;
+    for (var tp in types) {
+      var list = types[tp];
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === id) return list[i];
+      }
+    }
+  }
+  return null;
+}
+
+function togglePinSession(id){
+  var idx = plannerState.pinnedSessionIds.indexOf(id);
+  if (idx === -1) plannerState.pinnedSessionIds.push(id);
+  else plannerState.pinnedSessionIds.splice(idx, 1);
+  plannerState.activePatternIdx = 0;
+  savePlannerState();
+  renderRuleCards();
+  renderPinnedSummary();
+  runSolver(true, false);
+}
+
+function renderPinnedSummary(){
+  var el = $("pinned-summary-bar");
+  if (!el) return;
+  var validPins = [];
+  plannerState.pinnedSessionIds.forEach(function(id){
+    var s = findSessionById(id);
+    if (s) validPins.push(s);
+  });
+  if (!validPins.length) {
+    el.innerHTML = "";
+    return;
+  }
+  el.innerHTML = '<div class="pin-summary">' +
+    '<div class="pin-summary-head">' +
+      '<span>Pinned Sessions (' + validPins.length + ') &mdash; clash avoider revolves around these</span>' +
+      '<button type="button" class="btn btn-sm" id="btn-clear-pins">Clear Pins</button>' +
+    '</div>' +
+    '<div class="pin-summary-chips">' +
+      validPins.map(function(s){
+        return '<span class="pin-chip">' +
+          '<span>' + esc(s.baseCourse) + ' ' + esc(s.type) + ' &bull; ' + esc(s.day.slice(0,3)) + ' ' + pad2(s.start) + '&ndash;' + pad2(s.end) + '</span>' +
+          '<button type="button" class="pin-chip-rm" data-unpin-id="' + esc(s.id) + '" aria-label="Unpin ' + esc(s.baseCourse) + '">' +
+            '<svg class="svg-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+          '</button>' +
+        '</span>';
+      }).join("") +
+    '</div>' +
+  '</div>';
+}
 
 /* ==================== COURSE NORMALIZATION ==================== */
 function normalizeCourseCode(str){
@@ -921,6 +1039,7 @@ function refreshPlannerUI(){
 
   renderCoursePicker();
   renderRuleCards();
+  renderPinnedSummary();
   renderManualList();
   if (plannerState.selectedCourses.length || plannerState.manualSessions.length) {
     runSolver(true, true);
@@ -985,10 +1104,29 @@ function renderRuleCards(){
         grpOpts += '<option value="onlyB"' + (rule.group === "onlyB" ? ' selected' : '') + '>Only Group B</option>';
       }
 
+      var pinnedCountInPool = pool.filter(function(s){ return isSessionPinned(s.id); }).length;
+      var slotChipsHtml = pool.length > 1 ? (
+        '<details class="pin-slots-details"' + (pinnedCountInPool ? ' open' : '') + '>' +
+          '<summary class="pin-slots-summary">' +
+            '<span>Pin specific ' + esc(tp.toLowerCase()) + ' slot(s)' + (pinnedCountInPool ? ' (' + pinnedCountInPool + ' pinned)' : '') + '</span>' +
+          '</summary>' +
+          '<div class="slot-pin-grid">' +
+            pool.slice().sort(function(a, b){ return DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start; }).map(function(s){
+              var p = isSessionPinned(s.id);
+              return '<button type="button" class="slot-pin-chip' + (p ? ' pinned' : '') + '" data-toggle-pin="' + esc(s.id) + '" aria-pressed="' + (p ? 'true' : 'false') + '">' +
+                '<span>' + esc(s.day.slice(0, 3)) + ' ' + pad2(s.start) + '&ndash;' + pad2(s.end) + '</span>' +
+                '<span style="opacity:0.75">' + esc(s.venue) + (s.group ? ' · ' + esc(s.group) : '') + '</span>' +
+              '</button>';
+            }).join("") +
+          '</div>' +
+        '</details>'
+      ) : '';
+
       return '<div class="rule-row">' +
         '<div class="rule-cat"><span>' + esc(tp) + '</span><span class="rule-pool-cnt">' + pool.length + ' slot(s)</span></div>' +
         '<select class="sel" data-rule-mode="' + esc(key) + '">' + modeOpts + '</select>' +
         '<select class="sel" data-rule-grp="' + esc(key) + '">' + grpOpts + '</select>' +
+        (slotChipsHtml ? '<div style="grid-column:1/-1">' + slotChipsHtml + '</div>' : '') +
         '</div>';
     }).join("");
 
@@ -1126,6 +1264,19 @@ function runSolver(silentIfEmpty, keepTweaks){
     };
   });
 
+  var pinnedSet = new Set();
+  var addedIds = new Set();
+  plannerState.pinnedSessionIds.forEach(function(id){
+    var ps = findSessionById(id);
+    if (ps) {
+      pinnedSet.add(id);
+      if (!addedIds.has(id)) {
+        baseSchedule.push(ps);
+        addedIds.add(id);
+      }
+    }
+  });
+
   var choiceBuckets = [];
   var prefMap = {};
   var emptyWarnings = [];
@@ -1142,11 +1293,12 @@ function runSolver(silentIfEmpty, keepTweaks){
       if (rule.mode === "skip") continue;
 
       prefMap[code + "||" + tp] = rule.group;
-      var pool = rawPool;
-      if (rule.group === "onlyA") pool = rawPool.filter(function(s){ return s.group === "A"; });
-      else if (rule.group === "onlyB") pool = rawPool.filter(function(s){ return s.group === "B"; });
+      var pinnedInBucket = rawPool.filter(function(s){ return pinnedSet.has(s.id); });
+      var pool = rawPool.filter(function(s){ return !pinnedSet.has(s.id); });
+      if (rule.group === "onlyA") pool = pool.filter(function(s){ return s.group === "A"; });
+      else if (rule.group === "onlyB") pool = pool.filter(function(s){ return s.group === "B"; });
 
-      if (!pool.length) {
+      if (!pool.length && !pinnedInBucket.length) {
         emptyWarnings.push(code + " (" + tp + ") has 0 matching slots under current Group filter.");
         continue;
       }
@@ -1155,7 +1307,9 @@ function runSolver(silentIfEmpty, keepTweaks){
         for (var pi = 0; pi < pool.length; pi++) baseSchedule.push(pool[pi]);
       } else {
         var k = parseInt(rule.mode.replace("pick", ""), 10) || 1;
-        if (k >= pool.length) {
+        var remK = k - pinnedInBucket.length;
+        if (remK <= 0) continue;
+        if (remK >= pool.length) {
           for (var pi2 = 0; pi2 < pool.length; pi2++) baseSchedule.push(pool[pi2]);
         } else {
           var sortedPool = pool.slice().sort(function(a, b){
@@ -1163,7 +1317,7 @@ function runSolver(silentIfEmpty, keepTweaks){
             var pb = (rule.group === "prefA" && b.group === "A") || (rule.group === "prefB" && b.group === "B") ? 0 : 1;
             return pa - pb || DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start;
           });
-          var combos = combinations(sortedPool, k, 40);
+          var combos = combinations(sortedPool, remK, 40);
           if (combos.length === 1) {
             for (var c0 = 0; c0 < combos[0].length; c0++) baseSchedule.push(combos[0][c0]);
           } else if (combos.length > 1) {
@@ -1357,9 +1511,10 @@ function renderCalendarGrid(pat, byDay){
       var widthPct = 100 / item.cols;
       var leftPct = item.col * widthPct;
       var isClash = !!pat.clashIds[s.id];
+      var isPinned = isSessionPinned(s.id);
       var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
-      var cls = "cal-ev" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
-      var tag = esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (isClash ? " · CLASH" : "");
+      var cls = "cal-ev" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : "")) + (isPinned ? " pinned" : "");
+      var tag = (isPinned ? "PINNED · " : "") + esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (isClash ? " · CLASH" : "");
       return '<button type="button" class="' + cls + '" data-session-id="' + esc(s.id) + '" style="top:' + topPx + 'px;height:' + heightPx + 'px;left:calc(' + leftPct + '% + 2px);width:calc(' + widthPct + '% - 4px)">' +
         '<div class="cal-ev-course">' + esc(s.rawCourse) + '</div>' +
         '<div class="cal-ev-meta">' + pad2(s.start) + ':00&ndash;' + pad2(s.end) + ':00 &bull; ' + esc(s.venue) + '</div>' +
@@ -1427,10 +1582,12 @@ function renderActivePattern(){
     var list = byDay[d].slice().sort(function(a, b){ return a.start - b.start || a.end - b.end; });
     var slotsHtml = list.length ? list.map(function(s){
       var isClash = !!pat.clashIds[s.id];
+      var isPinned = isSessionPinned(s.id);
       var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
-      var cls = "p-slot interactive" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
+      var cls = "p-slot interactive" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : "")) + (isPinned ? " pinned" : "");
       var typePillCls = isClash ? "pill-err" : (s.type === "Practicals" || s.source === "manual" ? "pill-ok" : (s.type === "Tutorial" || s.type === "Seminar" ? "pill-warn" : "pill-acc"));
       var badges = '<span class="' + typePillCls + '">' + esc(s.type) + '</span>';
+      if (isPinned) badges += '<span class="pill-acc">Pinned</span>';
       if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
       if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
       if (isClash) badges += '<span class="pill-err">Clash</span>';
@@ -1522,6 +1679,12 @@ function openSessionModal(sessionId){
     return '<option value="' + tp + '"' + (tp === s.type ? ' selected' : '') + '>' + tp + '</option>';
   }).join("");
 
+  var canPin = !!findSessionById(s.id);
+  var pinnedNow = isSessionPinned(s.id);
+  var pinBtnHtml = canPin
+    ? '<button type="button" class="btn btn-sm ' + (pinnedNow ? 'btn-primary' : '') + '" id="btn-tw-pin">' + (pinnedNow ? 'Pinned (Unpin)' : 'Pin to Solver') + '</button>'
+    : '';
+
   var editHtml = '<div><h3 class="modal-sec-title">Edit time, day, or venue (for moved seminars/practicals)</h3>' +
     '<div class="modal-form-grid">' +
       '<div><label class="fld-lbl" for="tw-day">Day</label><select class="sel" id="tw-day">' + dayOpts + '</select></div>' +
@@ -1531,7 +1694,10 @@ function openSessionModal(sessionId){
       '<div style="grid-column:1/-1"><label class="fld-lbl" for="tw-venue">Venue</label><input type="text" class="input-txt" id="tw-venue" value="' + esc(s.venue) + '"></div>' +
     '</div></div>' +
     '<div class="modal-footer">' +
-      '<button type="button" class="btn btn-sm btn-danger" id="btn-tw-remove">Remove from Schedule</button>' +
+      '<div class="btn-row">' +
+        pinBtnHtml +
+        '<button type="button" class="btn btn-sm btn-danger" id="btn-tw-remove">Remove</button>' +
+      '</div>' +
       '<div class="btn-row">' +
         '<button type="button" class="btn btn-sm" id="btn-tw-cancel">Cancel</button>' +
         '<button type="button" class="btn btn-sm btn-primary" id="btn-tw-save">Save Changes</button>' +
@@ -1558,6 +1724,12 @@ function openSessionModal(sessionId){
     if (parseInt($("tw-end").value, 10) <= sv) $("tw-end").value = String(sv + 1);
   };
   $("btn-tw-cancel").onclick = closeTweakModal;
+  if ($("btn-tw-pin")) {
+    $("btn-tw-pin").onclick = function(){
+      closeTweakModal();
+      togglePinSession(s.id);
+    };
+  }
   $("btn-tw-remove").onclick = function(){
     var next = ensureEditableSessions().filter(function(x){ return x.id !== s.id; });
     commitTweakedSessions(next);
@@ -1783,6 +1955,11 @@ $("btn-clear-courses").onclick = function(){
 };
 
 $("rule-cards").onclick = function(ev){
+  var pinBtn = ev.target.closest("[data-toggle-pin]");
+  if (pinBtn) {
+    togglePinSession(pinBtn.getAttribute("data-toggle-pin"));
+    return;
+  }
   var rmBtn = ev.target.closest("[data-rm-course]");
   if (!rmBtn) return;
   var code = rmBtn.getAttribute("data-rm-course");
@@ -1791,8 +1968,24 @@ $("rule-cards").onclick = function(ev){
   savePlannerState();
   renderCoursePicker();
   renderRuleCards();
+  renderPinnedSummary();
   runSolver(true);
 };
+if ($("pinned-summary-bar")) {
+  $("pinned-summary-bar").onclick = function(ev){
+    if (ev.target.closest("#btn-clear-pins")) {
+      plannerState.pinnedSessionIds = [];
+      plannerState.activePatternIdx = 0;
+      savePlannerState();
+      renderRuleCards();
+      renderPinnedSummary();
+      runSolver(true, false);
+      return;
+    }
+    var unpin = ev.target.closest("[data-unpin-id]");
+    if (unpin) togglePinSession(unpin.getAttribute("data-unpin-id"));
+  };
+}
 
 $("rule-cards").onchange = function(ev){
   var mKey = ev.target.getAttribute("data-rule-mode");
