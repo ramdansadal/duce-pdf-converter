@@ -266,6 +266,41 @@ button,a,input,select{
 }
 .search-wrap .input-txt{padding-left:38px;padding-right:38px}
 .input-txt:hover,select.sel:hover{border-color:var(--mu)}
+select.sel[data-cselect-ready="1"]{
+  position:absolute;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;pointer-events:none;
+}
+.cselect-btn{
+  font:inherit;font-size:14px;min-height:42px;padding:9px 11px;border-radius:11px;
+  border:1px solid var(--bd);background:var(--surface-2);color:var(--tx);width:100%;
+  display:inline-flex;align-items:center;justify-content:space-between;gap:8px;
+  text-align:left;cursor:pointer;transition:border-color .15s,box-shadow .15s;
+}
+.cselect-btn:hover{border-color:var(--mu)}
+.cselect-btn:focus-visible,.cselect-btn[aria-expanded="true"]{
+  outline:none;border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);
+}
+.cselect-lbl{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cselect-chev{flex-shrink:0;color:var(--mu);transition:transform .15s}
+.cselect-btn[aria-expanded="true"] .cselect-chev{transform:rotate(180deg);color:var(--acc)}
+.cselect-menu{
+  position:fixed;z-index:220;display:none;flex-direction:column;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  border-radius:12px;box-shadow:var(--shadow);padding:4px;
+  max-height:224px;overflow-y:auto;overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+}
+.cselect-menu.open{display:flex}
+.cselect-menu::-webkit-scrollbar{width:5px}
+.cselect-menu::-webkit-scrollbar-thumb{background:var(--bd);border-radius:99px}
+.cselect-opt{
+  font:inherit;font-size:13.5px;font-weight:500;line-height:1.25;
+  width:100%;text-align:left;padding:9px 10px;border:none;border-radius:8px;
+  background:transparent;color:var(--tx);cursor:pointer;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-shrink:0;
+}
+.cselect-opt:hover,.cselect-opt:focus-visible{background:var(--surface-2);outline:none}
+.cselect-opt.selected{background:var(--acc-bg);color:var(--acc);font-weight:700}
 .empty-msg{font-size:13.5px;color:var(--mu);text-align:center;padding:18px 12px}
 
 /* Course Picker Pills */
@@ -1629,6 +1664,7 @@ function commitTweakedSessions(nextList){
 }
 
 function closeTweakModal(){
+  if (typeof closeCustomSelect === "function") closeCustomSelect();
   $("tweak-modal").classList.remove("open");
 }
 
@@ -1721,7 +1757,10 @@ function openSessionModal(sessionId){
   };
   $("tw-start").onchange = function(){
     var sv = parseInt(this.value, 10);
-    if (parseInt($("tw-end").value, 10) <= sv) $("tw-end").value = String(sv + 1);
+    if (parseInt($("tw-end").value, 10) <= sv) {
+      $("tw-end").value = String(sv + 1);
+      syncSelectButton($("tw-end"));
+    }
   };
   $("btn-tw-cancel").onclick = closeTweakModal;
   if ($("btn-tw-pin")) {
@@ -1847,7 +1886,10 @@ function openAddSlotModal(defaultDay, defaultStart){
   };
   $("add-start").onchange = function(){
     var sv = parseInt(this.value, 10);
-    if (parseInt($("add-end").value, 10) <= sv) $("add-end").value = String(sv + 1);
+    if (parseInt($("add-end").value, 10) <= sv) {
+      $("add-end").value = String(sv + 1);
+      syncSelectButton($("add-end"));
+    }
   };
   $("btn-add-cancel").onclick = closeTweakModal;
   $("btn-add-custom-save").onclick = function(){
@@ -2014,7 +2056,10 @@ $("rule-cards").onchange = function(ev){
   $("mn-end").value = "11";
   $("mn-start").onchange = function(){
     var sv = parseInt(this.value, 10);
-    if (parseInt($("mn-end").value, 10) <= sv) $("mn-end").value = String(sv + 1);
+    if (parseInt($("mn-end").value, 10) <= sv) {
+      $("mn-end").value = String(sv + 1);
+      syncSelectButton($("mn-end"));
+    }
   };
 })();
 
@@ -2649,6 +2694,196 @@ srcCard.ondrop = function(ev){
     handleFiles(Array.from(ev.dataTransfer.files));
   }
 };
+
+/* ==================== MINIMAL INNERSCROLLABLE SELECT PICKER ==================== */
+var activeSelectInfo = null;
+var cselectMenuEl = null;
+
+function getCselectMenu(){
+  if (!cselectMenuEl) {
+    cselectMenuEl = document.createElement("div");
+    cselectMenuEl.className = "cselect-menu";
+    cselectMenuEl.setAttribute("role", "listbox");
+    document.body.appendChild(cselectMenuEl);
+  }
+  return cselectMenuEl;
+}
+
+function closeCustomSelect(){
+  if (cselectMenuEl) cselectMenuEl.classList.remove("open");
+  if (activeSelectInfo && activeSelectInfo.btn) {
+    activeSelectInfo.btn.setAttribute("aria-expanded", "false");
+  }
+  activeSelectInfo = null;
+}
+
+function syncSelectButton(sel){
+  if (!sel) return;
+  var btn = sel._cselectBtn;
+  if (!btn) return;
+  var lbl = btn.querySelector(".cselect-lbl");
+  if (!lbl) return;
+  var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
+  lbl.textContent = opt ? opt.textContent : "";
+}
+
+function openCustomSelect(sel, btn){
+  if (activeSelectInfo && activeSelectInfo.sel === sel) {
+    closeCustomSelect();
+    return;
+  }
+  closeCustomSelect();
+  var menu = getCselectMenu();
+  menu.innerHTML = "";
+  var curVal = sel.value;
+  var selectedOptEl = null;
+
+  for (var i = 0; i < sel.options.length; i++) {
+    (function(opt){
+      var item = document.createElement("button");
+      item.type = "button";
+      var isSel = opt.value === curVal;
+      item.className = "cselect-opt" + (isSel ? " selected" : "");
+      item.setAttribute("role", "option");
+      item.setAttribute("aria-selected", isSel ? "true" : "false");
+      if (opt.disabled) item.disabled = true;
+
+      var txt = document.createElement("span");
+      txt.textContent = opt.textContent;
+      item.appendChild(txt);
+
+      if (isSel) {
+        var chk = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        chk.setAttribute("viewBox", "0 0 24 24");
+        chk.setAttribute("width", "14");
+        chk.setAttribute("height", "14");
+        chk.setAttribute("fill", "none");
+        chk.setAttribute("stroke", "currentColor");
+        chk.setAttribute("stroke-width", "2.5");
+        chk.setAttribute("stroke-linecap", "round");
+        chk.setAttribute("stroke-linejoin", "round");
+        chk.setAttribute("aria-hidden", "true");
+        var pl = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        pl.setAttribute("points", "20 6 9 17 4 12");
+        chk.appendChild(pl);
+        item.appendChild(chk);
+        selectedOptEl = item;
+      }
+
+      item.onclick = function(ev){
+        ev.stopPropagation();
+        if (sel.value !== opt.value) {
+          sel.value = opt.value;
+          syncSelectButton(sel);
+          sel.dispatchEvent(new Event("change", { bubbles: true }));
+        } else {
+          syncSelectButton(sel);
+        }
+        closeCustomSelect();
+        btn.focus();
+      };
+      menu.appendChild(item);
+    })(sel.options[i]);
+  }
+
+  var rect = btn.getBoundingClientRect();
+  var w = Math.min(Math.max(rect.width, 136), window.innerWidth - 16);
+  var left = Math.min(Math.max(8, rect.left), window.innerWidth - w - 8);
+  var spaceBelow = window.innerHeight - rect.bottom - 8;
+  var spaceAbove = rect.top - 8;
+  var openUp = spaceBelow < 150 && spaceAbove > spaceBelow;
+  var availH = openUp ? spaceAbove : spaceBelow;
+  var maxH = Math.min(224, Math.max(110, availH));
+
+  menu.style.width = w + "px";
+  menu.style.left = left + "px";
+  menu.style.maxHeight = maxH + "px";
+  menu.classList.add("open");
+
+  var menuH = Math.min(menu.scrollHeight, maxH);
+  var topPos = openUp ? Math.max(8, rect.top - menuH - 4) : Math.min(window.innerHeight - menuH - 8, rect.bottom + 4);
+  menu.style.top = topPos + "px";
+
+  btn.setAttribute("aria-expanded", "true");
+  activeSelectInfo = { sel: sel, btn: btn };
+
+  if (selectedOptEl) {
+    selectedOptEl.scrollIntoView({ block: "nearest" });
+  }
+}
+
+function enhanceSelect(sel){
+  if (!sel || sel.dataset.cselectReady === "1") {
+    if (sel) syncSelectButton(sel);
+    return;
+  }
+  sel.dataset.cselectReady = "1";
+  sel.tabIndex = -1;
+
+  var btn = document.createElement("button");
+  btn.type = "button";
+  btn.className = "cselect-btn";
+  btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-expanded", "false");
+  btn.innerHTML = '<span class="cselect-lbl"></span>' +
+    '<svg class="cselect-chev" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
+
+  sel._cselectBtn = btn;
+  if (sel.parentNode) sel.parentNode.insertBefore(btn, sel.nextSibling);
+  syncSelectButton(sel);
+
+  sel.addEventListener("focus", function(){ btn.focus(); });
+  sel.addEventListener("change", function(){ syncSelectButton(sel); });
+  btn.onclick = function(ev){
+    ev.stopPropagation();
+    openCustomSelect(sel, btn);
+  };
+}
+
+function enhanceSelects(root){
+  var scope = root && root.querySelectorAll ? root : document;
+  var list = scope.querySelectorAll("select.sel");
+  for (var i = 0; i < list.length; i++) enhanceSelect(list[i]);
+}
+
+document.addEventListener("click", function(ev){
+  if (!activeSelectInfo) return;
+  if (cselectMenuEl && cselectMenuEl.contains(ev.target)) return;
+  if (activeSelectInfo.btn && activeSelectInfo.btn.contains(ev.target)) return;
+  closeCustomSelect();
+});
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && activeSelectInfo) {
+    var b = activeSelectInfo.btn;
+    closeCustomSelect();
+    if (b) b.focus();
+  }
+});
+window.addEventListener("resize", closeCustomSelect);
+window.addEventListener("scroll", function(ev){
+  if (!activeSelectInfo) return;
+  if (cselectMenuEl && ev.target === cselectMenuEl) return;
+  closeCustomSelect();
+}, true);
+
+enhanceSelects(document);
+if (typeof MutationObserver !== "undefined") {
+  new MutationObserver(function(mutations){
+    for (var i = 0; i < mutations.length; i++) {
+      var m = mutations[i];
+      if (m.target && m.target.tagName === "SELECT" && m.target.classList.contains("sel")) {
+        syncSelectButton(m.target);
+      }
+      for (var j = 0; j < m.addedNodes.length; j++) {
+        var n = m.addedNodes[j];
+        if (n && n.nodeType === 1) {
+          if (n.tagName === "SELECT" && n.classList.contains("sel")) enhanceSelect(n);
+          else if (n.querySelectorAll) enhanceSelects(n);
+        }
+      }
+    }
+  }).observe(document.body, { childList: true, subtree: true });
+}
 
 // Startup: restore custom uploaded timetable if cached, otherwise load built-in Sem 1
 async function bootTimetable(){
