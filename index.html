@@ -1287,7 +1287,7 @@ function evaluateSchedule(sessions, prefMap){
   };
 }
 
-function runSolver(silentIfEmpty, keepTweaks){
+function runSolver(silentIfEmpty, keepTweaks, allowClashes){
   if (!keepTweaks) {
     plannerState.tweakedSessions = null;
   }
@@ -1419,13 +1419,19 @@ function runSolver(silentIfEmpty, keepTweaks){
     }
   }
 
-  // Iterative clash-bounded search: always exhaustively seek minimum-clash solutions first
-  // so a clashing Group A branch can never burn the budget before Group B is tried.
-  for (var clashLimit = baseClashes; clashLimit <= baseClashes + 6; clashLimit++) {
+  // By default, only search for strictly clash-free (0-clash) patterns.
+  // Only fall back to lowest-clash options when explicitly requested via allowClashes.
+  if (allowClashes) {
+    for (var clashLimit = baseClashes; clashLimit <= baseClashes + 6; clashLimit++) {
+      statesVisited = 0;
+      nodesVisited = 0;
+      backtrack(0, baseClashes, clashLimit);
+      if (topResults.length > 0) break;
+    }
+  } else if (baseClashes === 0) {
     statesVisited = 0;
     nodesVisited = 0;
-    backtrack(0, baseClashes, clashLimit);
-    if (topResults.length > 0) break;
+    backtrack(0, 0, 0);
   }
   solvedPatterns = topResults;
 
@@ -1438,8 +1444,18 @@ function runSolver(silentIfEmpty, keepTweaks){
       emptyWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
   }
   if (!solvedPatterns.length) {
-    $("solver-status").innerHTML = statusHtml + '<div class="alert alert-err">No patterns could be generated with the current rules.</div>';
+    var noClashMsg = baseClashes > 0
+      ? 'Fixed/pinned sessions already clash (' + baseClashes + ' clash), so <strong>0 clash-free patterns</strong> exist.'
+      : 'No clash-free weekly patterns exist for the current course rules and pins.';
+    $("solver-status").innerHTML = statusHtml +
+      '<div class="alert alert-warn" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
+        '<span>' + noClashMsg + '</span>' +
+        '<button type="button" class="btn btn-sm" id="btn-show-clashes">Show lowest-clash options</button>' +
+      '</div>';
     $("pattern-browser").style.display = "none";
+    if ($("btn-show-clashes")) {
+      $("btn-show-clashes").onclick = function(){ runSolver(false, false, true); };
+    }
     return;
   }
 
