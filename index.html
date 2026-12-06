@@ -8,210 +8,391 @@
 <meta name="theme-color" content="#1B202E">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#f4f5f8;--card:#ffffff;--tx:#171a1f;--mu:#646d7a;--bd:#d7dde6;--bd-light:#eef2f6;
-  --free:#118347;--freebg:#e5f7ed;--free-bd:#aee8c8;
-  --busy:#c42e24;--busybg:#fdeeed;--busy-bd:#f6bebb;
-  --acc:#2456d6;--acc-bg:#ecf2ff;--acc-bd:#b7ccff;
-  --warn:#b36b00;--warn-bg:#fdf5e6;--warn-bd:#f7dca8;
-  --shadow:0 8px 24px rgba(18,28,45,0.07);
+  --duce-navy:#1B202E;
+  --duce-navy-2:#242C42;
+  --bg:#F3F5F9;
+  --card:#FFFFFF;
+  --surface-2:#F8FAFC;
+  --tx:#0F172A;
+  --mu:#475569;
+  --bd:#D8E0EC;
+  --bd-light:#E9EEF5;
+  --free:#0E7C42;
+  --freebg:#E7F7EE;
+  --free-bd:#ADE4C6;
+  --busy:#C42E24;
+  --busybg:#FDEEEC;
+  --busy-bd:#F7C2BC;
+  --acc:#2456D6;
+  --acc-hover:#1D46B3;
+  --acc-bg:#EEF3FF;
+  --acc-bd:#C3D5FF;
+  --warn:#9A5B00;
+  --warn-bg:#FEF6E7;
+  --warn-bd:#F6DCA6;
+  --shadow:0 10px 28px rgba(27,32,46,0.08);
+  --shadow-sm:0 2px 8px rgba(27,32,46,0.04);
+  --font-head:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-body:'Work Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r-lg:18px;
+  --r-md:13px;
+  --r-sm:10px;
 }
 @media (prefers-color-scheme:dark){
-  :root{
-    --bg:#0f1115;--card:#181b20;--tx:#eaedf1;--mu:#949fad;--bd:#272d36;--bd-light:#1f232b;
-    --free:#44d487;--freebg:#122c1f;--free-bd:#1b4c34;
-    --busy:#ff7a6d;--busybg:#341a17;--busy-bd:#572620;
-    --acc:#7aa5ff;--acc-bg:#162447;--acc-bd:#294680;
-    --warn:#f0ad4e;--warn-bg:#2d2315;--warn-bd:#5c4728;
-    --shadow:0 12px 32px rgba(0,0,0,0.45);
+  :root:not([data-theme="light"]){
+    --bg:#0D1017;
+    --card:#151923;
+    --surface-2:#1B202E;
+    --tx:#F1F5F9;
+    --mu:#94A3B8;
+    --bd:#283042;
+    --bd-light:#202736;
+    --free:#3DD68C;
+    --freebg:#112B1E;
+    --free-bd:#1C4B34;
+    --busy:#FF7B72;
+    --busybg:#351917;
+    --busy-bd:#5C2824;
+    --acc:#6D9BFF;
+    --acc-hover:#8BB0FF;
+    --acc-bg:#172546;
+    --acc-bd:#2D4882;
+    --warn:#F4B454;
+    --warn-bg:#2D2212;
+    --warn-bd:#5A4322;
+    --shadow:0 14px 36px rgba(0,0,0,0.45);
+    --shadow-sm:0 2px 10px rgba(0,0,0,0.28);
   }
 }
+:root[data-theme="dark"]{
+  --bg:#0D1017;
+  --card:#151923;
+  --surface-2:#1B202E;
+  --tx:#F1F5F9;
+  --mu:#94A3B8;
+  --bd:#283042;
+  --bd-light:#202736;
+  --free:#3DD68C;
+  --freebg:#112B1E;
+  --free-bd:#1C4B34;
+  --busy:#FF7B72;
+  --busybg:#351917;
+  --busy-bd:#5C2824;
+  --acc:#6D9BFF;
+  --acc-hover:#8BB0FF;
+  --acc-bg:#172546;
+  --acc-bd:#2D4882;
+  --warn:#F4B454;
+  --warn-bg:#2D2212;
+  --warn-bd:#5A4322;
+  --shadow:0 14px 36px rgba(0,0,0,0.45);
+  --shadow-sm:0 2px 10px rgba(0,0,0,0.28);
+}
+
 *{box-sizing:border-box}
 html,body{
   margin:0;padding:0;background:var(--bg);color:var(--tx);
-  font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  font:15px/1.5 var(--font-body);
+  overscroll-behavior-y:contain;
   -webkit-tap-highlight-color:transparent;
   -webkit-user-select:none;user-select:none;
 }
 input,textarea,select{
   -webkit-user-select:text;user-select:text;
 }
-.wrap{max-width:780px;margin:0 auto;padding:12px 12px 42px 12px}
+button,a,input,select{
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease,box-shadow .16s ease;
+}
+:focus-visible{
+  outline:2px solid var(--acc);
+  outline-offset:2px;
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important;scroll-behavior:auto !important}
+}
+
+.wrap{
+  max-width:1100px;
+  margin:0 auto;
+  padding:16px 16px calc(48px + env(safe-area-inset-bottom,0px)) 16px;
+}
+@media (max-width:600px){
+  .wrap{padding:12px 12px calc(40px + env(safe-area-inset-bottom,0px)) 12px}
+}
 .svg-ic{display:inline-block;vertical-align:-2px;stroke:currentColor;flex:none}
 
 /* Header */
 .hero{
-  background:linear-gradient(135deg,#1b2338 0%,#2456d6 100%);
-  color:#ffffff;border-radius:18px;padding:15px;margin-bottom:12px;
+  background:linear-gradient(135deg,var(--duce-navy) 0%,var(--duce-navy-2) 55%,#2456D6 100%);
+  color:#FFFFFF;
+  border-radius:var(--r-lg);
+  padding:18px 20px;
+  margin-bottom:16px;
   box-shadow:var(--shadow);
+  border:1px solid rgba(255,255,255,0.12);
 }
 .hero-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.hero-left{display:flex;align-items:center;gap:12px}
+.hero-left{display:flex;align-items:center;gap:14px;min-width:0}
 .hero-icon{
-  width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,0.16);
-  border:1px solid rgba(255,255,255,0.28);display:flex;align-items:center;justify-content:center;flex:none;
+  width:46px;height:46px;border-radius:14px;
+  background:rgba(255,255,255,0.14);
+  border:1px solid rgba(255,255,255,0.24);
+  display:flex;align-items:center;justify-content:center;flex:none;
 }
-.hero-title{font-size:17.5px;font-weight:800;letter-spacing:-0.2px}
-.hero-sub{font-size:12px;color:rgba(255,255,255,0.86);margin-top:2px}
-.btn-install{
-  font:inherit;font-size:12px;font-weight:700;padding:7px 11px;border-radius:10px;
-  border:1px solid rgba(255,255,255,0.35);background:rgba(255,255,255,0.18);
-  color:#ffffff;cursor:pointer;display:none;align-items:center;gap:6px;
+.hero-title{
+  font-family:var(--font-head);
+  font-size:20px;font-weight:700;letter-spacing:-0.02em;line-height:1.2;
+}
+.hero-sub{
+  font-size:13px;color:rgba(255,255,255,0.84);margin-top:3px;font-weight:500;
+}
+.hero-actions{display:flex;align-items:center;gap:8px}
+.btn-ghost-light{
+  font:inherit;font-size:12.5px;font-weight:600;
+  min-height:40px;padding:7px 12px;border-radius:11px;
+  border:1px solid rgba(255,255,255,0.26);
+  background:rgba(255,255,255,0.12);
+  color:#FFFFFF;cursor:pointer;display:inline-flex;align-items:center;gap:6px;
+}
+.btn-ghost-light:hover{background:rgba(255,255,255,0.2)}
+.btn-install{display:none}
+.btn-icon-light{
+  width:40px;height:40px;padding:0;justify-content:center;
 }
 
 /* Cards */
 .card{
-  background:var(--card);border:1px solid var(--bd);border-radius:16px;
-  padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(0,0,0,0.03);
+  background:var(--card);border:1px solid var(--bd);border-radius:var(--r-lg);
+  padding:18px;margin-bottom:16px;box-shadow:var(--shadow-sm);
 }
+@media (max-width:600px){.card{padding:14px;margin-bottom:12px}}
 .card-h{
-  font-size:14.5px;font-weight:750;margin:0 0 10px 0;
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-family:var(--font-head);
+  font-size:16px;font-weight:700;margin:0 0 12px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
 }
-.card-h-title{display:inline-flex;align-items:center;gap:7px;color:var(--tx)}
+.card-h-title{display:inline-flex;align-items:center;gap:9px;color:var(--tx)}
+.card-sub{font-size:12.5px;color:var(--mu);font-weight:500}
 .step-badge{
-  font-size:11px;font-weight:800;padding:2px 8px;border-radius:99px;
+  width:24px;height:24px;border-radius:8px;
+  display:inline-flex;align-items:center;justify-content:center;
+  font-family:var(--font-head);font-size:12.5px;font-weight:700;
   background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-bd);
 }
 
+/* Source Card & Drag Zone */
+.source-card{
+  border-style:solid;
+}
+.source-card.drag{
+  border-color:var(--acc);
+  background:var(--acc-bg);
+  box-shadow:0 0 0 3px var(--acc-bd);
+}
+.source-summary{
+  font-size:13px;color:var(--mu);line-height:1.45;
+}
+
 /* List Items & Pills */
-.file-list{margin-top:10px;display:flex;flex-direction:column;gap:7px}
+.file-list{margin-top:10px;display:flex;flex-direction:column;gap:8px}
 .file-item{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;
-  padding:8px 10px;border-radius:11px;border:1px solid var(--bd);background:var(--bg);font-size:13px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:10px 12px;border-radius:var(--r-md);border:1px solid var(--bd);background:var(--surface-2);font-size:13.5px;
 }
 .file-info{min-width:0;flex:1}
-.file-name{font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.file-meta{font-size:11.5px;color:var(--mu);margin-top:1px}
-.pill-ok{
-  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
-  background:var(--freebg);color:var(--free);border:1px solid var(--free-bd);white-space:nowrap;
+.file-name{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--tx)}
+.file-meta{font-size:12px;color:var(--mu);margin-top:2px;font-variant-numeric:tabular-nums}
+.pill-ok,.pill-err,.pill-warn,.pill-acc{
+  font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:99px;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:4px;
+  font-variant-numeric:tabular-nums;
 }
-.pill-err{
-  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
-  background:var(--busybg);color:var(--busy);border:1px solid var(--busy-bd);white-space:nowrap;
-}
-.pill-warn{
-  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
-  background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd);white-space:nowrap;
-}
-.pill-acc{
-  font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;
-  background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-bd);white-space:nowrap;
-}
+.pill-ok{background:var(--freebg);color:var(--free);border:1px solid var(--free-bd)}
+.pill-err{background:var(--busybg);color:var(--busy);border:1px solid var(--busy-bd)}
+.pill-warn{background:var(--warn-bg);color:var(--warn);border:1px solid var(--warn-bd)}
+.pill-acc{background:var(--acc-bg);color:var(--acc);border:1px solid var(--acc-bd)}
+
 .icon-btn{
-  background:transparent;border:none;color:var(--mu);cursor:pointer;padding:4px;
-  border-radius:8px;display:flex;align-items:center;justify-content:center;
+  background:transparent;border:1px solid transparent;color:var(--mu);cursor:pointer;
+  min-width:38px;min-height:38px;padding:6px;
+  border-radius:var(--r-sm);display:inline-flex;align-items:center;justify-content:center;
 }
-.icon-btn:hover{color:var(--busy);background:var(--busybg)}
+.icon-btn:hover{color:var(--busy);background:var(--busybg);border-color:var(--busy-bd)}
 
 /* Buttons */
-.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .btn{
-  font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:11px;
+  font:inherit;font-size:13.5px;font-weight:600;
+  min-height:42px;padding:8px 14px;border-radius:11px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;
-  display:inline-flex;align-items:center;gap:6px;transition:opacity .15s,background .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
 }
-.btn:active{opacity:0.8}
-.btn-primary{background:var(--acc);border-color:var(--acc);color:#ffffff}
-.btn-success{background:var(--free);border-color:var(--free);color:#ffffff}
-.btn-sm{padding:5px 10px;font-size:12px;border-radius:9px}
+.btn:hover:not(:disabled){border-color:var(--acc-bd);background:var(--surface-2)}
+.btn:active:not(:disabled){transform:scale(0.985)}
+.btn-primary{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.btn-primary:hover:not(:disabled){background:var(--acc-hover);border-color:var(--acc-hover)}
+.btn-success{background:var(--free);border-color:var(--free);color:#FFFFFF}
+.btn-success:hover:not(:disabled){filter:brightness(1.06)}
+.btn-sm{min-height:36px;padding:6px 12px;font-size:12.5px;border-radius:9px}
 .btn:disabled{opacity:0.45;cursor:not-allowed}
 
 /* Alerts */
-.alert{border-radius:11px;padding:10px 12px;font-size:12.5px;line-height:1.45;margin-top:10px}
+.alert{border-radius:var(--r-md);padding:11px 14px;font-size:13px;line-height:1.5;margin-top:10px}
 .alert-warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--tx)}
 .alert-ok{background:var(--freebg);border:1px solid var(--free-bd);color:var(--tx)}
 .alert-err{background:var(--busybg);border:1px solid var(--busy-bd);color:var(--tx)}
 .alert ul{margin:6px 0 0 18px;padding:0}
-.alert li{margin-bottom:3px}
+.alert li{margin-bottom:4px}
 
-/* Inputs */
-.input-txt, select.sel{
-  font:inherit;font-size:13px;padding:8px 10px;border-radius:10px;
-  border:1px solid var(--bd);background:var(--bg);color:var(--tx);width:100%;
+/* Inputs & Search */
+.search-wrap{position:relative;display:flex;align-items:center}
+.search-ic{
+  position:absolute;left:12px;color:var(--mu);pointer-events:none;display:flex;align-items:center;
 }
-.empty-msg{font-size:13px;color:var(--mu);text-align:center;padding:14px}
+.search-clear{
+  position:absolute;right:6px;width:32px;height:32px;border-radius:8px;
+  border:none;background:transparent;color:var(--mu);cursor:pointer;
+  display:none;align-items:center;justify-content:center;
+}
+.search-clear:hover{background:var(--bd-light);color:var(--tx)}
+.input-txt, select.sel{
+  font:inherit;font-size:14px;min-height:42px;padding:9px 12px;border-radius:11px;
+  border:1px solid var(--bd);background:var(--surface-2);color:var(--tx);width:100%;
+}
+.search-wrap .input-txt{padding-left:38px;padding-right:38px}
+.input-txt:hover,select.sel:hover{border-color:var(--mu)}
+.empty-msg{font-size:13.5px;color:var(--mu);text-align:center;padding:18px 12px}
 
 /* Course Picker Pills */
-.picker-meta{font-size:11.5px;color:var(--mu);margin-top:6px}
+.picker-meta{font-size:12px;color:var(--mu);margin-top:8px;font-weight:500;font-variant-numeric:tabular-nums}
 .course-chips-box{
-  max-height:210px;overflow-y:auto;margin-top:6px;padding:8px;
-  border:1px solid var(--bd);border-radius:12px;background:var(--bg);
-  display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;
+  max-height:220px;overflow-y:auto;margin-top:8px;padding:10px;
+  border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);
+  display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;
 }
 .course-chip{
-  font:inherit;font-size:12px;font-weight:650;padding:5px 10px;border-radius:99px;
+  font:inherit;font-size:12.5px;font-weight:600;
+  min-height:36px;padding:6px 12px;border-radius:99px;
   border:1px solid var(--bd);background:var(--card);color:var(--tx);cursor:pointer;
-  display:inline-flex;align-items:center;gap:5px;transition:all .12s;
+  display:inline-flex;align-items:center;gap:6px;
 }
+.course-chip:hover{border-color:var(--acc);background:var(--acc-bg)}
 .course-chip.selected{
-  background:var(--acc);border-color:var(--acc);color:#ffffff;
+  background:var(--acc);border-color:var(--acc);color:#FFFFFF;
+  box-shadow:0 2px 6px rgba(36,86,214,0.25);
 }
-.course-chip-cnt{font-size:10.5px;opacity:0.75}
+.course-chip-cnt{font-size:11px;opacity:0.78;font-variant-numeric:tabular-nums}
 
 /* Attendance Rule Cards */
-.rule-cards{display:flex;flex-direction:column;gap:9px;margin-top:10px}
+.rule-cards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
 .rule-card{
-  border:1px solid var(--bd);border-radius:12px;background:var(--bg);padding:10px;
+  border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);padding:12px;
 }
 .rule-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
 }
-.rule-title{font-weight:800;font-size:14px;color:var(--acc)}
-.rule-rows{display:flex;flex-direction:column;gap:6px}
+.rule-title{
+  font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--acc);
+  display:inline-flex;align-items:center;gap:7px;
+}
+.rule-rows{display:flex;flex-direction:column;gap:8px}
 .rule-row{
-  display:grid;grid-template-columns:115px 1fr 1fr;gap:6px;align-items:center;
-  background:var(--card);padding:7px 8px;border-radius:9px;border:1px solid var(--bd-light);
+  display:grid;grid-template-columns:135px 1fr 1fr;gap:8px;align-items:center;
+  background:var(--card);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--bd-light);
 }
-@media (max-width:560px){.rule-row{grid-template-columns:1fr}}
-.rule-cat{font-size:12.5px;font-weight:700;display:flex;align-items:center;justify-content:space-between;gap:6px}
-.rule-pool-cnt{font-size:11px;color:var(--mu);font-weight:500}
+@media (max-width:640px){.rule-row{grid-template-columns:1fr}}
+.rule-cat{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.rule-pool-cnt{font-size:11.5px;color:var(--mu);font-weight:500;font-variant-numeric:tabular-nums}
 
 /* Manual Seminar Grid */
 .manual-form{
-  display:grid;grid-template-columns:1.1fr 1fr 0.7fr 0.7fr 0.7fr 1.1fr;gap:6px;align-items:end;
+  display:grid;grid-template-columns:1.2fr 1fr 0.75fr 0.75fr 0.75fr 1.2fr;gap:8px;align-items:end;
 }
-@media (max-width:680px){.manual-form{grid-template-columns:repeat(2,1fr)}}
-.fld-lbl{font-size:11px;font-weight:700;color:var(--mu);margin-bottom:3px;display:block}
+@media (max-width:760px){.manual-form{grid-template-columns:repeat(2,1fr)}}
+.fld-lbl{font-size:12px;font-weight:600;color:var(--mu);margin-bottom:4px;display:block}
 
 /* Pattern Browser */
 .pattern-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:9px 10px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  background:var(--surface-2);border:1px solid var(--bd);border-radius:var(--r-md);padding:10px 12px;margin-bottom:12px;
 }
 .pattern-nav{display:flex;align-items:center;gap:6px}
-.pattern-idx{font-size:13px;font-weight:800;min-width:105px;text-align:center}
+.pattern-idx{
+  font-family:var(--font-head);font-size:13.5px;font-weight:700;
+  min-width:112px;text-align:center;font-variant-numeric:tabular-nums;
+}
 .pattern-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 
-.week-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-@media (max-width:700px){.week-grid{grid-template-columns:1fr}}
-.day-col{
-  background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:8px;min-width:0;
+/* Day Filter Bar (helpful on mobile) */
+.day-filter-bar{
+  display:none;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:10px;
+  scrollbar-width:none;
 }
+.day-filter-bar::-webkit-scrollbar{display:none}
+@media (max-width:760px){.day-filter-bar{display:flex}}
+.day-tab{
+  font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:6px 12px;
+  border-radius:99px;border:1px solid var(--bd);background:var(--surface-2);color:var(--mu);
+  cursor:pointer;white-space:nowrap;flex:none;
+}
+.day-tab.active{background:var(--duce-navy);border-color:var(--duce-navy);color:#FFFFFF}
+:root[data-theme="dark"] .day-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .day-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+}
+
+.week-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:900px){.week-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.week-grid{grid-template-columns:1fr}}
+.day-col{
+  background:var(--surface-2);border:1px solid var(--bd);border-radius:var(--r-md);padding:10px;min-width:0;
+}
+.day-col.hidden-day{display:none}
 .day-col-h{
-  font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:0.4px;
-  color:var(--mu);padding-bottom:6px;margin-bottom:6px;border-bottom:1px solid var(--bd);
+  font-family:var(--font-head);
+  font-size:13px;font-weight:700;letter-spacing:0.03em;
+  color:var(--tx);padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid var(--bd);
   display:flex;justify-content:space-between;align-items:center;
 }
-.day-slots{display:flex;flex-direction:column;gap:6px}
-.p-slot{
-  background:var(--card);border:1px solid var(--bd);border-left:3.5px solid var(--acc);
-  border-radius:9px;padding:7px 8px;font-size:12px;
+.day-cnt{
+  font-size:11.5px;font-weight:600;padding:1px 7px;border-radius:99px;
+  background:var(--card);border:1px solid var(--bd);color:var(--mu);
+  font-variant-numeric:tabular-nums;
 }
+.day-slots{display:flex;flex-direction:column;gap:8px}
+.p-slot{
+  background:var(--card);border:1px solid var(--bd);border-left:4px solid var(--acc);
+  border-radius:var(--r-sm);padding:9px 10px;font-size:12.5px;
+  box-shadow:0 1px 3px rgba(0,0,0,0.03);
+}
+.p-slot.type-practicals{border-left-color:var(--free)}
+.p-slot.type-tutorial,.p-slot.type-seminar{border-left-color:var(--warn)}
+.p-slot.manual{border-left-color:var(--free)}
 .p-slot.clash{
   border-color:var(--busy-bd);border-left-color:var(--busy);background:var(--busybg);
 }
-.p-slot.manual{
-  border-left-color:var(--free);
+.ps-time{
+  font-weight:700;font-size:12px;color:var(--mu);font-variant-numeric:tabular-nums;
+  display:flex;align-items:center;gap:5px;
 }
-.ps-time{font-weight:800;font-size:11.5px;color:var(--mu);font-variant-numeric:tabular-nums}
-.ps-course{font-weight:800;font-size:13px;margin:2px 0}
-.ps-meta{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center}
-.ps-venue{font-size:11px;color:var(--mu);font-weight:600;margin-top:3px}
-.source-card.drag{border-color:var(--acc);background:var(--acc-bg)}
-.source-summary{font-size:12.5px;color:var(--mu)}
+.ps-course{
+  font-family:var(--font-head);font-weight:700;font-size:14px;margin:3px 0 2px 0;color:var(--tx);
+  word-break:break-word;
+}
+.ps-venue{
+  font-size:12px;color:var(--mu);font-weight:500;margin-top:3px;
+  display:flex;align-items:center;gap:4px;
+}
+.ps-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
+
+/* Collapsible details summary */
+details summary{list-style:none}
+details summary::-webkit-details-marker{display:none}
 </style>
 </head>
 <body>
@@ -219,34 +400,39 @@ input,textarea,select{
   <header class="hero">
     <div class="hero-top">
       <div class="hero-left">
-        <div class="hero-icon">
-          <svg class="svg-ic" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        <div class="hero-icon" aria-hidden="true">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
         </div>
         <div>
-          <div class="hero-title">DUCE Class Pattern Planner</div>
+          <h1 class="hero-title" style="margin:0">DUCE Class Pattern Planner</h1>
           <div class="hero-sub" id="hero-sub">Loading Semester 1 2026/2027 timetable...</div>
         </div>
       </div>
-      <button type="button" class="btn-install" id="btn-install">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="m9 11 3 3 3-3M12 6v8"/></svg>
-        <span>Install App</span>
-      </button>
+      <div class="hero-actions">
+        <button type="button" class="btn-ghost-light btn-icon-light" id="btn-theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
+          <svg class="svg-ic" id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+        </button>
+        <button type="button" class="btn-ghost-light btn-install" id="btn-install">
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/><path d="m9 11 3 3 3-3M12 6v8"/></svg>
+          <span>Install App</span>
+        </button>
+      </div>
     </div>
   </header>
 
   <div id="load-error-box"></div>
 
   <!-- Timetable Source: Upload PDFs or Use Built-in Sem 1 -->
-  <section class="card source-card" id="source-card">
-    <div class="card-h" style="margin-bottom:6px">
+  <section class="card source-card" id="source-card" aria-label="Timetable Source">
+    <div class="card-h" style="margin-bottom:8px">
       <span class="card-h-title">
-        <svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
         <span>Timetable Source</span>
       </span>
       <div class="btn-row">
         <input type="file" id="pdf-input" accept=".pdf,application/pdf,.json,application/json" multiple hidden>
         <button type="button" class="btn btn-sm btn-primary" id="btn-upload-pdfs">
-          <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <span>Upload PDFs</span>
         </button>
         <button type="button" class="btn btn-sm" id="btn-use-builtin" style="display:none">Use Built-in Sem 1</button>
@@ -257,26 +443,34 @@ input,textarea,select{
     <div id="source-warn-box"></div>
   </section>
 
-  <div id="planner-workspace" style="display:none">
+  <main id="planner-workspace" style="display:none">
     <!-- Step 1: Course Selection & Rules -->
-    <section class="card">
+    <section class="card" aria-label="Course Selection and Attendance Rules">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">1</span> Select Courses &amp; Attendance Rules</span>
         <button type="button" class="btn btn-sm" id="btn-clear-courses" style="display:none">Clear Courses</button>
       </div>
 
-      <input type="search" class="input-txt" id="course-filter" placeholder="Search courses (e.g. IS237, CS151, MT120, MT 120)..." autocomplete="off">
+      <div class="search-wrap">
+        <span class="search-ic" aria-hidden="true">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </span>
+        <input type="search" class="input-txt" id="course-filter" aria-label="Search courses" placeholder="Search courses (e.g. IS237, CS151, MT120)..." autocomplete="off">
+        <button type="button" class="search-clear" id="btn-clear-search" aria-label="Clear search">
+          <svg class="svg-ic" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
       <div class="picker-meta" id="picker-meta"></div>
-      <div class="course-chips-box" id="course-picker"></div>
+      <div class="course-chips-box" id="course-picker" role="group" aria-label="Available courses"></div>
 
       <div class="rule-cards" id="rule-cards"></div>
     </section>
 
     <!-- Step 2: Manual Seminars / Custom Classes -->
-    <section class="card">
+    <section class="card" aria-label="Manual Seminars or Custom Sessions">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">2</span> Manual Seminars / Custom Sessions</span>
-        <span style="font-size:11.5px;color:var(--mu)">Locked into your schedule</span>
+        <span class="card-sub">Locked into your schedule</span>
       </div>
       <div class="manual-form">
         <div>
@@ -315,9 +509,9 @@ input,textarea,select{
           <input type="text" class="input-txt" id="mn-venue" placeholder="e.g. DUCE/SR/2">
         </div>
       </div>
-      <div class="btn-row" style="margin-top:8px">
+      <div class="btn-row" style="margin-top:10px">
         <button type="button" class="btn btn-sm btn-primary" id="btn-add-manual">
-          <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
           <span>Add Manual Class</span>
         </button>
       </div>
@@ -325,36 +519,44 @@ input,textarea,select{
     </section>
 
     <!-- Step 3: Solve & Browse Weekly Patterns -->
-    <section class="card">
+    <section class="card" aria-label="Clash-Free Weekly Patterns">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
-          <svg class="svg-ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span>Generate Patterns</span>
         </button>
       </div>
 
-      <div id="solver-status"></div>
+      <div id="solver-status" aria-live="polite"></div>
 
       <div id="pattern-browser" style="display:none">
         <div class="pattern-bar">
           <div class="pattern-nav">
-            <button type="button" class="btn btn-sm" id="btn-pat-prev">&lsaquo; Prev</button>
+            <button type="button" class="btn btn-sm" id="btn-pat-prev" aria-label="Previous pattern">&lsaquo; Prev</button>
             <span class="pattern-idx" id="pat-idx-lbl">Pattern 1 of 1</span>
-            <button type="button" class="btn btn-sm" id="btn-pat-next">Next &rsaquo;</button>
+            <button type="button" class="btn btn-sm" id="btn-pat-next" aria-label="Next pattern">Next &rsaquo;</button>
           </div>
           <div class="pattern-badges" id="pat-badges"></div>
           <div class="btn-row">
             <button type="button" class="btn btn-sm" id="btn-copy-schedule">
-              <svg class="svg-ic" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span id="copy-sch-lbl">Copy Schedule</span>
             </button>
           </div>
         </div>
+        <div class="day-filter-bar" id="day-filter-bar" role="tablist" aria-label="Filter by day">
+          <button type="button" class="day-tab active" data-day-filter="all" role="tab" aria-selected="true">All Days</button>
+          <button type="button" class="day-tab" data-day-filter="Monday" role="tab" aria-selected="false">Mon</button>
+          <button type="button" class="day-tab" data-day-filter="Tuesday" role="tab" aria-selected="false">Tue</button>
+          <button type="button" class="day-tab" data-day-filter="Wednesday" role="tab" aria-selected="false">Wed</button>
+          <button type="button" class="day-tab" data-day-filter="Thursday" role="tab" aria-selected="false">Thu</button>
+          <button type="button" class="day-tab" data-day-filter="Friday" role="tab" aria-selected="false">Fri</button>
+        </div>
         <div class="week-grid" id="week-grid"></div>
       </div>
     </section>
-  </div>
+  </main>
 </div>
 
 <script>
@@ -520,7 +722,10 @@ function refreshPlannerUI(){
 }
 
 function renderCoursePicker(){
-  var q = normalizeCourseCode($("course-filter").value);
+  var rawFilter = $("course-filter").value;
+  var clearSearchBtn = $("btn-clear-search");
+  if (clearSearchBtn) clearSearchBtn.style.display = rawFilter ? "inline-flex" : "none";
+  var q = normalizeCourseCode(rawFilter);
   var allCodes = Object.keys(courseIndex).sort();
   var filtered = q ? allCodes.filter(function(c){ return c.indexOf(q) !== -1; }) : allCodes;
   $("btn-clear-courses").style.display = plannerState.selectedCourses.length ? "inline-flex" : "none";
@@ -873,25 +1078,35 @@ function renderActivePattern(){
     if (byDay[s.day]) byDay[s.day].push(s);
   }
 
+  var activeDayFilter = plannerState.activeDayFilter || "all";
   $("week-grid").innerHTML = DAYS.map(function(d){
     var list = byDay[d].slice().sort(function(a, b){ return a.start - b.start || a.end - b.end; });
     var slotsHtml = list.length ? list.map(function(s){
       var isClash = !!pat.clashIds[s.id];
-      var cls = "p-slot" + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
-      var badges = '<span class="pill-acc">' + esc(s.type) + '</span>';
+      var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
+      var cls = "p-slot" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
+      var typePillCls = isClash ? "pill-err" : (s.type === "Practicals" || s.source === "manual" ? "pill-ok" : (s.type === "Tutorial" || s.type === "Seminar" ? "pill-warn" : "pill-acc"));
+      var badges = '<span class="' + typePillCls + '">' + esc(s.type) + '</span>';
       if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
       if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
       if (isClash) badges += '<span class="pill-err">Clash</span>';
       return '<div class="' + cls + '">' +
-        '<div class="ps-time">' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</div>' +
+        '<div class="ps-time">' +
+          '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
+          '<span>' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</span>' +
+        '</div>' +
         '<div class="ps-course">' + esc(s.rawCourse) + '</div>' +
-        '<div class="ps-venue">' + esc(s.venue) + '</div>' +
+        '<div class="ps-venue">' +
+          '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
+          '<span>' + esc(s.venue) + '</span>' +
+        '</div>' +
         '<div class="ps-meta">' + badges + '</div>' +
         '</div>';
-    }).join("") : '<div style="font-size:11.5px;color:var(--mu);padding:6px 0">Free day</div>';
+    }).join("") : '<div style="font-size:12px;color:var(--mu);padding:8px 0">Free day</div>';
 
-    return '<div class="day-col">' +
-      '<div class="day-col-h"><span>' + d.slice(0, 3) + '</span><span>' + list.length + '</span></div>' +
+    var hiddenCls = (activeDayFilter !== "all" && activeDayFilter !== d) ? " hidden-day" : "";
+    return '<div class="day-col' + hiddenCls + '" data-day-col="' + d + '">' +
+      '<div class="day-col-h"><span>' + d.slice(0, 3) + '</span><span class="day-cnt">' + list.length + '</span></div>' +
       '<div class="day-slots">' + slotsHtml + '</div>' +
       '</div>';
   }).join("");
@@ -899,6 +1114,59 @@ function renderActivePattern(){
 
 /* ==================== EVENTS & DATA LOADING ==================== */
 $("course-filter").oninput = renderCoursePicker;
+if ($("btn-clear-search")) {
+  $("btn-clear-search").onclick = function(){
+    $("course-filter").value = "";
+    renderCoursePicker();
+    $("course-filter").focus();
+  };
+}
+if ($("day-filter-bar")) {
+  $("day-filter-bar").onclick = function(ev){
+    var tab = ev.target.closest("[data-day-filter]");
+    if (!tab) return;
+    var dayVal = tab.getAttribute("data-day-filter");
+    plannerState.activeDayFilter = dayVal;
+    var tabs = $("day-filter-bar").querySelectorAll(".day-tab");
+    for (var i = 0; i < tabs.length; i++) {
+      var isAct = tabs[i].getAttribute("data-day-filter") === dayVal;
+      tabs[i].classList.toggle("active", isAct);
+      tabs[i].setAttribute("aria-selected", isAct ? "true" : "false");
+    }
+    var cols = $("week-grid").querySelectorAll("[data-day-col]");
+    for (var j = 0; j < cols.length; j++) {
+      var dName = cols[j].getAttribute("data-day-col");
+      cols[j].classList.toggle("hidden-day", dayVal !== "all" && dayVal !== dName);
+    }
+  };
+}
+(function initThemeToggle(){
+  var saved = loadLS("duce_planner_theme", null);
+  function applyTheme(mode){
+    if (mode === "dark" || mode === "light") {
+      document.documentElement.setAttribute("data-theme", mode);
+    } else {
+      document.documentElement.removeAttribute("data-theme");
+    }
+    var isDark = mode === "dark" || (!mode && window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches);
+    var ic = $("theme-icon");
+    if (ic) {
+      ic.innerHTML = isDark
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    }
+  }
+  applyTheme(saved);
+  if ($("btn-theme")) {
+    $("btn-theme").onclick = function(){
+      var cur = document.documentElement.getAttribute("data-theme");
+      var sysDark = window.matchMedia && window.matchMedia("(prefers-color-scheme:dark)").matches;
+      var next = (cur === "dark" || (!cur && sysDark)) ? "light" : "dark";
+      saveLS("duce_planner_theme", next);
+      applyTheme(next);
+    };
+  }
+})();
 
 $("course-picker").onclick = function(ev){
   var chip = ev.target.closest("[data-course]");
