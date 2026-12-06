@@ -390,6 +390,180 @@ button,a,input,select{
 }
 .ps-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;align-items:center}
 
+/* Google Calendar Weekly Time Grid */
+.cal-hint{
+  font-size:12px;color:var(--mu);margin:-4px 0 10px 0;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+}
+.view-seg{
+  display:inline-flex;background:var(--card);border:1px solid var(--bd);
+  border-radius:10px;padding:2px;gap:2px;
+}
+.view-seg-btn{
+  font:inherit;font-size:12px;font-weight:600;min-height:32px;padding:4px 10px;
+  border-radius:8px;border:none;background:transparent;color:var(--mu);cursor:pointer;
+  display:inline-flex;align-items:center;gap:5px;
+}
+.view-seg-btn.active{
+  background:var(--duce-navy);color:#FFFFFF;
+}
+:root[data-theme="dark"] .view-seg-btn.active{background:var(--acc);color:#FFFFFF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .view-seg-btn.active{background:var(--acc);color:#FFFFFF}
+}
+
+.cal-outer{
+  border:1px solid var(--bd);border-radius:var(--r-md);
+  background:var(--card);overflow-x:auto;overflow-y:hidden;
+  --hour-h:52px;
+}
+.cal-grid{
+  min-width:680px;display:flex;flex-direction:column;
+}
+.cal-grid.single-day{min-width:0}
+.cal-head{
+  display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));
+  background:var(--surface-2);border-bottom:1px solid var(--bd);
+  position:sticky;top:0;z-index:4;
+}
+.cal-grid.single-day .cal-head{grid-template-columns:56px 1fr}
+.cal-corner{
+  padding:10px 6px;font-size:11px;font-weight:600;color:var(--mu);
+  text-align:center;border-right:1px solid var(--bd);
+}
+.cal-day-h{
+  padding:9px 8px;display:flex;align-items:center;justify-content:space-between;gap:4px;
+  border-right:1px solid var(--bd-light);
+  font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--tx);
+}
+.cal-day-h:last-child{border-right:none}
+.cal-day-h.hidden-day{display:none}
+.cal-body{
+  display:grid;grid-template-columns:56px repeat(5,minmax(0,1fr));
+  position:relative;
+}
+.cal-grid.single-day .cal-body{grid-template-columns:56px 1fr}
+.cal-times{
+  border-right:1px solid var(--bd);background:var(--surface-2);
+}
+.cal-time-lbl{
+  height:var(--hour-h);padding:3px 7px 0 0;text-align:right;
+  font-size:11px;font-weight:600;color:var(--mu);font-variant-numeric:tabular-nums;
+  border-bottom:1px solid var(--bd-light);
+}
+.cal-time-lbl:last-child{border-bottom:none}
+.cal-day-col{
+  position:relative;border-right:1px solid var(--bd-light);
+  height:calc(var(--hour-h) * 13);
+}
+.cal-day-col:last-child{border-right:none}
+.cal-day-col.hidden-day{display:none}
+.cal-hour-cell{
+  height:var(--hour-h);border-bottom:1px solid var(--bd-light);
+  cursor:pointer;position:relative;
+}
+.cal-hour-cell:last-child{border-bottom:none}
+.cal-hour-cell:hover{background:var(--acc-bg)}
+.cal-hour-cell:hover::after{
+  content:"+";position:absolute;right:6px;top:4px;
+  font-size:13px;font-weight:700;color:var(--acc);opacity:0.75;
+}
+.cal-events-layer{
+  position:absolute;inset:0;pointer-events:none;
+}
+.cal-ev{
+  position:absolute;pointer-events:auto;cursor:pointer;
+  border-radius:8px;padding:4px 6px;overflow:hidden;
+  border:1px solid var(--acc-bd);border-left:4px solid var(--acc);
+  background:var(--acc-bg);color:var(--tx);
+  display:flex;flex-direction:column;justify-content:flex-start;gap:1px;
+  text-align:left;font-family:inherit;
+  box-shadow:0 1px 4px rgba(15,23,42,0.08);
+}
+.cal-ev:hover{filter:brightness(0.97);box-shadow:0 3px 10px rgba(15,23,42,0.14);z-index:3}
+.cal-ev.type-practicals,.cal-ev.manual{
+  background:var(--freebg);border-color:var(--free-bd);border-left-color:var(--free);
+}
+.cal-ev.type-tutorial,.cal-ev.type-seminar{
+  background:var(--warn-bg);border-color:var(--warn-bd);border-left-color:var(--warn);
+}
+.cal-ev.clash{
+  background:var(--busybg);border-color:var(--busy-bd);border-left-color:var(--busy);
+}
+.cal-ev-course{
+  font-family:var(--font-head);font-size:12px;font-weight:700;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-ev-meta{
+  font-size:10.5px;color:var(--mu);font-weight:600;line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-variant-numeric:tabular-nums;
+}
+.cal-ev-tag{
+  font-size:10px;font-weight:700;color:var(--acc);margin-top:auto;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cal-ev.type-practicals .cal-ev-tag,.cal-ev.manual .cal-ev-tag{color:var(--free)}
+.cal-ev.type-tutorial .cal-ev-tag,.cal-ev.type-seminar .cal-ev-tag{color:var(--warn)}
+.cal-ev.clash .cal-ev-tag{color:var(--busy)}
+
+/* Make list slots clickable too */
+.p-slot.interactive{cursor:pointer}
+.p-slot.interactive:hover{border-color:var(--acc);box-shadow:0 3px 10px rgba(36,86,214,0.12)}
+
+/* Tweak / Add Session Modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:50;
+  background:rgba(15,23,42,0.58);backdrop-filter:blur(3px);
+  display:none;align-items:center;justify-content:center;padding:14px;
+}
+.modal-backdrop.open{display:flex}
+@media (max-width:600px){
+  .modal-backdrop{align-items:flex-end;padding:0}
+  .modal-sheet{border-radius:18px 18px 0 0 !important;max-height:88vh !important}
+}
+.modal-sheet{
+  width:100%;max-width:520px;max-height:85vh;overflow-y:auto;
+  background:var(--card);color:var(--tx);border:1px solid var(--bd);
+  border-radius:var(--r-lg);box-shadow:0 20px 50px rgba(0,0,0,0.32);
+  padding:18px;display:flex;flex-direction:column;gap:14px;
+}
+.modal-head{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  border-bottom:1px solid var(--bd-light);padding-bottom:10px;
+}
+.modal-title{font-family:var(--font-head);font-size:17px;font-weight:700;margin:0}
+.modal-sub{font-size:12.5px;color:var(--mu);margin-top:2px}
+.modal-sec-title{
+  font-family:var(--font-head);font-size:13px;font-weight:700;color:var(--tx);margin:0 0 8px 0;
+}
+.swap-list{display:flex;flex-direction:column;gap:7px;max-height:210px;overflow-y:auto}
+.swap-item{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:9px 10px;border-radius:var(--r-sm);border:1px solid var(--bd);
+  background:var(--surface-2);font-size:12.5px;
+}
+.swap-item-info{min-width:0;flex:1}
+.swap-item-title{font-weight:700;color:var(--tx);font-variant-numeric:tabular-nums}
+.swap-item-sub{font-size:11.5px;color:var(--mu);margin-top:2px}
+.modal-form-grid{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:8px;
+}
+.modal-tabs{
+  display:flex;gap:6px;border-bottom:1px solid var(--bd-light);padding-bottom:8px;
+}
+.modal-tab{
+  font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:5px 12px;
+  border-radius:99px;border:1px solid var(--bd);background:var(--surface-2);color:var(--mu);cursor:pointer;
+}
+.modal-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.modal-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  border-top:1px solid var(--bd-light);padding-top:12px;
+}
+.btn-danger{background:var(--busybg);border-color:var(--busy-bd);color:var(--busy)}
+.btn-danger:hover:not(:disabled){background:var(--busy);border-color:var(--busy);color:#FFFFFF}
+
 /* Collapsible details summary */
 details summary{list-style:none}
 details summary::-webkit-details-marker{display:none}
@@ -539,11 +713,29 @@ details summary::-webkit-details-marker{display:none}
           </div>
           <div class="pattern-badges" id="pat-badges"></div>
           <div class="btn-row">
+            <div class="view-seg" role="group" aria-label="Schedule view mode">
+              <button type="button" class="view-seg-btn active" id="btn-view-cal" aria-pressed="true">
+                <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="4" x2="9" y2="22"/><line x1="15" y1="4" x2="15" y2="22"/></svg>
+                <span>Calendar</span>
+              </button>
+              <button type="button" class="view-seg-btn" id="btn-view-list" aria-pressed="false">
+                <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+                <span>List</span>
+              </button>
+            </div>
+            <button type="button" class="btn btn-sm" id="btn-add-to-cal" title="Add a session to this pattern">
+              <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+              <span>Add Slot</span>
+            </button>
+            <button type="button" class="btn btn-sm btn-danger" id="btn-reset-tweaks" style="display:none">Reset Tweaks</button>
             <button type="button" class="btn btn-sm" id="btn-copy-schedule">
               <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
               <span id="copy-sch-lbl">Copy Schedule</span>
             </button>
           </div>
+        </div>
+        <div class="cal-hint">
+          <span>Tap any class block to swap its practical/seminar slot, edit its time/venue, or remove it. Tap an empty hour to add a session.</span>
         </div>
         <div class="day-filter-bar" id="day-filter-bar" role="tablist" aria-label="Filter by day">
           <button type="button" class="day-tab active" data-day-filter="all" role="tab" aria-selected="true">All Days</button>
@@ -553,10 +745,27 @@ details summary::-webkit-details-marker{display:none}
           <button type="button" class="day-tab" data-day-filter="Thursday" role="tab" aria-selected="false">Thu</button>
           <button type="button" class="day-tab" data-day-filter="Friday" role="tab" aria-selected="false">Fri</button>
         </div>
-        <div class="week-grid" id="week-grid"></div>
+        <div class="cal-outer" id="cal-outer"></div>
+        <div class="week-grid" id="week-grid" style="display:none"></div>
       </div>
     </section>
   </main>
+</div>
+
+<!-- Session Tweak / Add Modal -->
+<div class="modal-backdrop" id="tweak-modal" role="dialog" aria-modal="true" aria-labelledby="tweak-modal-title">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <div>
+        <h2 class="modal-title" id="tweak-modal-title">Edit Session</h2>
+        <div class="modal-sub" id="tweak-modal-sub"></div>
+      </div>
+      <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close dialog">
+        <svg class="svg-ic" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div id="tweak-modal-body"></div>
+  </div>
 </div>
 
 <script>
@@ -714,7 +923,7 @@ function refreshPlannerUI(){
   renderRuleCards();
   renderManualList();
   if (plannerState.selectedCourses.length || plannerState.manualSessions.length) {
-    runSolver(true);
+    runSolver(true, true);
   } else {
     $("pattern-browser").style.display = "none";
     $("solver-status").innerHTML = '<div class="empty-msg">Select one or more courses above and tap <strong>Generate Patterns</strong>.</div>';
@@ -760,7 +969,7 @@ function renderRuleCards(){
       var rule = getDefaultRule(code, tp, pool);
       var key = code + "||" + tp;
       var hasGroups = pool.some(function(s){ return s.group === "A" || s.group === "B"; });
-      var maxPick = Math.min(4, pool.length);
+      var maxPick = pool.length;
       var modeOpts = '<option value="all"' + (rule.mode === "all" ? ' selected' : '') + '>Attend All (' + pool.length + ')</option>';
       for (var k = 1; k <= maxPick; k++) {
         var mv = "pick" + k;
@@ -905,7 +1114,10 @@ function evaluateSchedule(sessions, prefMap){
   };
 }
 
-function runSolver(silentIfEmpty){
+function runSolver(silentIfEmpty, keepTweaks){
+  if (!keepTweaks) {
+    plannerState.tweakedSessions = null;
+  }
   var baseSchedule = plannerState.manualSessions.map(function(m){
     return {
       id: m.id, rawCourse: m.course, baseCourse: normalizeCourseCode(m.course),
@@ -1053,23 +1265,143 @@ function runSolver(silentIfEmpty){
   renderActivePattern();
 }
 
-function renderActivePattern(){
-  if (!solvedPatterns.length) return;
+function getActivePattern(){
+  if (Array.isArray(plannerState.tweakedSessions)) {
+    return evaluateSchedule(plannerState.tweakedSessions, {});
+  }
+  if (!solvedPatterns.length) return null;
   var idx = Math.max(0, Math.min(plannerState.activePatternIdx, solvedPatterns.length - 1));
-  plannerState.activePatternIdx = idx;
+  return solvedPatterns[idx];
+}
+
+function layoutDayEvents(list){
+  var sorted = list.slice().sort(function(a, b){ return a.start - b.start || a.end - b.end; });
+  var clusters = [];
+  var curCluster = [];
+  var clusterEnd = -1;
+  for (var i = 0; i < sorted.length; i++) {
+    var ev = sorted[i];
+    if (!curCluster.length || ev.start < clusterEnd) {
+      curCluster.push(ev);
+      if (ev.end > clusterEnd) clusterEnd = ev.end;
+    } else {
+      clusters.push(curCluster);
+      curCluster = [ev];
+      clusterEnd = ev.end;
+    }
+  }
+  if (curCluster.length) clusters.push(curCluster);
+
+  var positioned = [];
+  for (var ci = 0; ci < clusters.length; ci++) {
+    var cl = clusters[ci];
+    var colEnds = [];
+    var colAssign = [];
+    for (var ei = 0; ei < cl.length; ei++) {
+      var item = cl[ei];
+      var placedCol = -1;
+      for (var k = 0; k < colEnds.length; k++) {
+        if (colEnds[k] <= item.start) {
+          placedCol = k;
+          colEnds[k] = item.end;
+          break;
+        }
+      }
+      if (placedCol === -1) {
+        placedCol = colEnds.length;
+        colEnds.push(item.end);
+      }
+      colAssign.push(placedCol);
+    }
+    var totalCols = colEnds.length;
+    for (var ei2 = 0; ei2 < cl.length; ei2++) {
+      positioned.push({ session: cl[ei2], col: colAssign[ei2], cols: totalCols });
+    }
+  }
+  return positioned;
+}
+
+function renderCalendarGrid(pat, byDay){
+  var CAL_START = 7;
+  var CAL_END = 20;
+  var HOUR_H = 52;
+  var activeDayFilter = plannerState.activeDayFilter || "all";
+  var isSingle = activeDayFilter !== "all";
+
+  var headDays = DAYS.map(function(d){
+    var hiddenCls = (isSingle && activeDayFilter !== d) ? " hidden-day" : "";
+    return '<div class="cal-day-h' + hiddenCls + '" data-day-col="' + d + '">' +
+      '<span>' + d.slice(0, 3) + '</span>' +
+      '<span class="day-cnt">' + byDay[d].length + '</span>' +
+      '</div>';
+  }).join("");
+
+  var timeRows = "";
+  for (var h = CAL_START; h < CAL_END; h++) {
+    timeRows += '<div class="cal-time-lbl">' + pad2(h) + ':00</div>';
+  }
+
+  var dayCols = DAYS.map(function(d){
+    var hiddenCls = (isSingle && activeDayFilter !== d) ? " hidden-day" : "";
+    var cells = "";
+    for (var h2 = CAL_START; h2 < CAL_END; h2++) {
+      cells += '<div class="cal-hour-cell" data-cal-day="' + d + '" data-cal-hour="' + h2 + '" title="Add session on ' + d + ' at ' + pad2(h2) + ':00"></div>';
+    }
+    var laid = layoutDayEvents(byDay[d]);
+    var evs = laid.map(function(item){
+      var s = item.session;
+      var sStart = Math.max(CAL_START, Math.min(CAL_END - 1, s.start));
+      var sEnd = Math.max(sStart + 1, Math.min(CAL_END, s.end));
+      var topPx = (sStart - CAL_START) * HOUR_H + 2;
+      var heightPx = (sEnd - sStart) * HOUR_H - 4;
+      var widthPct = 100 / item.cols;
+      var leftPct = item.col * widthPct;
+      var isClash = !!pat.clashIds[s.id];
+      var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
+      var cls = "cal-ev" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
+      var tag = esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (isClash ? " · CLASH" : "");
+      return '<button type="button" class="' + cls + '" data-session-id="' + esc(s.id) + '" style="top:' + topPx + 'px;height:' + heightPx + 'px;left:calc(' + leftPct + '% + 2px);width:calc(' + widthPct + '% - 4px)">' +
+        '<div class="cal-ev-course">' + esc(s.rawCourse) + '</div>' +
+        '<div class="cal-ev-meta">' + pad2(s.start) + ':00&ndash;' + pad2(s.end) + ':00 &bull; ' + esc(s.venue) + '</div>' +
+        '<div class="cal-ev-tag">' + tag + '</div>' +
+        '</button>';
+    }).join("");
+
+    return '<div class="cal-day-col' + hiddenCls + '" data-day-col="' + d + '">' +
+      cells +
+      '<div class="cal-events-layer">' + evs + '</div>' +
+      '</div>';
+  }).join("");
+
+  $("cal-outer").innerHTML = '<div class="cal-grid' + (isSingle ? ' single-day' : '') + '">' +
+    '<div class="cal-head"><div class="cal-corner">Time</div>' + headDays + '</div>' +
+    '<div class="cal-body"><div class="cal-times">' + timeRows + '</div>' + dayCols + '</div>' +
+    '</div>';
+}
+
+function renderActivePattern(){
+  if (!solvedPatterns.length && !Array.isArray(plannerState.tweakedSessions)) return;
+  if (solvedPatterns.length) {
+    plannerState.activePatternIdx = Math.max(0, Math.min(plannerState.activePatternIdx, solvedPatterns.length - 1));
+  }
   savePlannerState();
 
-  var pat = solvedPatterns[idx];
-  $("pat-idx-lbl").textContent = "Pattern " + (idx + 1) + " of " + solvedPatterns.length;
-  $("btn-pat-prev").disabled = (idx === 0);
-  $("btn-pat-next").disabled = (idx === solvedPatterns.length - 1);
+  var pat = getActivePattern();
+  if (!pat) return;
+  var isTweaked = Array.isArray(plannerState.tweakedSessions);
+  var idx = plannerState.activePatternIdx;
+  $("pat-idx-lbl").textContent = solvedPatterns.length ? ("Pattern " + (idx + 1) + " of " + solvedPatterns.length) : "Custom Schedule";
+  $("btn-pat-prev").disabled = (idx === 0 || !solvedPatterns.length);
+  $("btn-pat-next").disabled = (idx >= solvedPatterns.length - 1 || !solvedPatterns.length);
+  $("btn-reset-tweaks").style.display = isTweaked ? "inline-flex" : "none";
 
   var clashBadge = pat.clashes === 0
     ? '<span class="pill-ok">0 Clashes</span>'
     : '<span class="pill-err">' + pat.clashes + ' Clash' + (pat.clashes > 1 ? 'es' : '') + ' (' + pat.overlapHours + 'h)</span>';
   $("pat-badges").innerHTML = clashBadge +
     '<span class="pill-acc">Gap: ' + pat.gapHours + 'h/wk</span>' +
-    '<span class="pill-warn">Class: ' + pat.totalHours + 'h/wk</span>';
+    '<span class="pill-warn">Class: ' + pat.totalHours + 'h/wk</span>' +
+    (isTweaked ? '<span class="pill-ok">Modified</span>' : '');
 
   var byDay = {};
   for (var di = 0; di < DAYS.length; di++) byDay[DAYS[di]] = [];
@@ -1078,19 +1410,31 @@ function renderActivePattern(){
     if (byDay[s.day]) byDay[s.day].push(s);
   }
 
+  var viewMode = plannerState.viewMode || "calendar";
+  $("btn-view-cal").classList.toggle("active", viewMode === "calendar");
+  $("btn-view-cal").setAttribute("aria-pressed", viewMode === "calendar" ? "true" : "false");
+  $("btn-view-list").classList.toggle("active", viewMode === "list");
+  $("btn-view-list").setAttribute("aria-pressed", viewMode === "list" ? "true" : "false");
+  $("cal-outer").style.display = viewMode === "calendar" ? "block" : "none";
+  $("week-grid").style.display = viewMode === "list" ? "grid" : "none";
+
+  if (viewMode === "calendar") {
+    renderCalendarGrid(pat, byDay);
+  }
+
   var activeDayFilter = plannerState.activeDayFilter || "all";
   $("week-grid").innerHTML = DAYS.map(function(d){
     var list = byDay[d].slice().sort(function(a, b){ return a.start - b.start || a.end - b.end; });
     var slotsHtml = list.length ? list.map(function(s){
       var isClash = !!pat.clashIds[s.id];
       var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
-      var cls = "p-slot" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
+      var cls = "p-slot interactive" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : ""));
       var typePillCls = isClash ? "pill-err" : (s.type === "Practicals" || s.source === "manual" ? "pill-ok" : (s.type === "Tutorial" || s.type === "Seminar" ? "pill-warn" : "pill-acc"));
       var badges = '<span class="' + typePillCls + '">' + esc(s.type) + '</span>';
       if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
       if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
       if (isClash) badges += '<span class="pill-err">Clash</span>';
-      return '<div class="' + cls + '">' +
+      return '<div class="' + cls + '" data-session-id="' + esc(s.id) + '" role="button" tabindex="0">' +
         '<div class="ps-time">' +
           '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
           '<span>' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</span>' +
@@ -1110,6 +1454,252 @@ function renderActivePattern(){
       '<div class="day-slots">' + slotsHtml + '</div>' +
       '</div>';
   }).join("");
+}
+
+function ensureEditableSessions(){
+  if (Array.isArray(plannerState.tweakedSessions)) {
+    return plannerState.tweakedSessions.map(function(s){ return Object.assign({}, s); });
+  }
+  var pat = getActivePattern();
+  if (!pat) return [];
+  return pat.sessions.map(function(s){ return Object.assign({}, s); });
+}
+
+function commitTweakedSessions(nextList){
+  plannerState.tweakedSessions = nextList;
+  savePlannerState();
+  renderActivePattern();
+}
+
+function closeTweakModal(){
+  $("tweak-modal").classList.remove("open");
+}
+
+function buildHourOptions(startH, endH, selectedVal){
+  var out = "";
+  for (var h = startH; h <= endH; h++) {
+    out += '<option value="' + h + '"' + (h === selectedVal ? ' selected' : '') + '>' + pad2(h) + ':00</option>';
+  }
+  return out;
+}
+
+function openSessionModal(sessionId){
+  var pat = getActivePattern();
+  if (!pat) return;
+  var s = pat.sessions.find(function(x){ return x.id === sessionId; });
+  if (!s) return;
+
+  $("tweak-modal-title").textContent = s.rawCourse + " (" + s.type + ")";
+  $("tweak-modal-sub").textContent = s.day + " " + pad2(s.start) + ":00–" + pad2(s.end) + ":00 • " + s.venue;
+
+  var others = pat.sessions.filter(function(x){ return x.id !== s.id; });
+  var pool = (courseIndex[s.baseCourse] && courseIndex[s.baseCourse].types[s.type]) || [];
+  var altSlots = pool.filter(function(cand){ return cand.id !== s.id; });
+
+  var swapHtml = "";
+  if (altSlots.length) {
+    swapHtml = '<div><h3 class="modal-sec-title">Swap with another ' + esc(s.type) + ' slot (' + altSlots.length + ' available)</h3>' +
+      '<div class="swap-list">' +
+      altSlots.map(function(cand){
+        var clashes = others.filter(function(o){ return sessionsOverlap(cand, o); });
+        var statusPill = clashes.length === 0
+          ? '<span class="pill-ok">Clash-free</span>'
+          : '<span class="pill-err">Clashes: ' + esc(clashes.map(function(c){ return c.baseCourse; }).join(", ")) + '</span>';
+        return '<div class="swap-item">' +
+          '<div class="swap-item-info">' +
+            '<div class="swap-item-title">' + esc(cand.day) + ' ' + pad2(cand.start) + ':00&ndash;' + pad2(cand.end) + ':00</div>' +
+            '<div class="swap-item-sub">' + esc(cand.venue) + (cand.group ? ' &bull; Grp ' + esc(cand.group) : '') + '</div>' +
+          '</div>' +
+          statusPill +
+          '<button type="button" class="btn btn-sm btn-primary" data-swap-to="' + esc(cand.id) + '">Swap</button>' +
+        '</div>';
+      }).join("") +
+      '</div></div>';
+  }
+
+  var dayOpts = DAYS.map(function(d){ return '<option value="' + d + '"' + (d === s.day ? ' selected' : '') + '>' + d + '</option>'; }).join("");
+  var typeOpts = ["Lecture", "Tutorial", "Practicals", "Seminar"].map(function(tp){
+    return '<option value="' + tp + '"' + (tp === s.type ? ' selected' : '') + '>' + tp + '</option>';
+  }).join("");
+
+  var editHtml = '<div><h3 class="modal-sec-title">Edit time, day, or venue (for moved seminars/practicals)</h3>' +
+    '<div class="modal-form-grid">' +
+      '<div><label class="fld-lbl" for="tw-day">Day</label><select class="sel" id="tw-day">' + dayOpts + '</select></div>' +
+      '<div><label class="fld-lbl" for="tw-type">Type</label><select class="sel" id="tw-type">' + typeOpts + '</select></div>' +
+      '<div><label class="fld-lbl" for="tw-start">Start</label><select class="sel" id="tw-start">' + buildHourOptions(7, 19, s.start) + '</select></div>' +
+      '<div><label class="fld-lbl" for="tw-end">End</label><select class="sel" id="tw-end">' + buildHourOptions(8, 20, s.end) + '</select></div>' +
+      '<div style="grid-column:1/-1"><label class="fld-lbl" for="tw-venue">Venue</label><input type="text" class="input-txt" id="tw-venue" value="' + esc(s.venue) + '"></div>' +
+    '</div></div>' +
+    '<div class="modal-footer">' +
+      '<button type="button" class="btn btn-sm btn-danger" id="btn-tw-remove">Remove from Schedule</button>' +
+      '<div class="btn-row">' +
+        '<button type="button" class="btn btn-sm" id="btn-tw-cancel">Cancel</button>' +
+        '<button type="button" class="btn btn-sm btn-primary" id="btn-tw-save">Save Changes</button>' +
+      '</div>' +
+    '</div>';
+
+  $("tweak-modal-body").innerHTML = swapHtml + editHtml;
+  $("tweak-modal").classList.add("open");
+
+  $("tweak-modal-body").onclick = function(ev){
+    var swapBtn = ev.target.closest("[data-swap-to]");
+    if (swapBtn) {
+      var targetId = swapBtn.getAttribute("data-swap-to");
+      var candObj = altSlots.find(function(x){ return x.id === targetId; });
+      if (candObj) {
+        var next = ensureEditableSessions().map(function(x){ return x.id === s.id ? Object.assign({}, candObj) : x; });
+        commitTweakedSessions(next);
+        closeTweakModal();
+      }
+    }
+  };
+  $("tw-start").onchange = function(){
+    var sv = parseInt(this.value, 10);
+    if (parseInt($("tw-end").value, 10) <= sv) $("tw-end").value = String(sv + 1);
+  };
+  $("btn-tw-cancel").onclick = closeTweakModal;
+  $("btn-tw-remove").onclick = function(){
+    var next = ensureEditableSessions().filter(function(x){ return x.id !== s.id; });
+    commitTweakedSessions(next);
+    closeTweakModal();
+  };
+  $("btn-tw-save").onclick = function(){
+    var st = parseInt($("tw-start").value, 10);
+    var en = parseInt($("tw-end").value, 10);
+    if (en <= st) en = st + 1;
+    var next = ensureEditableSessions().map(function(x){
+      if (x.id !== s.id) return x;
+      return Object.assign({}, x, {
+        day: $("tw-day").value,
+        type: $("tw-type").value,
+        start: st,
+        end: en,
+        venue: ($("tw-venue").value || "").trim() || "TBD"
+      });
+    });
+    commitTweakedSessions(next);
+    closeTweakModal();
+  };
+}
+
+function openAddSlotModal(defaultDay, defaultStart){
+  var pat = getActivePattern();
+  var currentSessions = pat ? pat.sessions : [];
+  var currentIds = new Set(currentSessions.map(function(x){ return x.id; }));
+  var dDay = defaultDay || "Monday";
+  var dStart = typeof defaultStart === "number" ? defaultStart : 10;
+  var dEnd = Math.min(20, dStart + 1);
+
+  $("tweak-modal-title").textContent = "Add Session to Schedule";
+  $("tweak-modal-sub").textContent = dDay + " starting around " + pad2(dStart) + ":00";
+
+  var poolCandidates = [];
+  plannerState.selectedCourses.forEach(function(code){
+    var info = courseIndex[code];
+    if (!info) return;
+    Object.keys(info.types).forEach(function(tp){
+      info.types[tp].forEach(function(sess){
+        if (!currentIds.has(sess.id)) poolCandidates.push(sess);
+      });
+    });
+  });
+  poolCandidates.sort(function(a, b){
+    var aMatch = (a.day === dDay && a.start <= dStart && dStart < a.end) ? 0 : (a.day === dDay ? 1 : 2);
+    var bMatch = (b.day === dDay && b.start <= dStart && dStart < b.end) ? 0 : (b.day === dDay ? 1 : 2);
+    return aMatch - bMatch || DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start;
+  });
+
+  var poolHtml = poolCandidates.length
+    ? '<div class="swap-list">' + poolCandidates.slice(0, 40).map(function(cand){
+        var clashes = currentSessions.filter(function(o){ return sessionsOverlap(cand, o); });
+        var statusPill = clashes.length === 0
+          ? '<span class="pill-ok">Clash-free</span>'
+          : '<span class="pill-err">Clashes: ' + esc(clashes.map(function(c){ return c.baseCourse; }).join(", ")) + '</span>';
+        return '<div class="swap-item">' +
+          '<div class="swap-item-info">' +
+            '<div class="swap-item-title">' + esc(cand.rawCourse) + ' (' + esc(cand.type) + ')</div>' +
+            '<div class="swap-item-sub">' + esc(cand.day) + ' ' + pad2(cand.start) + ':00&ndash;' + pad2(cand.end) + ':00 &bull; ' + esc(cand.venue) + '</div>' +
+          '</div>' +
+          statusPill +
+          '<button type="button" class="btn btn-sm btn-primary" data-add-pool="' + esc(cand.id) + '">Add</button>' +
+        '</div>';
+      }).join("") + '</div>'
+    : '<div class="empty-msg">No remaining unselected slots from your chosen courses. Use the Custom Session tab to add a dynamic seminar or practical.</div>';
+
+  var dayOpts = DAYS.map(function(d){ return '<option value="' + d + '"' + (d === dDay ? ' selected' : '') + '>' + d + '</option>'; }).join("");
+  var customHtml = '<div class="modal-form-grid">' +
+    '<div><label class="fld-lbl" for="add-course">Course</label><input type="text" class="input-txt" id="add-course" placeholder="e.g. CS151"></div>' +
+    '<div><label class="fld-lbl" for="add-type">Type</label><select class="sel" id="add-type"><option value="Practicals">Practicals</option><option value="Seminar">Seminar</option><option value="Tutorial">Tutorial</option><option value="Lecture">Lecture</option></select></div>' +
+    '<div><label class="fld-lbl" for="add-day">Day</label><select class="sel" id="add-day">' + dayOpts + '</select></div>' +
+    '<div><label class="fld-lbl" for="add-venue">Venue</label><input type="text" class="input-txt" id="add-venue" placeholder="e.g. COMP LAB"></div>' +
+    '<div><label class="fld-lbl" for="add-start">Start</label><select class="sel" id="add-start">' + buildHourOptions(7, 19, dStart) + '</select></div>' +
+    '<div><label class="fld-lbl" for="add-end">End</label><select class="sel" id="add-end">' + buildHourOptions(8, 20, dEnd) + '</select></div>' +
+  '</div>' +
+  '<div class="modal-footer">' +
+    '<button type="button" class="btn btn-sm" id="btn-add-cancel">Cancel</button>' +
+    '<button type="button" class="btn btn-sm btn-primary" id="btn-add-custom-save">Add to Schedule</button>' +
+  '</div>';
+
+  var defaultTab = poolCandidates.length ? "pool" : "custom";
+  $("tweak-modal-body").innerHTML =
+    '<div class="modal-tabs">' +
+      '<button type="button" class="modal-tab' + (defaultTab === "pool" ? " active" : "") + '" data-add-tab="pool">From Selected Courses (' + poolCandidates.length + ')</button>' +
+      '<button type="button" class="modal-tab' + (defaultTab === "custom" ? " active" : "") + '" data-add-tab="custom">Custom / Dynamic Session</button>' +
+    '</div>' +
+    '<div id="add-pane-pool" style="display:' + (defaultTab === "pool" ? "block" : "none") + '">' + poolHtml + '</div>' +
+    '<div id="add-pane-custom" style="display:' + (defaultTab === "custom" ? "block" : "none") + '">' + customHtml + '</div>';
+
+  $("tweak-modal").classList.add("open");
+
+  $("tweak-modal-body").onclick = function(ev){
+    var tabBtn = ev.target.closest("[data-add-tab]");
+    if (tabBtn) {
+      var t = tabBtn.getAttribute("data-add-tab");
+      var tabs = $("tweak-modal-body").querySelectorAll("[data-add-tab]");
+      for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("active", tabs[i].getAttribute("data-add-tab") === t);
+      $("add-pane-pool").style.display = t === "pool" ? "block" : "none";
+      $("add-pane-custom").style.display = t === "custom" ? "block" : "none";
+      return;
+    }
+    var addBtn = ev.target.closest("[data-add-pool]");
+    if (addBtn) {
+      var cid = addBtn.getAttribute("data-add-pool");
+      var found = poolCandidates.find(function(x){ return x.id === cid; });
+      if (found) {
+        var next = ensureEditableSessions();
+        next.push(Object.assign({}, found));
+        commitTweakedSessions(next);
+        closeTweakModal();
+      }
+    }
+  };
+  $("add-start").onchange = function(){
+    var sv = parseInt(this.value, 10);
+    if (parseInt($("add-end").value, 10) <= sv) $("add-end").value = String(sv + 1);
+  };
+  $("btn-add-cancel").onclick = closeTweakModal;
+  $("btn-add-custom-save").onclick = function(){
+    var c = normalizeCourseCode($("add-course").value);
+    if (!c) { $("add-course").focus(); return; }
+    var st = parseInt($("add-start").value, 10);
+    var en = parseInt($("add-end").value, 10);
+    if (en <= st) en = st + 1;
+    var next = ensureEditableSessions();
+    next.push({
+      id: "twk_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+      rawCourse: c,
+      baseCourse: c,
+      type: $("add-type").value,
+      group: null,
+      day: $("add-day").value,
+      start: st,
+      end: en,
+      venue: ($("add-venue").value || "").trim() || "TBD",
+      source: "manual"
+    });
+    commitTweakedSessions(next);
+    closeTweakModal();
+  };
 }
 
 /* ==================== EVENTS & DATA LOADING ==================== */
@@ -1138,6 +1728,7 @@ if ($("day-filter-bar")) {
       var dName = cols[j].getAttribute("data-day-col");
       cols[j].classList.toggle("hidden-day", dayVal !== "all" && dayVal !== dName);
     }
+    renderActivePattern();
   };
 }
 (function initThemeToggle(){
@@ -1268,24 +1859,65 @@ $("manual-list").onclick = function(ev){
   runSolver(true);
 };
 
-$("btn-solve").onclick = function(){ runSolver(false); };
+$("btn-solve").onclick = function(){ runSolver(false, false); };
 $("btn-pat-prev").onclick = function(){
   if (plannerState.activePatternIdx > 0) {
     plannerState.activePatternIdx--;
+    plannerState.tweakedSessions = null;
     renderActivePattern();
   }
 };
 $("btn-pat-next").onclick = function(){
   if (plannerState.activePatternIdx < solvedPatterns.length - 1) {
     plannerState.activePatternIdx++;
+    plannerState.tweakedSessions = null;
     renderActivePattern();
   }
 };
+$("btn-view-cal").onclick = function(){
+  plannerState.viewMode = "calendar";
+  renderActivePattern();
+};
+$("btn-view-list").onclick = function(){
+  plannerState.viewMode = "list";
+  renderActivePattern();
+};
+$("btn-add-to-cal").onclick = function(){
+  var d = (plannerState.activeDayFilter && plannerState.activeDayFilter !== "all") ? plannerState.activeDayFilter : "Monday";
+  openAddSlotModal(d, 10);
+};
+$("btn-reset-tweaks").onclick = function(){
+  plannerState.tweakedSessions = null;
+  renderActivePattern();
+};
+$("cal-outer").onclick = function(ev){
+  var evBtn = ev.target.closest("[data-session-id]");
+  if (evBtn) {
+    openSessionModal(evBtn.getAttribute("data-session-id"));
+    return;
+  }
+  var cell = ev.target.closest("[data-cal-day]");
+  if (cell) {
+    openAddSlotModal(cell.getAttribute("data-cal-day"), parseInt(cell.getAttribute("data-cal-hour"), 10));
+  }
+};
+$("week-grid").onclick = function(ev){
+  var slot = ev.target.closest("[data-session-id]");
+  if (slot) openSessionModal(slot.getAttribute("data-session-id"));
+};
+$("btn-close-modal").onclick = closeTweakModal;
+$("tweak-modal").onclick = function(ev){
+  if (ev.target === $("tweak-modal")) closeTweakModal();
+};
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && $("tweak-modal").classList.contains("open")) closeTweakModal();
+});
 
 $("btn-copy-schedule").onclick = async function(){
-  if (!solvedPatterns.length) return;
-  var pat = solvedPatterns[plannerState.activePatternIdx];
-  var lines = ["DUCE Weekly Schedule (Pattern " + (plannerState.activePatternIdx + 1) + ", " + pat.clashes + " clashes, " + pat.gapHours + "h gap)"];
+  var pat = getActivePattern();
+  if (!pat) return;
+  var label = Array.isArray(plannerState.tweakedSessions) ? "Custom Tweaked" : ("Pattern " + (plannerState.activePatternIdx + 1));
+  var lines = ["DUCE Weekly Schedule (" + label + ", " + pat.clashes + " clashes, " + pat.gapHours + "h gap)"];
   DAYS.forEach(function(d){
     var items = pat.sessions.filter(function(s){ return s.day === d; }).sort(function(a,b){ return a.start - b.start; });
     if (items.length) {
