@@ -1375,8 +1375,8 @@ function runSolver(silentIfEmpty, keepTweaks){
   choiceBuckets.sort(function(a, b){ return a.length - b.length; });
 
   var MAX_RESULTS = 40;
-  var MAX_STATES = 6000;
-  var MAX_NODES = 80000;
+  var MAX_STATES = 12000;
+  var MAX_NODES = 120000;
   var topResults = [];
 
   function insertResult(res){
@@ -1430,6 +1430,8 @@ function runSolver(silentIfEmpty, keepTweaks){
   solvedPatterns = topResults;
 
   var zeroClashCount = solvedPatterns.filter(function(p){ return p.clashes === 0; }).length;
+  var hitSearchCap = (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES);
+  var totalFoundStr = statesVisited.toLocaleString() + (hitSearchCap ? "+" : "");
   var statusHtml = "";
   if (emptyWarnings.length) {
     statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Filtered out:</strong><ul>' +
@@ -1442,10 +1444,11 @@ function runSolver(silentIfEmpty, keepTweaks){
   }
 
   if (zeroClashCount > 0) {
-    statusHtml += '<div class="alert alert-ok" style="margin-bottom:10px"><strong>Found ' + zeroClashCount + ' clash-free weekly pattern(s)</strong>' +
-      (solvedPatterns.length > zeroClashCount ? ' (showing top ' + solvedPatterns.length + ' ranked options).' : '.') + '</div>';
+    statusHtml += '<div class="alert alert-ok" style="margin-bottom:10px"><strong>Found ' + totalFoundStr + ' clash-free weekly pattern(s)</strong>' +
+      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ' ranked options).' : '.') + '</div>';
   } else {
-    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule exists</strong> for this combination. Showing lowest-clash options (minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).</div>';
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule exists</strong> for this combination. Found ' + totalFoundStr + ' lowest-clash option(s)' +
+      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ', minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).' : ' (minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).') + '</div>';
   }
   $("solver-status").innerHTML = statusHtml;
 
