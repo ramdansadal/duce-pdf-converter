@@ -1,0 +1,46 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-16T21:21:18Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "relation",
+      "id": 17303289,
+      "bounds": {"minlat": -6.8493779, "minlon": 39.2718463, "maxlat": -6.8489268, "maxlon": 39.2725249},
+      "members": [
+        {
+          "type": "way", "ref": 1257350802, "role": "inner",
+          "geometry": [
+            {"lat": -6.8492825, "lon": 39.2723779}, {"lat": -6.8490172, "lon": 39.2723673},
+            {"lat": -6.8490380, "lon": 39.2718863}, {"lat": -6.8492949, "lon": 39.2718945},
+            {"lat": -6.8492885, "lon": 39.2720980}, {"lat": -6.8492453, "lon": 39.2720967},
+            {"lat": -6.8492428, "lon": 39.2721755}, {"lat": -6.8492888, "lon": 39.2721770},
+            {"lat": -6.8492825, "lon": 39.2723779}
+          ]
+        },
+        {
+          "type": "way", "ref": 522018551, "role": "outer",
+          "geometry": [
+            {"lat": -6.8490393, "lon": 39.2718555}, {"lat": -6.8490395, "lon": 39.2718502},
+            {"lat": -6.8489506, "lon": 39.2718463}, {"lat": -6.8489268, "lon": 39.2723970},
+            {"lat": -6.8490000, "lon": 39.2724002}, {"lat": -6.8490002, "lon": 39.2723943},
+            {"lat": -6.8490967, "lon": 39.2723985}, {"lat": -6.8490914, "lon": 39.2725208},
+            {"lat": -6.8491844, "lon": 39.2725249}, {"lat": -6.8491897, "lon": 39.2724026},
+            {"lat": -6.8492817, "lon": 39.2724059}, {"lat": -6.8492815, "lon": 39.2724112},
+            {"lat": -6.8493605, "lon": 39.2724138}, {"lat": -6.8493779, "lon": 39.2718586},
+            {"lat": -6.8493149, "lon": 39.2718566}, {"lat": -6.8493146, "lon": 39.2718643},
+            {"lat": -6.8490393, "lon": 39.2718555}
+          ]
+        }
+      ],
+      "tags": {
+        "addr:district": "Temeke Municipal Council", "addr:region": "Dar es Salaam",
+        "addr:subward": "Taifa", "addr:ward": "Miburani", "building": "school",
+        "isced:level": "1", "operator:type": "government", "type": "multipolygon"
+      }
+    }
+  ]
+}

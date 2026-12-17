@@ -1,0 +1,59 @@
+{
+  "type": "FeatureCollection",
+  "name": "DUCE campus boundary — OSM way 952873318",
+  "metadata": {
+    "source": "OpenStreetMap via Overpass API",
+    "source_url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%3Bway%28952873318%29%3Bout%20tags%20geom%3B",
+    "osm_type": "way",
+    "osm_id": 952873318,
+    "osm_timestamp_base": "2026-12-16T21:21:18Z",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors",
+    "note": "Boundary transcribed from the fetched Overpass response; not an official surveyed cadastral boundary."
+  },
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "osm_type": "way",
+        "osm_id": 952873318,
+        "alt_name": "DUCE",
+        "internet_access": "yes",
+        "landuse": "education",
+        "name": "Dar es Salaam University College of Education",
+        "name:en": "Dar es Salaam University College of Education",
+        "operator": "University of Dar es Salaam",
+        "operator:type": "university_student",
+        "website": "https://www.udsm.ac.tz/web/index.php/colleges/duce"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [39.2736393, -6.8468038],
+          [39.2721670, -6.8474092],
+          [39.2717942, -6.8477287],
+          [39.2714062, -6.8485771],
+          [39.2714190, -6.8492043],
+          [39.2714278, -6.8499838],
+          [39.2714588, -6.8506439],
+          [39.2714958, -6.8514331],
+          [39.2715293, -6.8517055],
+          [39.2715451, -6.8519981],
+          [39.2758131, -6.8517546],
+          [39.2761202, -6.8514057],
+          [39.2763147, -6.8509876],
+          [39.2763581, -6.8503449],
+          [39.2754587, -6.8496158],
+          [39.2751455, -6.8493808],
+          [39.2751051, -6.8493809],
+          [39.2750668, -6.8493812],
+          [39.2750694, -6.8492383],
+          [39.2745835, -6.8486237],
+          [39.2741717, -6.8479136],
+          [39.2738787, -6.8472250],
+          [39.2736393, -6.8468038]
+        ]]
+      }
+    }
+  ]
+}

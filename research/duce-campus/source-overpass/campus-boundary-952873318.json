@@ -1,0 +1,36 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-16T21:21:18Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+    {
+      "type": "way",
+      "id": 952873318,
+      "bounds": {"minlat": -6.8519981, "minlon": 39.2714062, "maxlat": -6.8468038, "maxlon": 39.2763581},
+      "geometry": [
+        {"lat": -6.8468038, "lon": 39.2736393}, {"lat": -6.8474092, "lon": 39.2721670},
+        {"lat": -6.8477287, "lon": 39.2717942}, {"lat": -6.8485771, "lon": 39.2714062},
+        {"lat": -6.8492043, "lon": 39.2714190}, {"lat": -6.8499838, "lon": 39.2714278},
+        {"lat": -6.8506439, "lon": 39.2714588}, {"lat": -6.8514331, "lon": 39.2714958},
+        {"lat": -6.8517055, "lon": 39.2715293}, {"lat": -6.8519981, "lon": 39.2715451},
+        {"lat": -6.8517546, "lon": 39.2758131}, {"lat": -6.8514057, "lon": 39.2761202},
+        {"lat": -6.8509876, "lon": 39.2763147}, {"lat": -6.8503449, "lon": 39.2763581},
+        {"lat": -6.8496158, "lon": 39.2754587}, {"lat": -6.8493808, "lon": 39.2751455},
+        {"lat": -6.8493809, "lon": 39.2751051}, {"lat": -6.8493812, "lon": 39.2750668},
+        {"lat": -6.8492383, "lon": 39.2750694}, {"lat": -6.8486237, "lon": 39.2745835},
+        {"lat": -6.8479136, "lon": 39.2741717}, {"lat": -6.8472250, "lon": 39.2738787},
+        {"lat": -6.8468038, "lon": 39.2736393}
+      ],
+      "tags": {
+        "alt_name": "DUCE", "internet_access": "yes", "landuse": "education",
+        "name": "Dar es Salaam University College of Education",
+        "name:en": "Dar es Salaam University College of Education",
+        "operator": "University of Dar es Salaam", "operator:type": "university_student",
+        "website": "https://www.udsm.ac.tz/web/index.php/colleges/duce"
+      }
+    }
+  ]
+}

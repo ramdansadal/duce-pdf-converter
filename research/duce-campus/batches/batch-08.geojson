@@ -1,0 +1,18 @@
+{
+  "type":"FeatureCollection",
+  "metadata":{"batch":8,"source":"OpenStreetMap via Overpass API; coordinates unchanged from derived item LineStrings","query_ref":"geometry-queries.json batch 8","osm_timestamp_base":"2026-12-16T21:21:18Z","license":"ODbL-1.0","attribution":"© OpenStreetMap contributors"},
+  "features":[
+    {"type":"Feature","properties":{"osm_id":1253923633,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2743417,-6.8518859],[39.2743390,-6.8518334],[39.2743760,-6.8518316],[39.2743786,-6.8518840],[39.2743417,-6.8518859]]}},
+    {"type":"Feature","properties":{"osm_id":1253923628,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2737151,-6.8503093],[39.2737111,-6.8502002],[39.2737811,-6.8501976],[39.2737851,-6.8503068],[39.2737151,-6.8503093]]}},
+    {"type":"Feature","properties":{"osm_id":1253923635,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2755465,-6.8516267],[39.2755318,-6.8516066],[39.2755598,-6.8515863],[39.2755746,-6.8516065],[39.2755465,-6.8516267]]}},
+    {"type":"Feature","properties":{"osm_id":1253923636,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2753678,-6.8514603],[39.2753576,-6.8514355],[39.2753765,-6.8514278],[39.2753867,-6.8514526],[39.2753678,-6.8514603]]}},
+    {"type":"Feature","properties":{"osm_id":1253923637,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2747400,-6.8504034],[39.2747008,-6.8504044],[39.2746998,-6.8503646],[39.2747408,-6.8503636],[39.2747411,-6.8503742],[39.2747626,-6.8503737],[39.2747635,-6.8504049],[39.2747400,-6.8504055],[39.2747400,-6.8504034]]}},
+    {"type":"Feature","properties":{"osm_id":1253935395,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2717510,-6.8509858],[39.2717465,-6.8509272],[39.2718243,-6.8509212],[39.2718288,-6.8509798],[39.2717510,-6.8509858]]}},
+    {"type":"Feature","properties":{"osm_id":1253935396,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2716783,-6.8510959],[39.2717220,-6.8510951],[39.2717226,-6.8511292],[39.2716790,-6.8511301],[39.2716783,-6.8510959]]}},
+    {"type":"Feature","properties":{"osm_id":1253935397,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2716270,-6.8511109],[39.2716268,-6.8510875],[39.2716538,-6.8510873],[39.2716540,-6.8511108],[39.2716270,-6.8511109]]}},
+    {"type":"Feature","properties":{"osm_id":1253935398,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2715782,-6.8508699],[39.2715772,-6.8508446],[39.2716077,-6.8508434],[39.2716087,-6.8508687],[39.2715782,-6.8508699]]}},
+    {"type":"Feature","properties":{"osm_id":1253935399,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2725784,-6.8501508],[39.2725789,-6.8501845],[39.2725587,-6.8501847],[39.2725594,-6.8502384],[39.2725749,-6.8502382],[39.2725751,-6.8502495],[39.2726313,-6.8502487],[39.2726300,-6.8501501],[39.2725784,-6.8501508]]}},
+    {"type":"Feature","properties":{"osm_id":1253935400,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2717909,-6.8502218],[39.2717966,-6.8501610],[39.2718874,-6.8501694],[39.2718818,-6.8502301],[39.2717909,-6.8502218]]}},
+    {"type":"Feature","properties":{"osm_id":1253939241,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2761224,-6.8512025],[39.2761559,-6.8511735],[39.2761753,-6.8511957],[39.2761418,-6.8512247],[39.2761224,-6.8512025]]}}
+  ]
+}

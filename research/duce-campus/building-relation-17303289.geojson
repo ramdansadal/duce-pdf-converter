@@ -1,0 +1,42 @@
+{
+  "type":"FeatureCollection",
+  "metadata":{
+    "source":"OpenStreetMap via Overpass API",
+    "source_url":"https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%3Brelation%2817303289%29%3Bout%20geom%3B",
+    "osm_timestamp_base":"2026-12-16T21:21:18Z",
+    "license":"ODbL-1.0",
+    "attribution":"© OpenStreetMap contributors"
+  },
+  "features":[
+    {
+      "type":"Feature",
+      "properties":{
+        "osm_type":"relation",
+        "osm_id":17303289,
+        "addr:district":"Temeke Municipal Council",
+        "addr:region":"Dar es Salaam",
+        "addr:subward":"Taifa",
+        "addr:ward":"Miburani",
+        "building":"school",
+        "isced:level":"1",
+        "operator:type":"government",
+        "type":"multipolygon",
+        "members":[
+          {"type":"way","ref":1257350802,"role":"inner"},
+          {"type":"way","ref":522018551,"role":"outer"}
+        ]
+      },
+      "geometry":{
+        "type":"Polygon",
+        "coordinates":[
+          [
+            [39.2718555,-6.8490393],[39.2718502,-6.8490395],[39.2718463,-6.8489506],[39.2723970,-6.8489268],[39.2724002,-6.8490000],[39.2723943,-6.8490002],[39.2723985,-6.8490967],[39.2725208,-6.8490914],[39.2725249,-6.8491844],[39.2724026,-6.8491897],[39.2724059,-6.8492817],[39.2724112,-6.8492815],[39.2724138,-6.8493605],[39.2718586,-6.8493779],[39.2718566,-6.8493149],[39.2718643,-6.8493146],[39.2718555,-6.8490393]
+          ],
+          [
+            [39.2723779,-6.8492825],[39.2723673,-6.8490172],[39.2718863,-6.8490380],[39.2718945,-6.8492949],[39.2720980,-6.8492885],[39.2720967,-6.8492453],[39.2721755,-6.8492428],[39.2721770,-6.8492888],[39.2723779,-6.8492825]
+          ]
+        ]
+      }
+    }
+  ]
+}

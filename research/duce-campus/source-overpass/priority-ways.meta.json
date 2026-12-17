@@ -1,0 +1,10 @@
+{
+  "retrieved_date": "2026-12-17",
+  "source_url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28365657097%29%3Bway%28365657135%29%3Bway%28369466908%29%3Bway%281039591751%29%3Bway%28365657096%29%3Bway%28365657121%29%3Bway%28365657103%29%3Bway%28365657116%29%3Bway%28365657129%29%3Bway%28365657184%29%3Bway%28369465865%29%3Bway%28369465866%29%3Bway%28365657175%29%3Bway%28369467541%29%3Bway%281253923633%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B",
+  "query": "[out:json][timeout:60];(way(365657097);way(365657135);way(369466908);way(1039591751);way(365657096);way(365657121);way(365657103);way(365657116);way(365657129);way(365657184);way(369465865);way(369465866);way(365657175);way(369467541);way(1253923633););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+  "response_file": "priority-ways.json",
+  "response_note": "Normalized JSON transcribed from the two fetch_page chunks of the fresh Overpass response; formatting was changed, and the comparison script checks every coordinate and tag against the derived batches. This is a priority spot-check, not independent verification of all 96 ways.",
+  "osm_timestamp_base": "2026-12-16T21:21:18Z",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors"
+}

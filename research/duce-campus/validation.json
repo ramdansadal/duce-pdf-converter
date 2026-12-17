@@ -1,0 +1,46 @@
+{
+  "candidate_feature_count": 97,
+  "way_count": 96,
+  "relation_count": 1,
+  "strictly_contained_count": 95,
+  "containment_counts": {
+    "contained": 95,
+    "crosses_boundary": 2
+  },
+  "boundary_crossing_ids": [
+    369467541,
+    1253923633
+  ],
+  "outside_ids": [],
+  "missing_way_ids": [],
+  "extra_way_ids": [],
+  "duplicate_way_ids": [],
+  "invalid_polygon_ids": [],
+  "named_building_ids": [
+    365657097,
+    365657135,
+    369466908,
+    1039591751
+  ],
+  "building_levels_ids": [
+    365657096,
+    365657097,
+    365657121,
+    365657103,
+    365657116,
+    365657129,
+    365657184,
+    369465865,
+    369465866,
+    365657135,
+    365657175
+  ],
+  "measured_height_tag_counts": {
+    "height": 0,
+    "roof:height": 0,
+    "building:height": 0
+  },
+  "roof_shape_tag_count": 0,
+  "building_part_tag_count": 0,
+  "verification_scope": "Local checks prove ID completeness, closed input rings, valid output polygons and exact containment against the saved OSM boundary. They do not independently prove every manually transcribed coordinate or real-world positional accuracy. Named/level-tagged and boundary-crossing features should be spot-checked against the source URLs before survey or engineering use."
+}

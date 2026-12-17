@@ -1,0 +1,21 @@
+{
+  "kind": "storage#object",
+  "id": "open-buildings-temporal-data/v1/geotiffs/185c4_2023_06_30/tile_j3wgS2F4weQ.tif/1730368677909703",
+  "selfLink": "https://www.googleapis.com/storage/v1/b/open-buildings-temporal-data/o/v1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif",
+  "mediaLink": "https://storage.googleapis.com/download/storage/v1/b/open-buildings-temporal-data/o/v1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif?generation=1730368677909703&alt=media",
+  "name": "v1/geotiffs/185c4_2023_06_30/tile_j3wgS2F4weQ.tif",
+  "bucket": "open-buildings-temporal-data",
+  "generation": "1730368677909703",
+  "metageneration": "1",
+  "contentType": "application/octet-stream",
+  "storageClass": "STANDARD",
+  "size": "1389320812",
+  "md5Hash": "bIUqLNOI8m4GUrEMFW8OQQ==",
+  "crc32c": "bzyHiw==",
+  "etag": "CMepgtOtuIkDEAE=",
+  "timeCreated": "2024-10-31T09:57:57.966Z",
+  "updated": "2024-10-31T09:57:57.966Z",
+  "timeStorageClassUpdated": "2024-10-31T09:57:57.966Z",
+  "timeFinalized": "2024-10-31T09:57:57.966Z",
+  "metadata": {"x-goog-reserved-source-generation": "1730293699487031"}
+}

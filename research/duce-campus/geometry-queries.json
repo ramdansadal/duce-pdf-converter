@@ -1,0 +1,154 @@
+[
+  {
+    "batch": 1,
+    "way_ids": [
+      365657086,
+      365657088,
+      365657089,
+      365657091,
+      365657094,
+      365657096,
+      365657097,
+      365657101,
+      365657103,
+      365657116,
+      365657121,
+      365657129
+    ],
+    "query": "[out:json][timeout:60];(way(365657086);way(365657088);way(365657089);way(365657091);way(365657094);way(365657096);way(365657097);way(365657101);way(365657103);way(365657116);way(365657121);way(365657129););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28365657086%29%3Bway%28365657088%29%3Bway%28365657089%29%3Bway%28365657091%29%3Bway%28365657094%29%3Bway%28365657096%29%3Bway%28365657097%29%3Bway%28365657101%29%3Bway%28365657103%29%3Bway%28365657116%29%3Bway%28365657121%29%3Bway%28365657129%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 2,
+    "way_ids": [
+      365657135,
+      365657154,
+      365657158,
+      365657161,
+      365657162,
+      365657169,
+      365657175,
+      365657181,
+      365657184,
+      369465864,
+      369465865,
+      369465866
+    ],
+    "query": "[out:json][timeout:60];(way(365657135);way(365657154);way(365657158);way(365657161);way(365657162);way(365657169);way(365657175);way(365657181);way(365657184);way(369465864);way(369465865);way(369465866););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28365657135%29%3Bway%28365657154%29%3Bway%28365657158%29%3Bway%28365657161%29%3Bway%28365657162%29%3Bway%28365657169%29%3Bway%28365657175%29%3Bway%28365657181%29%3Bway%28365657184%29%3Bway%28369465864%29%3Bway%28369465865%29%3Bway%28369465866%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 3,
+    "way_ids": [
+      369466501,
+      369466907,
+      369466908,
+      369466909,
+      369467541,
+      369467548,
+      369467549,
+      369467552,
+      369467554,
+      369467555,
+      369474525,
+      522017397
+    ],
+    "query": "[out:json][timeout:60];(way(369466501);way(369466907);way(369466908);way(369466909);way(369467541);way(369467548);way(369467549);way(369467552);way(369467554);way(369467555);way(369474525);way(522017397););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28369466501%29%3Bway%28369466907%29%3Bway%28369466908%29%3Bway%28369466909%29%3Bway%28369467541%29%3Bway%28369467548%29%3Bway%28369467549%29%3Bway%28369467552%29%3Bway%28369467554%29%3Bway%28369467555%29%3Bway%28369474525%29%3Bway%28522017397%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 4,
+    "way_ids": [
+      522017399,
+      522017401,
+      522017404,
+      522017407,
+      522017408,
+      522018557,
+      522018560,
+      522018563,
+      522018566,
+      522019083,
+      522019084,
+      522019085
+    ],
+    "query": "[out:json][timeout:60];(way(522017399);way(522017401);way(522017404);way(522017407);way(522017408);way(522018557);way(522018560);way(522018563);way(522018566);way(522019083);way(522019084);way(522019085););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28522017399%29%3Bway%28522017401%29%3Bway%28522017404%29%3Bway%28522017407%29%3Bway%28522017408%29%3Bway%28522018557%29%3Bway%28522018560%29%3Bway%28522018563%29%3Bway%28522018566%29%3Bway%28522019083%29%3Bway%28522019084%29%3Bway%28522019085%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 5,
+    "way_ids": [
+      522019086,
+      522019087,
+      522019088,
+      522019089,
+      522025446,
+      855793379,
+      855793381,
+      869008238,
+      869039975,
+      869040130,
+      869079149,
+      1039591751
+    ],
+    "query": "[out:json][timeout:60];(way(522019086);way(522019087);way(522019088);way(522019089);way(522025446);way(855793379);way(855793381);way(869008238);way(869039975);way(869040130);way(869079149);way(1039591751););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28522019086%29%3Bway%28522019087%29%3Bway%28522019088%29%3Bway%28522019089%29%3Bway%28522025446%29%3Bway%28855793379%29%3Bway%28855793381%29%3Bway%28869008238%29%3Bway%28869039975%29%3Bway%28869040130%29%3Bway%28869079149%29%3Bway%281039591751%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 6,
+    "way_ids": [
+      1161704944,
+      1161705050,
+      1161705112,
+      1161705480,
+      1167311985,
+      1167311986,
+      1253887793,
+      1253887794,
+      1253887797,
+      1253887798,
+      1253887799,
+      1253887800
+    ],
+    "query": "[out:json][timeout:60];(way(1161704944);way(1161705050);way(1161705112);way(1161705480);way(1167311985);way(1167311986);way(1253887793);way(1253887794);way(1253887797);way(1253887798);way(1253887799);way(1253887800););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%281161704944%29%3Bway%281161705050%29%3Bway%281161705112%29%3Bway%281161705480%29%3Bway%281167311985%29%3Bway%281167311986%29%3Bway%281253887793%29%3Bway%281253887794%29%3Bway%281253887797%29%3Bway%281253887798%29%3Bway%281253887799%29%3Bway%281253887800%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 7,
+    "way_ids": [
+      1253903823,
+      1253903849,
+      1253903851,
+      1253903852,
+      1253903853,
+      1253903854,
+      1253903855,
+      1253903856,
+      1253903857,
+      1253903858,
+      1253903859,
+      1253905133
+    ],
+    "query": "[out:json][timeout:60];(way(1253903823);way(1253903849);way(1253903851);way(1253903852);way(1253903853);way(1253903854);way(1253903855);way(1253903856);way(1253903857);way(1253903858);way(1253903859);way(1253905133););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%281253903823%29%3Bway%281253903849%29%3Bway%281253903851%29%3Bway%281253903852%29%3Bway%281253903853%29%3Bway%281253903854%29%3Bway%281253903855%29%3Bway%281253903856%29%3Bway%281253903857%29%3Bway%281253903858%29%3Bway%281253903859%29%3Bway%281253905133%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  },
+  {
+    "batch": 8,
+    "way_ids": [
+      1253923628,
+      1253923633,
+      1253923635,
+      1253923636,
+      1253923637,
+      1253935395,
+      1253935396,
+      1253935397,
+      1253935398,
+      1253935399,
+      1253935400,
+      1253939241
+    ],
+    "query": "[out:json][timeout:60];(way(1253923628);way(1253923633);way(1253923635);way(1253923636);way(1253923637);way(1253935395);way(1253935396);way(1253935397);way(1253935398);way(1253935399);way(1253935400);way(1253939241););convert item ::=::,::geom=geom(),_osm_type=type(),osm_id=id();out geom;",
+    "url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%281253923628%29%3Bway%281253923633%29%3Bway%281253923635%29%3Bway%281253923636%29%3Bway%281253923637%29%3Bway%281253935395%29%3Bway%281253935396%29%3Bway%281253935397%29%3Bway%281253935398%29%3Bway%281253935399%29%3Bway%281253935400%29%3Bway%281253939241%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B"
+  }
+]

@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "metadata": {
+    "batch": 2,
+    "source": "OpenStreetMap via Overpass API; converted from derived item LineStrings without changing coordinates",
+    "source_url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%5Btimeout%3A60%5D%3B%28way%28365657135%29%3Bway%28365657154%29%3Bway%28365657158%29%3Bway%28365657161%29%3Bway%28365657162%29%3Bway%28365657169%29%3Bway%28365657175%29%3Bway%28365657181%29%3Bway%28365657184%29%3Bway%28369465864%29%3Bway%28369465865%29%3Bway%28369465866%29%3B%29%3Bconvert%20item%20%3A%3A%3D%3A%3A%2C%3A%3Ageom%3Dgeom%28%29%2C_osm_type%3Dtype%28%29%2Cosm_id%3Did%28%29%3Bout%20geom%3B",
+    "osm_timestamp_base": "2026-12-16T21:21:18Z",
+    "license": "ODbL-1.0",
+    "attribution": "© OpenStreetMap contributors"
+  },
+  "features": [
+    {"type":"Feature","properties":{"osm_id":365657154,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2745723,-6.8492360],[39.2746647,-6.8492341],[39.2746663,-6.8493092],[39.2745739,-6.8493112],[39.2745723,-6.8492360]]}},
+    {"type":"Feature","properties":{"osm_id":365657158,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2726830,-6.8491745],[39.2727765,-6.8491747],[39.2727764,-6.8492413],[39.2726828,-6.8492411],[39.2726830,-6.8491745]]}},
+    {"type":"Feature","properties":{"osm_id":365657161,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2748463,-6.8498362],[39.2749491,-6.8498301],[39.2749559,-6.8499434],[39.2748531,-6.8499495],[39.2748463,-6.8498362]]}},
+    {"type":"Feature","properties":{"osm_id":365657162,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2748406,-6.8501179],[39.2749210,-6.8501129],[39.2749223,-6.8501328],[39.2750660,-6.8501238],[39.2750731,-6.8502350],[39.2748490,-6.8502491],[39.2748406,-6.8501179]]}},
+    {"type":"Feature","properties":{"osm_id":365657169,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2754165,-6.8497960],[39.2754892,-6.8497043],[39.2755908,-6.8497837],[39.2755639,-6.8498175],[39.2755772,-6.8498279],[39.2755313,-6.8498858],[39.2754165,-6.8497960]]}},
+    {"type":"Feature","properties":{"osm_id":365657181,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2743437,-6.8504329],[39.2747395,-6.8504169],[39.2747437,-6.8505202],[39.2745276,-6.8505290],[39.2745291,-6.8505661],[39.2745010,-6.8505672],[39.2744995,-6.8505296],[39.2743479,-6.8505357],[39.2743437,-6.8504329]]}},
+    {"type":"Feature","properties":{"osm_id":365657184,"building":"residential","building:levels":"1"},"geometry":{"type":"LineString","coordinates":[[39.2751939,-6.8506195],[39.2752542,-6.8505802],[39.2753244,-6.8506864],[39.2753760,-6.8506528],[39.2754140,-6.8507102],[39.2753634,-6.8507431],[39.2754508,-6.8508752],[39.2753894,-6.8509153],[39.2751939,-6.8506195]]}},
+    {"type":"Feature","properties":{"osm_id":369465864,"building":"yes"},"geometry":{"type":"LineString","coordinates":[[39.2754999,-6.8508814],[39.2755241,-6.8508708],[39.2755411,-6.8509092],[39.2755169,-6.8509198],[39.2754999,-6.8508814]]}},
+    {"type":"Feature","properties":{"osm_id":369465865,"building":"residential","building:levels":"1"},"geometry":{"type":"LineString","coordinates":[[39.2756724,-6.8513793],[39.2757139,-6.8514457],[39.2756481,-6.8514862],[39.2756066,-6.8514198],[39.2756724,-6.8513793]]}},
+    {"type":"Feature","properties":{"osm_id":369465866,"addr:street":"Temeke","building":"residential","building:levels":"1","building:material":"cement_block"},"geometry":{"type":"LineString","coordinates":[[39.2750657,-6.8509244],[39.2751395,-6.8508731],[39.2752288,-6.8509998],[39.2752806,-6.8509638],[39.2753240,-6.8510253],[39.2752656,-6.8510659],[39.2753560,-6.8511940],[39.2752914,-6.8512389],[39.2752035,-6.8511140],[39.2751647,-6.8511409],[39.2751158,-6.8510715],[39.2751518,-6.8510465],[39.2750657,-6.8509244]]}},
+    {"type":"Feature","properties":{"osm_id":365657135,"addr:street":"Temeke","building":"commercial;residential","building:levels":"1","building:material":"cement_block","name":"Kipepeo Guest House"},"geometry":{"type":"LineString","coordinates":[[39.2758192,-6.8509991],[39.2759983,-6.8508784],[39.2760435,-6.8509445],[39.2758644,-6.8510652],[39.2758192,-6.8509991]]}},
+    {"type":"Feature","properties":{"osm_id":365657175,"building":"residential","building:levels":"1"},"geometry":{"type":"LineString","coordinates":[[39.2759672,-6.8502248],[39.2760480,-6.8501273],[39.2761949,-6.8502473],[39.2761142,-6.8503448],[39.2759672,-6.8502248]]}}
+  ]
+}

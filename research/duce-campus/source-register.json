@@ -1,0 +1,79 @@
+{
+  "retrieved_date": "2026-12-17",
+  "campus": "DUCE Chang'ombe, Dar es Salaam, Tanzania",
+  "sources": [
+    {
+      "id": "osm-overpass",
+      "role": "campus boundary and building candidates",
+      "provider": "OpenStreetMap contributors via Overpass API",
+      "endpoint": "https://ovp.dresel.systems/api-af/interpreter",
+      "osm_timestamp_base": "2026-12-16T21:21:18Z",
+      "boundary_osm_type": "way",
+      "boundary_osm_id": 952873318,
+      "candidate_way_count": 96,
+      "candidate_relation_ids": [17303289],
+      "license": "ODbL-1.0",
+      "attribution": "© OpenStreetMap contributors",
+      "saved_files": ["campus-boundary.geojson", "building-ids.json", "geometry-queries.json", "batches/", "building-relation-17303289.geojson", "source-overpass/"],
+      "status": "candidate inventory and geometry saved; priority source spot-check passed; all-coordinate and real-world accuracy verification incomplete"
+    },
+    {
+      "id": "google-temporal-cog",
+      "role": "modelled building height/presence point samples",
+      "provider": "Google Research Open Buildings Temporal v1",
+      "dataset_date": "2023-06-30",
+      "documentation": "https://sites.research.google/gr/open-buildings/temporal/",
+      "catalog": "https://developers.google.com/earth-engine/datasets/catalog/GOOGLE_Research_open-buildings-temporal_v1",
+      "cog_url": "https://storage.googleapis.com/open-buildings-temporal-data/v1/geotiffs/185c4_2023_06_30/tile_j3wgS2F4weQ.tif",
+      "cog_metadata_url": "https://storage.googleapis.com/storage/v1/b/open-buildings-temporal-data/o/v1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif",
+      "cog_generation": "1730368677909703",
+      "cog_size_bytes": 1389320812,
+      "cog_crs": "EPSG:32737",
+      "cog_bounds": [523300.0, 9241212.0, 535800.0, 9253712.0],
+      "cog_width": 25000,
+      "cog_height": 25000,
+      "bands": [
+        {"bidx": 1, "name": "building_fractional_count"},
+        {"bidx": 2, "name": "building_height", "units": "m", "meaning": "modelled height relative to terrain"},
+        {"bidx": 3, "name": "building_presence", "meaning": "uncalibrated model output"}
+      ],
+      "read_endpoint": "https://titiler.xyz/cog/point/{lon},{lat}",
+      "read_count": 97,
+      "saved_files": ["height-samples.json", "height-sample-queries.json", "height-remaining-queries.json", "height-patches/", "source-google/"],
+      "status": "all representative-point reads saved; modelled single-pixel evidence only; no campus crop, zonal statistics, measured roof heights, or accuracy validation"
+    },
+    {
+      "id": "microsoft-global-ml",
+      "role": "potential independent modelled footprint/height comparison",
+      "provider": "Microsoft GlobalMLBuildingFootprints",
+      "release": "2026-11-12",
+      "manifest_url": "https://bfppub.blob.core.windows.net/%24web/2026-11-12/dataset-links.csv",
+      "manifest_row": {
+        "Location": "Tanzania",
+        "QuadKey": "300112113",
+        "Url": "https://bfppub.z5.web.core.windows.net/2026-11-12/global-buildings.geojsonl/RegionName=Tanzania/quadkey=300112113/part-00076-4b4e6876-7466-49a9-940f-834dab87ccde.c000.csv.gz",
+        "Size": "49.1MB",
+        "UploadDate": "2026-11-12"
+      },
+      "documentation": "https://github.com/microsoft/GlobalMLBuildingFootprints",
+      "status": "manifest row confirmed; partition download blocked by sandbox TLS and fetch_page could not decode gzip (HTTP 422); alternate blob route also failed; no campus features or heights obtained or claimed",
+      "height_caveat": "Microsoft height is a neural-network estimate above ground averaged within a footprint where available, not a field-measured roof height; null/-1 means unavailable depending on release"
+    },
+    {
+      "id": "gba-lod1",
+      "role": "potential modelled LoD1 comparison",
+      "provider": "Global Building Atlas (GBA)",
+      "repository": "https://github.com/zhu-xlab/GlobalBuildingAtlas",
+      "africa_tile": "e035_s05_e040_s10",
+      "status": "only LFS pointers/limited metadata obtained; no campus LoD1 features or heights extracted; any GBA LoD1 heights would be modelled, not measured"
+    },
+    {
+      "id": "oam-context",
+      "role": "imagery lead only",
+      "provider": "OpenAerialMap",
+      "item_id": "5eac04b63295f300072a6d5f",
+      "status": "one 2018 Maxar satellite item found in campus search; pixels not validated for measurement; imagery is not a height survey or campus-specific accuracy assessment"
+    }
+  ],
+  "general_warning": "No source in this register supplies a verified measured DUCE roof-height survey, campus drone/LiDAR product, or campus-specific accuracy validation. Contextual photographs and satellite mosaics must not be represented as measured heights."
+}

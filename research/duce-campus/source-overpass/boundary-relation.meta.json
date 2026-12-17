@@ -1,0 +1,9 @@
+{
+  "retrieved_date": "2026-12-17",
+  "boundary_source_url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%3Bway%28952873318%29%3Bout%20tags%20geom%3B",
+  "relation_source_url": "https://ovp.dresel.systems/api-af/interpreter?data=%5Bout%3Ajson%5D%3Brelation%2817303289%29%3Bout%20geom%3B",
+  "response_note": "Normalized JSON transcribed from fresh fetch_page responses; formatting was changed. The verification script compares coordinates, tags, and relation member roles against the derived GeoJSON.",
+  "osm_timestamp_base": "2026-12-16T21:21:18Z",
+  "license": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors"
+}

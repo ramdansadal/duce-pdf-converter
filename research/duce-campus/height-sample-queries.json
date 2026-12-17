@@ -1,0 +1,162 @@
+[
+  {
+    "osm_type": "way",
+    "osm_id": 365657096,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2737229,
+    "lat": -6.8511315,
+    "url": "https://titiler.xyz/cog/point/39.2737229,-6.8511315?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657097,
+    "name": "Duce hall",
+    "building_levels": "0",
+    "containment": "contained",
+    "lon": 39.2735404,
+    "lat": -6.8500619,
+    "url": "https://titiler.xyz/cog/point/39.2735404,-6.8500619?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657121,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2753904,
+    "lat": -6.8516182,
+    "url": "https://titiler.xyz/cog/point/39.2753904,-6.8516182?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657103,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2759429,
+    "lat": -6.8514422,
+    "url": "https://titiler.xyz/cog/point/39.2759429,-6.8514422?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657116,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2762091,
+    "lat": -6.8504734,
+    "url": "https://titiler.xyz/cog/point/39.2762091,-6.8504734?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657129,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.275719,
+    "lat": -6.8511084,
+    "url": "https://titiler.xyz/cog/point/39.275719,-6.8511084?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657184,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2753632,
+    "lat": -6.8508091,
+    "url": "https://titiler.xyz/cog/point/39.2753632,-6.8508091?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 369465865,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2756603,
+    "lat": -6.8514328,
+    "url": "https://titiler.xyz/cog/point/39.2756603,-6.8514328?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 369465866,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2752087,
+    "lat": -6.8510562,
+    "url": "https://titiler.xyz/cog/point/39.2752087,-6.8510562?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657135,
+    "name": "Kipepeo Guest House",
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2759314,
+    "lat": -6.8509718,
+    "url": "https://titiler.xyz/cog/point/39.2759314,-6.8509718?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 365657175,
+    "name": null,
+    "building_levels": "1",
+    "containment": "contained",
+    "lon": 39.2760811,
+    "lat": -6.8502361,
+    "url": "https://titiler.xyz/cog/point/39.2760811,-6.8502361?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 369466908,
+    "name": "Duce dispensary",
+    "building_levels": null,
+    "containment": "contained",
+    "lon": 39.2716466,
+    "lat": -6.8507458,
+    "url": "https://titiler.xyz/cog/point/39.2716466,-6.8507458?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 369467541,
+    "name": null,
+    "building_levels": null,
+    "containment": "crosses_boundary",
+    "lon": 39.2743571,
+    "lat": -6.8487275,
+    "url": "https://titiler.xyz/cog/point/39.2743571,-6.8487275?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 1039591751,
+    "name": "jengo la mwendokasi",
+    "building_levels": null,
+    "containment": "contained",
+    "lon": 39.2731849,
+    "lat": -6.8472822,
+    "url": "https://titiler.xyz/cog/point/39.2731849,-6.8472822?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "way",
+    "osm_id": 1253923633,
+    "name": null,
+    "building_levels": null,
+    "containment": "crosses_boundary",
+    "lon": 39.2743588,
+    "lat": -6.8518587,
+    "url": "https://titiler.xyz/cog/point/39.2743588,-6.8518587?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  },
+  {
+    "osm_type": "relation",
+    "osm_id": 17303289,
+    "name": null,
+    "building_levels": null,
+    "containment": "contained",
+    "lon": 39.2724476,
+    "lat": -6.8491405,
+    "url": "https://titiler.xyz/cog/point/39.2724476,-6.8491405?url=https%3A%2F%2Fstorage.googleapis.com%2Fopen-buildings-temporal-data%2Fv1%2Fgeotiffs%2F185c4_2023_06_30%2Ftile_j3wgS2F4weQ.tif&bidx=1&bidx=2&bidx=3"
+  }
+]

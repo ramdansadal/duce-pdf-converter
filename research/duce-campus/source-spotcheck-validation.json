@@ -1,0 +1,54 @@
+{
+  "status": "passed",
+  "errors": [],
+  "priority_way_count": 15,
+  "priority_way_ids": [
+    365657096,
+    365657097,
+    365657103,
+    365657116,
+    365657121,
+    365657129,
+    365657135,
+    365657175,
+    365657184,
+    369465865,
+    369465866,
+    369466908,
+    369467541,
+    1039591751,
+    1253923633
+  ],
+  "priority_coverage": {
+    "named_building_ids": [
+      365657097,
+      365657135,
+      369466908,
+      1039591751
+    ],
+    "level_tagged_ids": [
+      365657096,
+      365657097,
+      365657121,
+      365657103,
+      365657116,
+      365657129,
+      365657184,
+      369465865,
+      369465866,
+      365657135,
+      365657175
+    ],
+    "boundary_crossing_ids": [
+      369467541,
+      1253923633
+    ]
+  },
+  "boundary_way_verified": 952873318,
+  "relation_verified": 17303289,
+  "scope_caveat": "Exact comparison against normalized fresh Overpass responses for 15 priority ways, the boundary, and the relation. The normalized responses themselves were manually transcribed from fetch_page chunks; the other 81 way geometries and real-world positional accuracy remain unverified.",
+  "source_metadata": [
+    "source-overpass/priority-ways.meta.json",
+    "source-overpass/boundary-relation.meta.json"
+  ]
+}
