@@ -8,6 +8,9 @@ Offline-capable PWA for DUCE students to build **clash-free weekly class attenda
 - **Flexible Attendance Rules**: Configure per-`(course, type)` rules (`Attend All`, `Pick 1–4 / week`, `Skip Category`) and stream filters (`Only A/B`, `Prefer A/B`).
 - **Manual Seminars / Custom Classes**: Add custom seminars or extra sessions locked into your base schedule.
 - **Backtracking Pattern Solver**: Ranks 0-clash weekly patterns first (with lowest-clash fallback if unavoidable), factoring in preferred groups (`+20`) and minimizing idle gaps between classes (`-5/hr`).
+- **Timetable Checks**: Imported JSON is validated, duplicate slots are ignored, and overlapping assignments to the same venue are surfaced for review.
+
+PDF extraction runs locally and is tuned to DUCE timetable layouts. If a PDF has an unsupported layout, the app reports that it could not recognize its sessions instead of marking the import as successful.
 
 ## Technology
 This project intentionally uses **HTML, CSS, and vanilla JavaScript** as a static Progressive Web App. That is a good fit for a small offline-first tool: there is no build step, framework download, or runtime server, and the timetable planner remains easy to install and use from GitHub Pages. The interface uses native system fonts and locally cached assets so its core experience does not depend on a third-party font CDN.

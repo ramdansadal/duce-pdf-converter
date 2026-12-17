@@ -727,6 +727,7 @@ body{
 .cal-outer{box-shadow:0 2px 8px rgba(23,53,43,.035)}
 .cal-day-h{letter-spacing:.01em}
 .cal-ev{border-radius:9px}
+.p-slot.interactive{display:block;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
 .icon-btn:hover{transform:translateY(-1px)}
 button:hover:not(:disabled){filter:saturate(1.04)}
 button:active:not(:disabled){transform:translateY(1px)}
@@ -982,7 +983,7 @@ function saveLS(key, val){
 
 var loadedFiles = []; // { id, name, kind: 'pdf'|'json'|'builtin', data?, sessions?, unmatched?, error }
 var currentMaster = null;
-var courseIndex = {}; // baseCourse -> { types: { [type]: Session[] }, totalCount }
+var courseIndex = Object.create(null); // baseCourse -> { types: { [type]: Session[] }, totalCount }
 var solvedPatterns = [];
 
 var plannerState = loadLS("duce_planner_state_v1", {
@@ -1080,25 +1081,35 @@ function extractCourseTokens(rawCourse){
   return tokens;
 }
 
+var stalePinsRemoved = false;
 function buildNormalizedCatalog(master){
-  courseIndex = {};
+  courseIndex = Object.create(null);
   if (!master) return 0;
-  var seq = 1;
   var totalSlots = 0;
+  var stableIdCounts = Object.create(null);
   var venues = Object.keys(master).sort();
   for (var vi = 0; vi < venues.length; vi++) {
     var v = venues[vi];
     for (var di = 0; di < DAYS.length; di++) {
       var d = DAYS[di];
       var list = (master[v] && master[v][d]) || [];
+      var seenSlots = Object.create(null);
       for (var si = 0; si < list.length; si++) {
         var s = list[si];
+        var slotKey = JSON.stringify(s);
+        if (seenSlots[slotKey]) continue;
+        seenSlots[slotKey] = true;
         totalSlots++;
         var tokens = extractCourseTokens(s[3]);
         for (var ti = 0; ti < tokens.length; ti++) {
           var tok = tokens[ti];
+          // Identify a timetable slot by its content, not its position in the file. This keeps
+          // saved pins attached to the same session when unrelated rows are added or reordered.
+          var identity = JSON.stringify([v, d, s[0], s[1], s[2], String(s[3]), tok.base, tok.group || ""]);
+          var occurrence = stableIdCounts[identity] || 0;
+          stableIdCounts[identity] = occurrence + 1;
           var sessObj = {
-            id: "pdf_" + (seq++),
+            id: "pdf_" + encodeURIComponent(identity) + "_" + occurrence,
             rawCourse: s[3],
             baseCourse: tok.base,
             type: s[2],
@@ -1110,7 +1121,7 @@ function buildNormalizedCatalog(master){
             source: "pdf"
           };
           if (!courseIndex[tok.base]) {
-            courseIndex[tok.base] = { types: {}, totalCount: 0 };
+            courseIndex[tok.base] = { types: Object.create(null), totalCount: 0 };
           }
           if (!courseIndex[tok.base].types[s[2]]) {
             courseIndex[tok.base].types[s[2]] = [];
@@ -1120,6 +1131,12 @@ function buildNormalizedCatalog(master){
         }
       }
     }
+  }
+  var validPins = plannerState.pinnedSessionIds.filter(function(id){ return !!findSessionById(id); });
+  if (validPins.length !== plannerState.pinnedSessionIds.length) {
+    stalePinsRemoved = true;
+    plannerState.pinnedSessionIds = validPins;
+    savePlannerState();
   }
   return totalSlots;
 }
@@ -1160,7 +1177,7 @@ function refreshPlannerUI(){
   renderRuleCards();
   renderPinnedSummary();
   renderManualList();
-  if (plannerState.selectedCourses.length || plannerState.manualSessions.length) {
+  if (plannerState.selectedCourses.length || plannerState.manualSessions.length || plannerState.pinnedSessionIds.length) {
     runSolver(true, true);
   } else {
     $("pattern-browser").style.display = "none";
@@ -1288,8 +1305,15 @@ function getOverlapHours(a, b){
 
 function combinations(arr, k, maxCount){
   var out = [];
-  if (k <= 0) return [[]];
-  if (k > arr.length) return [];
+  if (k <= 0) { out.push([]); out.truncated = false; return out; }
+  if (k > arr.length) { out.truncated = false; return out; }
+  var nChooseK = 1;
+  var chooseK = Math.min(k, arr.length - k);
+  for (var ci = 1; ci <= chooseK; ci++) {
+    nChooseK = nChooseK * (arr.length - chooseK + ci) / ci;
+    if (nChooseK > maxCount) break;
+  }
+  out.truncated = nChooseK > maxCount;
   function rec(start, cur){
     if (out.length >= maxCount) return;
     if (cur.length === k) {
@@ -1399,6 +1423,8 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
   var choiceBuckets = [];
   var prefMap = {};
   var emptyWarnings = [];
+  var pinWarnings = [];
+  var optionsTruncated = false;
 
   for (var ci = 0; ci < plannerState.selectedCourses.length; ci++) {
     var code = plannerState.selectedCourses[ci];
@@ -1409,13 +1435,21 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
       var tp = types[ti];
       var rawPool = info.types[tp];
       var rule = getDefaultRule(code, tp, rawPool);
-      if (rule.mode === "skip") continue;
+      var pinnedInBucket = rawPool.filter(function(s){ return pinnedSet.has(s.id); });
+      if (rule.mode === "skip") {
+        if (pinnedInBucket.length) pinWarnings.push(code + " (" + tp + ") has pinned session(s), which remain included despite Skip Category.");
+        continue;
+      }
 
       prefMap[code + "||" + tp] = rule.group;
-      var pinnedInBucket = rawPool.filter(function(s){ return pinnedSet.has(s.id); });
       var pool = rawPool.filter(function(s){ return !pinnedSet.has(s.id); });
-      if (rule.group === "onlyA") pool = pool.filter(function(s){ return s.group === "A"; });
-      else if (rule.group === "onlyB") pool = pool.filter(function(s){ return s.group === "B"; });
+      if (rule.group === "onlyA") {
+        if (pinnedInBucket.some(function(s){ return s.group !== "A"; })) pinWarnings.push(code + " (" + tp + ") has pinned session(s) outside Group A; pins remain included despite the Only A filter.");
+        pool = pool.filter(function(s){ return s.group === "A"; });
+      } else if (rule.group === "onlyB") {
+        if (pinnedInBucket.some(function(s){ return s.group !== "B"; })) pinWarnings.push(code + " (" + tp + ") has pinned session(s) outside Group B; pins remain included despite the Only B filter.");
+        pool = pool.filter(function(s){ return s.group === "B"; });
+      }
 
       if (!pool.length && !pinnedInBucket.length) {
         emptyWarnings.push(code + " (" + tp + ") has 0 matching slots under current Group filter.");
@@ -1437,6 +1471,7 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
             return pa - pb || DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start;
           });
           var combos = combinations(sortedPool, remK, 40);
+          optionsTruncated = optionsTruncated || !!combos.truncated;
           if (combos.length === 1) {
             for (var c0 = 0; c0 < combos[0].length; c0++) baseSchedule.push(combos[0][c0]);
           } else if (combos.length > 1) {
@@ -1473,6 +1508,7 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
   var chosen = baseSchedule.slice();
   var statesVisited = 0;
   var nodesVisited = 0;
+  var hitAnySearchCap = false;
 
   function backtrack(idx, curClashes, clashLimit){
     if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) return;
@@ -1510,34 +1546,50 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
       statesVisited = 0;
       nodesVisited = 0;
       backtrack(0, baseClashes, clashLimit);
+      if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) hitAnySearchCap = true;
       if (topResults.length > 0) break;
     }
   } else if (baseClashes === 0) {
     statesVisited = 0;
     nodesVisited = 0;
     backtrack(0, 0, 0);
+    if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) hitAnySearchCap = true;
   }
   solvedPatterns = topResults;
 
   var zeroClashCount = solvedPatterns.filter(function(p){ return p.clashes === 0; }).length;
-  var hitSearchCap = (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES);
+  var hitSearchCap = hitAnySearchCap;
+  var incompleteSearch = optionsTruncated || hitSearchCap;
   var totalFoundStr = statesVisited.toLocaleString() + (hitSearchCap ? "+" : "");
   var statusHtml = "";
   if (emptyWarnings.length) {
     statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Filtered out:</strong><ul>' +
       emptyWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
   }
+  if (pinWarnings.length) {
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Pin override:</strong><ul>' +
+      pinWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
+  }
   if (!solvedPatterns.length) {
-    var noClashMsg = baseClashes > 0
-      ? 'Fixed/pinned sessions already clash (' + baseClashes + ' clash), so <strong>0 clash-free patterns</strong> exist.'
-      : 'No clash-free weekly patterns exist for the current course rules and pins.';
+    var noClashMsg;
+    if (allowClashes) {
+      noClashMsg = incompleteSearch
+        ? 'The lowest-clash search hit its limits before finding a schedule. Try narrowing course rules or reducing pinned sessions.'
+        : 'No schedule was found within the lowest-clash search range. Try changing course rules or pins.';
+    } else if (baseClashes > 0) {
+      noClashMsg = 'Fixed/pinned sessions already clash (' + baseClashes + ' clash), so <strong>0 clash-free patterns</strong> are possible.';
+    } else if (incompleteSearch) {
+      noClashMsg = 'No clash-free pattern was found within the search limits. Some combinations were skipped; narrow course rules or try again with fewer pins.';
+    } else {
+      noClashMsg = 'The complete search found no clash-free weekly patterns for the current course rules and pins.';
+    }
     $("solver-status").innerHTML = statusHtml +
       '<div class="alert alert-warn" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
         '<span>' + noClashMsg + '</span>' +
-        '<button type="button" class="btn btn-sm" id="btn-show-clashes">Show lowest-clash options</button>' +
+        (!allowClashes ? '<button type="button" class="btn btn-sm" id="btn-show-clashes">Show lowest-clash options</button>' : '') +
       '</div>';
     $("pattern-browser").style.display = "none";
-    if ($("btn-show-clashes")) {
+    if (!allowClashes && $("btn-show-clashes")) {
       $("btn-show-clashes").onclick = function(){ runSolver(false, false, true); };
     }
     return;
@@ -1545,10 +1597,10 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
 
   if (zeroClashCount > 0) {
     statusHtml += '<div class="alert alert-ok" style="margin-bottom:10px"><strong>Found ' + totalFoundStr + ' clash-free weekly pattern(s)</strong>' +
-      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ' ranked options).' : '.') + '</div>';
+      (statesVisited > solvedPatterns.length || incompleteSearch ? ' (showing top ' + solvedPatterns.length + ' ranked options; search limits may hide other patterns).' : '.') + '</div>';
   } else {
-    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule exists</strong> for this combination. Found ' + totalFoundStr + ' lowest-clash option(s)' +
-      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ', minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).' : ' (minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).') + '</div>';
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule was found</strong> for this combination. Found ' + totalFoundStr + ' lowest-clash option(s)' +
+      (statesVisited > solvedPatterns.length || incompleteSearch ? ' (showing top ' + solvedPatterns.length + ', minimum ' + solvedPatterns[0].clashes + ' clash; search limits may hide better options).' : ' (minimum ' + solvedPatterns[0].clashes + ' clash).') + ' Colliding slots are flagged in red.</div>';
   }
   $("solver-status").innerHTML = statusHtml;
 
@@ -1729,7 +1781,7 @@ function renderActivePattern(){
       if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
       if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
       if (isClash) badges += '<span class="pill-err">Clash</span>';
-      return '<div class="' + cls + '" data-session-id="' + esc(s.id) + '" role="button" tabindex="0">' +
+        return '<div class="' + cls + '" data-session-id="' + esc(s.id) + '" role="button" tabindex="0" aria-label="Edit ' + esc(s.rawCourse) + ', ' + esc(s.type) + ', ' + esc(s.day) + ' ' + pad2(s.start) + ' to ' + pad2(s.end) + '">' +
         '<div class="ps-time">' +
           '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
           '<span>' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</span>' +
@@ -1766,9 +1818,22 @@ function commitTweakedSessions(nextList){
   renderActivePattern();
 }
 
+var modalReturnFocus = null;
+function openTweakModal(){
+  if (!$('tweak-modal').classList.contains("open")) modalReturnFocus = document.activeElement;
+  $('tweak-modal').classList.add("open");
+  var initial = $('btn-close-modal');
+  if (initial) initial.focus();
+}
 function closeTweakModal(){
   if (typeof closeCustomSelect === "function") closeCustomSelect();
-  $("tweak-modal").classList.remove("open");
+  $('tweak-modal').classList.remove("open");
+  if (modalReturnFocus && modalReturnFocus.isConnected && typeof modalReturnFocus.focus === "function") {
+    modalReturnFocus.focus();
+  } else if ($("btn-add-to-cal") && $("pattern-browser").style.display !== "none") {
+    $("btn-add-to-cal").focus();
+  }
+  modalReturnFocus = null;
 }
 
 function buildHourOptions(startH, endH, selectedVal){
@@ -1844,7 +1909,7 @@ function openSessionModal(sessionId){
     '</div>';
 
   $("tweak-modal-body").innerHTML = swapHtml + editHtml;
-  $("tweak-modal").classList.add("open");
+  openTweakModal();
 
   $("tweak-modal-body").onclick = function(ev){
     var swapBtn = ev.target.closest("[data-swap-to]");
@@ -1963,7 +2028,7 @@ function openAddSlotModal(defaultDay, defaultStart){
     '<div id="add-pane-pool" style="display:' + (defaultTab === "pool" ? "block" : "none") + '">' + poolHtml + '</div>' +
     '<div id="add-pane-custom" style="display:' + (defaultTab === "custom" ? "block" : "none") + '">' + customHtml + '</div>';
 
-  $("tweak-modal").classList.add("open");
+  openTweakModal();
 
   $("tweak-modal-body").onclick = function(ev){
     var tabBtn = ev.target.closest("[data-add-tab]");
@@ -2246,12 +2311,35 @@ $("week-grid").onclick = function(ev){
   var slot = ev.target.closest("[data-session-id]");
   if (slot) openSessionModal(slot.getAttribute("data-session-id"));
 };
+$("week-grid").onkeydown = function(ev){
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var slot = ev.target.closest("[data-session-id]");
+  if (!slot) return;
+  ev.preventDefault();
+  openSessionModal(slot.getAttribute("data-session-id"));
+};
 $("btn-close-modal").onclick = closeTweakModal;
 $("tweak-modal").onclick = function(ev){
   if (ev.target === $("tweak-modal")) closeTweakModal();
 };
 document.addEventListener("keydown", function(ev){
-  if (ev.key === "Escape" && $("tweak-modal").classList.contains("open")) closeTweakModal();
+  var modal = $("tweak-modal");
+  if (!modal.classList.contains("open")) return;
+  if (ev.key === "Escape") {
+    closeTweakModal();
+    return;
+  }
+  if (ev.key === "Tab") {
+    var focusable = Array.from(modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function(el){ return el.tabIndex >= 0 && el.getClientRects().length > 0; });
+    if (!focusable.length) { ev.preventDefault(); return; }
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (ev.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      ev.preventDefault(); first.focus();
+    }
+  }
 });
 
 $("btn-copy-schedule").onclick = async function(){
@@ -2513,6 +2601,29 @@ async function parsePdfBytes(u8, canonicalVenues){
   return { sessions: allSessions, unmatched: unmatched };
 }
 
+function findVenueOverlaps(master){
+  var collisions = [];
+  if (!master) return collisions;
+  Object.keys(master).forEach(function(venue){
+    DAYS.forEach(function(day){
+      var slots = (master[venue] && master[venue][day]) || [];
+      var seen = Object.create(null);
+      var unique = slots.filter(function(slot){
+        var key = JSON.stringify(slot);
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      }).slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+      for (var i = 0; i < unique.length; i++) {
+        for (var j = i + 1; j < unique.length && unique[j][0] < unique[i][1]; j++) {
+          collisions.push({ venue: venue, day: day, first: unique[i], second: unique[j] });
+        }
+      }
+    });
+  });
+  return collisions;
+}
+
 function renderSourceUI(totalSlots, allUnmatched){
   var hasCustom = loadedFiles.some(function(f){ return f.kind !== "builtin"; });
   $("btn-use-builtin").style.display = hasCustom ? "inline-flex" : "none";
@@ -2613,12 +2724,21 @@ function renderSourceUI(totalSlots, allUnmatched){
   } else {
     $("source-warn-box").innerHTML = "";
   }
+
+  var venueOverlaps = findVenueOverlaps(currentMaster);
+  if (venueOverlaps.length) {
+    var overlapHtml = '<details class="alert alert-warn" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">' + venueOverlaps.length + ' overlapping timetable slot(s) share the same venue</summary><ul>' +
+      venueOverlaps.map(function(item){
+        return '<li>' + esc(item.venue) + ' · ' + esc(item.day) + ': ' + pad2(item.first[0]) + ':00–' + pad2(item.first[1]) + ':00 (' + esc(item.first[3]) + ') overlaps ' + pad2(item.second[0]) + ':00–' + pad2(item.second[1]) + ':00 (' + esc(item.second[3]) + '). Check the source timetable.</li>';
+      }).join("") + '</ul></details>';
+    $("source-warn-box").insertAdjacentHTML("beforeend", overlapHtml);
+  }
 }
 
 function rebuildMaster(){
   if (!loadedFiles.length) {
     currentMaster = null;
-    courseIndex = {};
+    courseIndex = Object.create(null);
     renderSourceUI(0, []);
     refreshPlannerUI();
     return;
@@ -2631,9 +2751,9 @@ function rebuildMaster(){
     }
   }
   var venues = Array.from(venuesSet).sort();
-  var master = {};
+  var master = Object.create(null);
   for (var vi = 0; vi < venues.length; vi++) {
-    master[venues[vi]] = {};
+    master[venues[vi]] = Object.create(null);
     for (var di = 0; di < DAYS.length; di++) master[venues[vi]][DAYS[di]] = [];
   }
 
@@ -2686,7 +2806,7 @@ function rebuildMaster(){
   saveLS("duce_cached_master_v1", {
     sourceType: isCustom ? "custom" : "builtin",
     files: loadedFiles.map(function(f){
-      return { id: f.id, name: f.name, kind: f.kind, sessions: f.sessions || null, data: f.kind === "json" ? f.data : null, error: f.error || null };
+      return { id: f.id, name: f.name, kind: f.kind, sessions: f.sessions || null, unmatched: f.unmatched || [], data: f.kind === "json" ? f.data : null, error: f.error || null };
     }),
     data: master
   });
@@ -2694,6 +2814,44 @@ function rebuildMaster(){
   $("load-error-box").innerHTML = "";
   renderSourceUI(totalSlots, allUnmatched);
   refreshPlannerUI();
+  if (stalePinsRemoved) {
+    $("load-error-box").innerHTML = '<div class="alert alert-warn">A saved pinned session no longer matched this timetable and was cleared. Review your pins before using the generated schedule.</div>';
+    stalePinsRemoved = false;
+  }
+}
+
+function validateTimetableData(data){
+  if (!data || typeof data !== "object" || Array.isArray(data)) return "Expected an object keyed by venue.";
+  var venues = Object.keys(data);
+  if (!venues.length) return "The timetable contains no venue entries.";
+  var foundSlot = false;
+  for (var vi = 0; vi < venues.length; vi++) {
+    var venue = venues[vi];
+    var days = data[venue];
+    if (!venue.trim() || !days || typeof days !== "object" || Array.isArray(days)) {
+      return "Invalid timetable entry for venue " + venue + ".";
+    }
+    var dayNames = Object.keys(days);
+    for (var di = 0; di < dayNames.length; di++) {
+      var day = dayNames[di];
+      if (DAYS.indexOf(day) === -1) return "Unsupported day \"" + day + "\" at venue " + venue + ".";
+      var slots = days[day];
+      if (!Array.isArray(slots)) return "Expected a class list for " + venue + ", " + day + ".";
+      for (var si = 0; si < slots.length; si++) {
+        var slot = slots[si];
+        if (!Array.isArray(slot) || slot.length < 4 ||
+            typeof slot[0] !== "number" || !Number.isFinite(slot[0]) ||
+            typeof slot[1] !== "number" || !Number.isFinite(slot[1]) ||
+            slot[0] < 0 || slot[1] > 24 || slot[0] >= slot[1] ||
+            typeof slot[2] !== "string" || TYPES.indexOf(slot[2]) === -1 ||
+            typeof slot[3] !== "string" || !slot[3].trim()) {
+          return "Invalid class row at " + venue + ", " + day + " (row " + (si + 1) + ").";
+        }
+        foundSlot = true;
+      }
+    }
+  }
+  return foundSlot ? null : "The timetable contains no class rows.";
 }
 
 async function handleFiles(files){
@@ -2714,7 +2872,10 @@ async function handleFiles(files){
     if (lname.endsWith(".json") || file.type === "application/json") {
       try {
         var parsed = JSON.parse(await file.text());
-        rec = { id: id, name: file.name, kind: "json", data: parsed, error: null };
+        var validationError = validateTimetableData(parsed);
+        rec = validationError
+          ? { id: id, name: file.name, kind: "json", data: null, error: validationError }
+          : { id: id, name: file.name, kind: "json", data: parsed, error: null };
       } catch (err) {
         rec = { id: id, name: file.name, kind: "json", data: null, error: "Invalid JSON" };
       }
@@ -2722,7 +2883,10 @@ async function handleFiles(files){
       try {
         var buf = new Uint8Array(await file.arrayBuffer());
         var res = await parsePdfBytes(buf, BASE_VENUES);
-        rec = { id: id, name: file.name, kind: "pdf", sessions: res.sessions, unmatched: res.unmatched, error: null };
+        rec = {
+          id: id, name: file.name, kind: "pdf", sessions: res.sessions, unmatched: res.unmatched,
+          error: res.sessions.length ? null : "No timetable sessions recognized. This PDF may use an unsupported layout or encoding."
+        };
       } catch (err2) {
         rec = { id: id, name: file.name, kind: "pdf", sessions: [], unmatched: [], error: err2.message || "Parse failed" };
       }
@@ -2806,6 +2970,7 @@ function getCselectMenu(){
   if (!cselectMenuEl) {
     cselectMenuEl = document.createElement("div");
     cselectMenuEl.className = "cselect-menu";
+    cselectMenuEl.id = "custom-select-menu";
     cselectMenuEl.setAttribute("role", "listbox");
     document.body.appendChild(cselectMenuEl);
   }
@@ -2828,6 +2993,8 @@ function syncSelectButton(sel){
   if (!lbl) return;
   var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
   lbl.textContent = opt ? opt.textContent : "";
+  var associatedLabel = sel.labels && sel.labels.length ? sel.labels[0].textContent.trim() : "";
+  btn.setAttribute("aria-label", associatedLabel ? associatedLabel + ": " + (opt ? opt.textContent : "") : (opt ? opt.textContent : "Select an option"));
 }
 
 function openCustomSelect(sel, btn){
@@ -2906,12 +3073,35 @@ function openCustomSelect(sel, btn){
   var menuH = Math.min(menu.scrollHeight, maxH);
   var topPos = openUp ? Math.max(8, rect.top - menuH - 4) : Math.min(window.innerHeight - menuH - 8, rect.bottom + 4);
   menu.style.top = topPos + "px";
+  menu.onkeydown = function(ev){
+    var options = Array.from(menu.querySelectorAll(".cselect-opt:not(:disabled)"));
+    var idx = options.indexOf(document.activeElement);
+    if (ev.key === "Escape") {
+      ev.preventDefault(); ev.stopPropagation();
+      closeCustomSelect(); btn.focus();
+    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "Home" || ev.key === "End") {
+      ev.preventDefault();
+      if (!options.length) return;
+      if (ev.key === "Home") idx = 0;
+      else if (ev.key === "End") idx = options.length - 1;
+      else if (idx < 0) idx = 0;
+      else idx = (idx + (ev.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+      options[idx].focus();
+    } else if (ev.key === "Tab") {
+      closeCustomSelect();
+      btn.focus();
+    }
+  };
 
   btn.setAttribute("aria-expanded", "true");
   activeSelectInfo = { sel: sel, btn: btn };
 
   if (selectedOptEl) {
     selectedOptEl.scrollIntoView({ block: "nearest" });
+    selectedOptEl.focus();
+  } else {
+    var firstOption = menu.querySelector(".cselect-opt:not(:disabled)");
+    if (firstOption) firstOption.focus();
   }
 }
 
@@ -2927,6 +3117,7 @@ function enhanceSelect(sel){
   btn.type = "button";
   btn.className = "cselect-btn";
   btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-controls", "custom-select-menu");
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = '<span class="cselect-lbl"></span>' +
     '<svg class="cselect-chev" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -2994,7 +3185,7 @@ async function bootTimetable(){
   if (cached && cached.sourceType === "custom" && cached.data) {
     loadedFiles = (cached.files || []).map(function(f){
       if (f.kind === "pdf" && Array.isArray(f.sessions)) {
-        return { id: f.id, name: f.name, kind: "pdf", sessions: f.sessions, unmatched: [], error: f.error || null };
+        return { id: f.id, name: f.name, kind: "pdf", sessions: f.sessions, unmatched: f.unmatched || [], error: f.error || null };
       }
       return { id: f.id, name: f.name, kind: "json", data: f.data || cached.data, error: f.error || null };
     });
@@ -3005,6 +3196,10 @@ async function bootTimetable(){
     var slots = buildNormalizedCatalog(cached.data);
     renderSourceUI(slots, []);
     refreshPlannerUI();
+    if (stalePinsRemoved) {
+      $("load-error-box").innerHTML = '<div class="alert alert-warn">A saved pinned session no longer matched this timetable and was cleared. Review your pins before using the generated schedule.</div>';
+      stalePinsRemoved = false;
+    }
     return;
   }
   await loadBuiltinDataset();
