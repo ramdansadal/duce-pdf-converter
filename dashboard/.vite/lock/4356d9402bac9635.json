@@ -1,0 +1,16 @@
+{
+  "command": "dev",
+  "root": "/home/user/duce-pdf-converter/dashboard",
+  "configFile": null,
+  "mode": "development",
+  "pid": 1603,
+  "startTime": "linux:1797530765:20112",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": [
+      "http://169.254.0.21:5173/"
+    ]
+  }
+}

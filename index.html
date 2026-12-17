@@ -27,8 +27,10 @@
   --busy-bd:#F7C2BC;
   --acc:#087A55;
   --acc-hover:#066647;
+  --acc-on:#FFFFFF;
   --acc-bg:#EAF6F0;
   --acc-bd:#B9DEC9;
+  --free-on:#FFFFFF;
   --warn:#9A5B00;
   --warn-bg:#FEF6E7;
   --warn-bd:#F6DCA6;
@@ -57,6 +59,8 @@
     --busy-bd:#5C2824;
     --acc:#6D9BFF;
     --acc-hover:#8BB0FF;
+    --acc-on:#0D1017;
+    --free-on:#0D1017;
     --acc-bg:#172546;
     --acc-bd:#2D4882;
     --warn:#F4B454;
@@ -82,6 +86,8 @@
   --busy-bd:#5C2824;
   --acc:#6D9BFF;
   --acc-hover:#8BB0FF;
+  --acc-on:#0D1017;
+  --free-on:#0D1017;
   --acc-bg:#172546;
   --acc-bd:#2D4882;
   --warn:#F4B454;
@@ -231,9 +237,9 @@ button,a,input,select{
 }
 .btn:hover:not(:disabled){border-color:var(--acc-bd);background:var(--surface-2)}
 .btn:active:not(:disabled){transform:scale(0.985)}
-.btn-primary{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.btn-primary{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 .btn-primary:hover:not(:disabled){background:var(--acc-hover);border-color:var(--acc-hover)}
-.btn-success{background:var(--free);border-color:var(--free);color:#FFFFFF}
+.btn-success{background:var(--free);border-color:var(--free);color:var(--free-on)}
 .btn-success:hover:not(:disabled){filter:brightness(1.06)}
 .btn-sm{min-height:36px;padding:6px 12px;font-size:12.5px;border-radius:9px}
 .btn:disabled{opacity:0.45;cursor:not-allowed}
@@ -315,7 +321,7 @@ select.sel[data-cselect-ready="1"]{
 }
 .course-chip:hover{border-color:var(--acc);background:var(--acc-bg)}
 .course-chip.selected{
-  background:var(--acc);border-color:var(--acc);color:#FFFFFF;
+  background:var(--acc);border-color:var(--acc);color:var(--acc-on);
   box-shadow:0 2px 6px rgba(36,86,214,0.25);
 }
 .course-chip-cnt{font-size:11px;opacity:0.78;font-variant-numeric:tabular-nums}
@@ -373,9 +379,9 @@ select.sel[data-cselect-ready="1"]{
   cursor:pointer;white-space:nowrap;flex:none;
 }
 .day-tab.active{background:var(--duce-navy);border-color:var(--duce-navy);color:#FFFFFF}
-:root[data-theme="dark"] .day-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+:root[data-theme="dark"] .day-tab.active{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .day-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+  :root:not([data-theme="light"]) .day-tab.active{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 }
 
 .week-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
@@ -439,9 +445,9 @@ select.sel[data-cselect-ready="1"]{
 .view-seg-btn.active{
   background:var(--duce-navy);color:#FFFFFF;
 }
-:root[data-theme="dark"] .view-seg-btn.active{background:var(--acc);color:#FFFFFF}
+:root[data-theme="dark"] .view-seg-btn.active{background:var(--acc);color:var(--acc-on)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .view-seg-btn.active{background:var(--acc);color:#FFFFFF}
+  :root:not([data-theme="light"]) .view-seg-btn.active{background:var(--acc);color:var(--acc-on)}
 }
 
 .cal-outer{
@@ -588,7 +594,7 @@ select.sel[data-cselect-ready="1"]{
   font:inherit;font-size:12.5px;font-weight:600;min-height:36px;padding:5px 12px;
   border-radius:99px;border:1px solid var(--bd);background:var(--surface-2);color:var(--mu);cursor:pointer;
 }
-.modal-tab.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+.modal-tab.active{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 .modal-footer{
   display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
   border-top:1px solid var(--bd-light);padding-top:12px;
@@ -638,9 +644,9 @@ select.sel[data-cselect-ready="1"]{
 .slot-pin-chip.pinned{
   background:var(--duce-navy);border-color:var(--duce-navy);color:#FFFFFF;
 }
-:root[data-theme="dark"] .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+:root[data-theme="dark"] .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 @media (prefers-color-scheme:dark){
-  :root:not([data-theme="light"]) .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+  :root:not([data-theme="light"]) .slot-pin-chip.pinned{background:var(--acc);border-color:var(--acc);color:var(--acc-on)}
 }
 .cal-ev.pinned{
   box-shadow:inset 0 0 0 1.5px var(--duce-navy),0 2px 6px rgba(15,23,42,0.12);
@@ -763,8 +769,8 @@ body{
 }
 .card:hover{box-shadow:0 8px 24px rgba(23,53,43,.07)}
 .card-h{font-size:16px;letter-spacing:-.025em;margin-bottom:14px}
-.step-badge{width:27px;height:27px;border-radius:9px;background:#EAF6F0;color:#087A55;border-color:#CBE7D7}
-.source-card{border-color:#CFE4D6;background:linear-gradient(135deg,var(--card),#F8FCF9)}
+.step-badge{width:27px;height:27px;border-radius:9px;background:var(--acc-bg);color:var(--acc);border-color:var(--acc-bd)}
+.source-card{border-color:var(--acc-bd);background:linear-gradient(135deg,var(--card),var(--surface-2))}
 .source-card.drag{background:var(--acc-bg)}
 .btn{border-radius:10px;font-weight:650}
 .btn-primary{box-shadow:0 4px 10px rgba(8,122,85,.16)}
@@ -999,11 +1005,11 @@ body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .3
         </button>
       </div>
       <div class="file-list" id="manual-list"></div>
-      </section>
       <div class="page-actions">
         <button type="button" class="btn btn-sm" data-show-page="page-course-rules"><span aria-hidden="true">←</span> Back to course rules</button>
         <button type="button" class="btn btn-sm btn-primary" data-show-page="page-schedule">Continue to schedule <span aria-hidden="true">→</span></button>
       </div>
+      </section>
     </section>
 
     <section class="process-page" id="page-schedule" role="tabpanel" aria-labelledby="tab-schedule" tabindex="0" hidden>
