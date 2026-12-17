@@ -5,40 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DUCE Class Pattern Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1B202E">
+<meta name="theme-color" content="#17352B">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --duce-navy:#1B202E;
   --duce-navy-2:#242C42;
-  --bg:#F3F5F9;
+  --bg:#F4F7F4;
   --card:#FFFFFF;
-  --surface-2:#F8FAFC;
-  --tx:#0F172A;
-  --mu:#475569;
-  --bd:#D8E0EC;
-  --bd-light:#E9EEF5;
+  --surface-2:#F8FAF8;
+  --tx:#17231D;
+  --mu:#5E6F65;
+  --bd:#DCE5DD;
+  --bd-light:#EAF0EB;
   --free:#0E7C42;
   --freebg:#E7F7EE;
   --free-bd:#ADE4C6;
   --busy:#C42E24;
   --busybg:#FDEEEC;
   --busy-bd:#F7C2BC;
-  --acc:#2456D6;
-  --acc-hover:#1D46B3;
-  --acc-bg:#EEF3FF;
-  --acc-bd:#C3D5FF;
+  --acc:#087A55;
+  --acc-hover:#066647;
+  --acc-bg:#EAF6F0;
+  --acc-bd:#B9DEC9;
   --warn:#9A5B00;
   --warn-bg:#FEF6E7;
   --warn-bd:#F6DCA6;
   --shadow:0 10px 28px rgba(27,32,46,0.08);
   --shadow-sm:0 2px 8px rgba(27,32,46,0.04);
-  --font-head:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-body:'Work Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-body:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --r-lg:18px;
   --r-md:13px;
   --r-sm:10px;
@@ -659,9 +656,173 @@ select.sel[data-cselect-ready="1"]{
 /* Collapsible details summary */
 details summary{list-style:none}
 details summary::-webkit-details-marker{display:none}
+
+/* Refined, lightweight visual system — no runtime CSS framework required. */
+:root{
+  --duce-navy:#17352B;
+  --duce-navy-2:#20513D;
+  --shadow:0 18px 44px rgba(23,53,43,.10);
+  --shadow-sm:0 4px 16px rgba(23,53,43,.045);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{--acc:#53C795;--acc-hover:#72D6A8;--acc-bg:#18382B;--acc-bd:#2B6048;color-scheme:dark}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--acc:#53C795;--acc-hover:#72D6A8;--acc-bg:#18382B;--acc-bd:#2B6048;color-scheme:dark}
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 92% 4%,rgba(8,122,85,.075),transparent 34rem),
+    var(--bg);
+  letter-spacing:-.01em;
+}
+.wrap{max-width:1440px;padding-top:24px}
+.process-nav{
+  position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  margin:0 0 14px;padding:5px;border:1px solid var(--bd);border-radius:17px;
+  background:rgba(255,255,255,.88);box-shadow:0 6px 20px rgba(23,53,43,.09);backdrop-filter:blur(12px);
+}
+.process-tab{
+  display:flex;align-items:center;gap:10px;min-width:0;min-height:62px;padding:9px 14px;
+  border:1px solid transparent;border-radius:12px;background:transparent;color:var(--mu);cursor:pointer;
+  font:inherit;text-align:left;transition:background-color .22s ease,border-color .22s ease,color .22s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+}
+.process-tab:hover{background:var(--surface-2);color:var(--tx)}
+.process-tab.active{background:var(--card);border-color:var(--bd-light);color:var(--tx);box-shadow:0 3px 10px rgba(23,53,43,.07)}
+.process-step-num{
+  width:31px;height:31px;flex:none;border:1px solid var(--bd);border-radius:10px;
+  display:grid;place-items:center;background:var(--surface-2);color:var(--mu);font-size:13px;font-weight:800;
+}
+.process-tab.active .process-step-num{background:var(--acc-bg);border-color:var(--acc-bd);color:var(--acc)}
+.process-tab-copy{min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.process-tab-copy strong{font-size:13px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.process-tab-copy small{margin-top:3px;color:var(--mu);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.process-page[hidden]{display:none!important}
+.process-page{scroll-margin-top:86px}
+.process-page.active{display:block;animation:soft-rise-in .32s cubic-bezier(.2,.8,.2,1) both}
+.planner-results{min-width:0}
+.page-actions{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  margin-top:14px;padding-top:12px;border-top:1px solid var(--bd-light);color:var(--mu);font-size:12px;
+}
+.schedule-page-actions{justify-content:flex-start}
+:root[data-theme="dark"] .process-nav{background:rgba(21,25,35,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .process-nav{background:rgba(21,25,35,.9)}}
+@media(max-width:600px){
+  .process-nav{top:4px;gap:3px;margin-bottom:10px;padding:4px;border-radius:14px}
+  .process-tab{min-height:53px;justify-content:center;gap:6px;padding:6px 5px;border-radius:10px}
+  .process-step-num{width:25px;height:25px;border-radius:8px;font-size:11px}
+  .process-tab-copy strong{font-size:11px}
+  .process-tab-copy small{display:none}
+  .page-actions{align-items:stretch}
+  .page-actions>.btn{flex:1}
+}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:142px;padding:24px 26px;margin-bottom:18px;
+  background:linear-gradient(118deg,#17352B 0%,#20513D 56%,#087A55 100%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 46px rgba(23,53,43,.2);
+}
+.hero::after{
+  content:"";position:absolute;z-index:-1;width:280px;height:280px;right:11%;top:-190px;
+  border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 62px rgba(255,255,255,.03);
+}
+.hero-top{position:relative;z-index:1}
+.hero-actions{flex-wrap:wrap}
+.hero-icon{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.13)}
+.hero-title{font-size:clamp(21px,3vw,27px);letter-spacing:-.045em}
+.hero-sub{font-size:13.5px;color:rgba(255,255,255,.76);margin-top:5px}
+.hero-kicker{
+  margin:0 0 3px;color:#BDEBD5;font-size:10px;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;
+}
+.hero-status{
+  min-height:36px;padding:6px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);
+  color:rgba(255,255,255,.9);font-size:11px;font-weight:700;letter-spacing:.025em;
+}
+.hero-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8CE0B5;box-shadow:0 0 0 3px rgba(140,224,181,.14)}
+.card{
+  border-radius:18px;padding:20px;margin-bottom:14px;
+  box-shadow:var(--shadow-sm);transition:box-shadow .2s ease,border-color .2s ease;
+}
+.card:hover{box-shadow:0 8px 24px rgba(23,53,43,.07)}
+.card-h{font-size:16px;letter-spacing:-.025em;margin-bottom:14px}
+.step-badge{width:27px;height:27px;border-radius:9px;background:#EAF6F0;color:#087A55;border-color:#CBE7D7}
+.source-card{border-color:#CFE4D6;background:linear-gradient(135deg,var(--card),#F8FCF9)}
+.source-card.drag{background:var(--acc-bg)}
+.btn{border-radius:10px;font-weight:650}
+.btn-primary{box-shadow:0 4px 10px rgba(8,122,85,.16)}
+.btn-success{box-shadow:0 4px 10px rgba(14,124,66,.16)}
+.input-txt,select.sel,.cselect-btn{border-radius:10px;background:var(--card)}
+.input-txt:focus,select.sel:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);outline:none}
+.search-wrap .input-txt{background:var(--card)}
+.course-chips-box{background:linear-gradient(180deg,var(--surface-2),var(--card));border-color:var(--bd-light)}
+.course-chip{border-radius:10px;min-height:34px;font-weight:650}
+.course-chip.selected{background:var(--acc);border-color:var(--acc)}
+.rule-card{background:var(--surface-2);border-color:var(--bd-light)}
+.rule-title{color:var(--acc)}
+.pattern-bar{background:var(--surface-2);border-color:var(--bd-light)}
+.cal-outer{box-shadow:0 2px 8px rgba(23,53,43,.035)}
+.cal-day-h{letter-spacing:.01em}
+.cal-ev{border-radius:9px}
+.p-slot.interactive{display:block;width:100%;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.icon-btn:hover{transform:translateY(-1px)}
+button:hover:not(:disabled){filter:saturate(1.04)}
+button:active:not(:disabled){transform:translateY(1px)}
+@media(max-width:600px){
+  .wrap{padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}
+  .hero{padding:18px 16px;min-height:unset;border-radius:16px}
+  .hero-left{gap:11px}
+  .hero-icon{width:44px;height:44px;border-radius:13px}
+  .hero-status{width:100%;justify-content:center}
+  .card{padding:15px;border-radius:15px}
+  .card-h{align-items:flex-start}
+  .pattern-bar{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Subtle iOS-inspired spring and fade feedback for startup and user actions. */
+@keyframes soft-rise-in{
+  0%{opacity:0;transform:translateY(12px) scale(.988)}
+  72%{opacity:1;transform:translateY(-1px) scale(1.003)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes soft-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes soft-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes modal-sheet-in{
+  0%{opacity:0;transform:translateY(20px) scale(.975)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.004)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes modal-sheet-out{to{opacity:0;transform:translateY(8px) scale(.985)}}
+.app-starting .hero{animation:soft-rise-in .58s cubic-bezier(.2,.8,.2,1) both}
+.app-starting .source-card{animation:soft-rise-in .58s .08s cubic-bezier(.2,.8,.2,1) both}
+#planner-workspace.ui-enter{animation:soft-rise-in .48s cubic-bezier(.2,.8,.2,1) both}
+.btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab{
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.8,.2,1),filter .2s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:scale(.97)}
+.card{transition:background-color .28s ease,border-color .28s ease,box-shadow .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1)}
+.card:hover{transform:translateY(-1px)}
+.alert,.file-item,.rule-card,.pin-summary{animation:soft-rise-in .34s cubic-bezier(.2,.8,.2,1) both}
+.cal-ev,.p-slot.interactive{animation:soft-rise-in .34s cubic-bezier(.2,.8,.2,1) both}
+.cselect-menu.open{animation:soft-rise-in .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+.modal-backdrop.open{animation:soft-fade-in .2s ease-out both}
+.modal-backdrop.open .modal-sheet{animation:modal-sheet-in .38s cubic-bezier(.2,.8,.2,1) both}
+.modal-backdrop.open.closing{animation:soft-fade-out .17s ease-in both;pointer-events:none}
+.modal-backdrop.open.closing .modal-sheet{animation:modal-sheet-out .17s ease-in both}
+body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .32s ease,color .32s ease,border-color .32s ease}
+@media(prefers-reduced-motion:reduce){
+  .app-starting .hero,.app-starting .source-card,#planner-workspace.ui-enter,.process-page,.alert,.file-item,.rule-card,.pin-summary,.cal-ev,.p-slot.interactive,.cselect-menu.open,.modal-backdrop.open,.modal-sheet{animation:none!important}
+  .card:hover,button:hover:not(:disabled),button:active:not(:disabled){transform:none!important}
+  .btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab,.process-tab,.card,body,.hero,.source-card,.modal-sheet,.process-nav{transition:none!important}
+}
 </style>
 </head>
-<body>
+<body class="app-starting">
 <div class="wrap">
   <header class="hero">
     <div class="hero-top">
@@ -670,11 +831,13 @@ details summary::-webkit-details-marker{display:none}
           <svg class="svg-ic" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
         </div>
         <div>
+          <p class="hero-kicker">Dar es Salaam University College of Education</p>
           <h1 class="hero-title" style="margin:0">DUCE Class Pattern Planner</h1>
           <div class="hero-sub" id="hero-sub">Loading Semester 1 2026/2027 timetable...</div>
         </div>
       </div>
       <div class="hero-actions">
+        <span class="hero-status">Offline-ready planner</span>
         <button type="button" class="btn-ghost-light btn-icon-light" id="btn-theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
           <svg class="svg-ic" id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
@@ -710,8 +873,20 @@ details summary::-webkit-details-marker{display:none}
   </section>
 
   <main id="planner-workspace" style="display:none">
-    <!-- Step 1: Course Selection & Rules -->
-    <section class="card" aria-label="Course Selection and Attendance Rules">
+    <nav class="process-nav" role="tablist" aria-label="Planner steps">
+      <button type="button" class="process-tab active" id="tab-courses" role="tab" aria-selected="true" aria-controls="page-courses" tabindex="0" data-page="page-courses">
+        <span class="process-step-num">1</span><span class="process-tab-copy"><strong>Courses</strong><small>Choose classes &amp; rules</small></span>
+      </button>
+      <button type="button" class="process-tab" id="tab-manual" role="tab" aria-selected="false" aria-controls="page-manual" tabindex="-1" data-page="page-manual">
+        <span class="process-step-num">2</span><span class="process-tab-copy"><strong>Extra sessions</strong><small>Add manual classes</small></span>
+      </button>
+      <button type="button" class="process-tab" id="tab-schedule" role="tab" aria-selected="false" aria-controls="page-schedule" tabindex="-1" data-page="page-schedule">
+        <span class="process-step-num">3</span><span class="process-tab-copy"><strong>Your schedule</strong><small>Generate &amp; refine</small></span>
+      </button>
+    </nav>
+    <section class="process-page active" id="page-courses" role="tabpanel" aria-labelledby="tab-courses" tabindex="0">
+      <!-- Step 1: Course Selection & Rules -->
+      <section class="card" aria-label="Course Selection and Attendance Rules">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">1</span> Select Courses &amp; Attendance Rules</span>
         <button type="button" class="btn btn-sm" id="btn-clear-courses" style="display:none">Clear Courses</button>
@@ -731,10 +906,16 @@ details summary::-webkit-details-marker{display:none}
 
       <div class="rule-cards" id="rule-cards"></div>
       <div id="pinned-summary-bar"></div>
+      <div class="page-actions">
+        <span>Course choices update the pattern solver automatically.</span>
+        <button type="button" class="btn btn-sm btn-primary" data-show-page="page-manual">Continue to extra sessions <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
     </section>
 
-    <!-- Step 2: Manual Seminars / Custom Classes -->
-    <section class="card" aria-label="Manual Seminars or Custom Sessions">
+    <section class="process-page" id="page-manual" role="tabpanel" aria-labelledby="tab-manual" tabindex="0" hidden>
+      <!-- Step 2: Manual Seminars / Custom Classes -->
+      <section class="card" aria-label="Manual Seminars or Custom Sessions">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">2</span> Manual Seminars / Custom Sessions</span>
         <span class="card-sub">Locked into your schedule</span>
@@ -783,10 +964,16 @@ details summary::-webkit-details-marker{display:none}
         </button>
       </div>
       <div class="file-list" id="manual-list"></div>
+      </section>
+      <div class="page-actions">
+        <button type="button" class="btn btn-sm" data-show-page="page-courses"><span aria-hidden="true">←</span> Back to courses</button>
+        <button type="button" class="btn btn-sm btn-primary" data-show-page="page-schedule">Continue to schedule <span aria-hidden="true">→</span></button>
+      </div>
     </section>
 
-    <!-- Step 3: Solve & Browse Weekly Patterns -->
-    <section class="card" aria-label="Clash-Free Weekly Patterns">
+    <section class="process-page" id="page-schedule" role="tabpanel" aria-labelledby="tab-schedule" tabindex="0" hidden>
+      <!-- Step 3: Solve & Browse Weekly Patterns -->
+      <section class="card planner-results" id="pattern-panel" aria-label="Clash-Free Weekly Patterns">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
@@ -841,6 +1028,11 @@ details summary::-webkit-details-marker{display:none}
         <div class="cal-outer" id="cal-outer"></div>
         <div class="week-grid" id="week-grid" style="display:none"></div>
       </div>
+      <div class="page-actions schedule-page-actions">
+        <button type="button" class="btn btn-sm" data-show-page="page-courses"><span aria-hidden="true">←</span> Edit courses</button>
+        <button type="button" class="btn btn-sm" data-show-page="page-manual">Edit extra sessions</button>
+      </div>
+      </section>
     </section>
   </main>
 </div>
@@ -898,7 +1090,7 @@ function saveLS(key, val){
 
 var loadedFiles = []; // { id, name, kind: 'pdf'|'json'|'builtin', data?, sessions?, unmatched?, error }
 var currentMaster = null;
-var courseIndex = {}; // baseCourse -> { types: { [type]: Session[] }, totalCount }
+var courseIndex = Object.create(null); // baseCourse -> { types: { [type]: Session[] }, totalCount }
 var solvedPatterns = [];
 
 var plannerState = loadLS("duce_planner_state_v1", {
@@ -996,25 +1188,35 @@ function extractCourseTokens(rawCourse){
   return tokens;
 }
 
+var stalePinsRemoved = false;
 function buildNormalizedCatalog(master){
-  courseIndex = {};
+  courseIndex = Object.create(null);
   if (!master) return 0;
-  var seq = 1;
   var totalSlots = 0;
+  var stableIdCounts = Object.create(null);
   var venues = Object.keys(master).sort();
   for (var vi = 0; vi < venues.length; vi++) {
     var v = venues[vi];
     for (var di = 0; di < DAYS.length; di++) {
       var d = DAYS[di];
       var list = (master[v] && master[v][d]) || [];
+      var seenSlots = Object.create(null);
       for (var si = 0; si < list.length; si++) {
         var s = list[si];
+        var slotKey = JSON.stringify(s);
+        if (seenSlots[slotKey]) continue;
+        seenSlots[slotKey] = true;
         totalSlots++;
         var tokens = extractCourseTokens(s[3]);
         for (var ti = 0; ti < tokens.length; ti++) {
           var tok = tokens[ti];
+          // Identify a timetable slot by its content, not its position in the file. This keeps
+          // saved pins attached to the same session when unrelated rows are added or reordered.
+          var identity = JSON.stringify([v, d, s[0], s[1], s[2], String(s[3]), tok.base, tok.group || ""]);
+          var occurrence = stableIdCounts[identity] || 0;
+          stableIdCounts[identity] = occurrence + 1;
           var sessObj = {
-            id: "pdf_" + (seq++),
+            id: "pdf_" + encodeURIComponent(identity) + "_" + occurrence,
             rawCourse: s[3],
             baseCourse: tok.base,
             type: s[2],
@@ -1026,7 +1228,7 @@ function buildNormalizedCatalog(master){
             source: "pdf"
           };
           if (!courseIndex[tok.base]) {
-            courseIndex[tok.base] = { types: {}, totalCount: 0 };
+            courseIndex[tok.base] = { types: Object.create(null), totalCount: 0 };
           }
           if (!courseIndex[tok.base].types[s[2]]) {
             courseIndex[tok.base].types[s[2]] = [];
@@ -1036,6 +1238,12 @@ function buildNormalizedCatalog(master){
         }
       }
     }
+  }
+  var validPins = plannerState.pinnedSessionIds.filter(function(id){ return !!findSessionById(id); });
+  if (validPins.length !== plannerState.pinnedSessionIds.length) {
+    stalePinsRemoved = true;
+    plannerState.pinnedSessionIds = validPins;
+    savePlannerState();
   }
   return totalSlots;
 }
@@ -1064,8 +1272,17 @@ function savePlannerState(){
 function refreshPlannerUI(){
   var courseCount = Object.keys(courseIndex).length;
   var hasData = !!currentMaster && courseCount > 0;
-  $("planner-workspace").style.display = hasData ? "block" : "none";
-  if (!hasData) return;
+  var workspace = $("planner-workspace");
+  workspace.style.display = hasData ? "block" : "none";
+  if (!hasData) {
+    workspace.classList.remove("ui-enter");
+    return;
+  }
+  workspace.classList.remove("ui-enter");
+  void workspace.offsetWidth;
+  workspace.classList.add("ui-enter");
+  if (workspace._motionTimer) clearTimeout(workspace._motionTimer);
+  workspace._motionTimer = setTimeout(function(){ workspace.classList.remove("ui-enter"); }, 650);
 
   // Migrate any legacy selected course codes with spaces (e.g. "MT1 20" -> "MT120")
   plannerState.selectedCourses = plannerState.selectedCourses
@@ -1076,7 +1293,7 @@ function refreshPlannerUI(){
   renderRuleCards();
   renderPinnedSummary();
   renderManualList();
-  if (plannerState.selectedCourses.length || plannerState.manualSessions.length) {
+  if (plannerState.selectedCourses.length || plannerState.manualSessions.length || plannerState.pinnedSessionIds.length) {
     runSolver(true, true);
   } else {
     $("pattern-browser").style.display = "none";
@@ -1204,8 +1421,15 @@ function getOverlapHours(a, b){
 
 function combinations(arr, k, maxCount){
   var out = [];
-  if (k <= 0) return [[]];
-  if (k > arr.length) return [];
+  if (k <= 0) { out.push([]); out.truncated = false; return out; }
+  if (k > arr.length) { out.truncated = false; return out; }
+  var nChooseK = 1;
+  var chooseK = Math.min(k, arr.length - k);
+  for (var ci = 1; ci <= chooseK; ci++) {
+    nChooseK = nChooseK * (arr.length - chooseK + ci) / ci;
+    if (nChooseK > maxCount) break;
+  }
+  out.truncated = nChooseK > maxCount;
   function rec(start, cur){
     if (out.length >= maxCount) return;
     if (cur.length === k) {
@@ -1315,6 +1539,8 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
   var choiceBuckets = [];
   var prefMap = {};
   var emptyWarnings = [];
+  var pinWarnings = [];
+  var optionsTruncated = false;
 
   for (var ci = 0; ci < plannerState.selectedCourses.length; ci++) {
     var code = plannerState.selectedCourses[ci];
@@ -1325,13 +1551,21 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
       var tp = types[ti];
       var rawPool = info.types[tp];
       var rule = getDefaultRule(code, tp, rawPool);
-      if (rule.mode === "skip") continue;
+      var pinnedInBucket = rawPool.filter(function(s){ return pinnedSet.has(s.id); });
+      if (rule.mode === "skip") {
+        if (pinnedInBucket.length) pinWarnings.push(code + " (" + tp + ") has pinned session(s), which remain included despite Skip Category.");
+        continue;
+      }
 
       prefMap[code + "||" + tp] = rule.group;
-      var pinnedInBucket = rawPool.filter(function(s){ return pinnedSet.has(s.id); });
       var pool = rawPool.filter(function(s){ return !pinnedSet.has(s.id); });
-      if (rule.group === "onlyA") pool = pool.filter(function(s){ return s.group === "A"; });
-      else if (rule.group === "onlyB") pool = pool.filter(function(s){ return s.group === "B"; });
+      if (rule.group === "onlyA") {
+        if (pinnedInBucket.some(function(s){ return s.group !== "A"; })) pinWarnings.push(code + " (" + tp + ") has pinned session(s) outside Group A; pins remain included despite the Only A filter.");
+        pool = pool.filter(function(s){ return s.group === "A"; });
+      } else if (rule.group === "onlyB") {
+        if (pinnedInBucket.some(function(s){ return s.group !== "B"; })) pinWarnings.push(code + " (" + tp + ") has pinned session(s) outside Group B; pins remain included despite the Only B filter.");
+        pool = pool.filter(function(s){ return s.group === "B"; });
+      }
 
       if (!pool.length && !pinnedInBucket.length) {
         emptyWarnings.push(code + " (" + tp + ") has 0 matching slots under current Group filter.");
@@ -1353,6 +1587,7 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
             return pa - pb || DAYS.indexOf(a.day) - DAYS.indexOf(b.day) || a.start - b.start;
           });
           var combos = combinations(sortedPool, remK, 40);
+          optionsTruncated = optionsTruncated || !!combos.truncated;
           if (combos.length === 1) {
             for (var c0 = 0; c0 < combos[0].length; c0++) baseSchedule.push(combos[0][c0]);
           } else if (combos.length > 1) {
@@ -1389,6 +1624,7 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
   var chosen = baseSchedule.slice();
   var statesVisited = 0;
   var nodesVisited = 0;
+  var hitAnySearchCap = false;
 
   function backtrack(idx, curClashes, clashLimit){
     if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) return;
@@ -1426,34 +1662,50 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
       statesVisited = 0;
       nodesVisited = 0;
       backtrack(0, baseClashes, clashLimit);
+      if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) hitAnySearchCap = true;
       if (topResults.length > 0) break;
     }
   } else if (baseClashes === 0) {
     statesVisited = 0;
     nodesVisited = 0;
     backtrack(0, 0, 0);
+    if (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES) hitAnySearchCap = true;
   }
   solvedPatterns = topResults;
 
   var zeroClashCount = solvedPatterns.filter(function(p){ return p.clashes === 0; }).length;
-  var hitSearchCap = (statesVisited >= MAX_STATES || nodesVisited >= MAX_NODES);
+  var hitSearchCap = hitAnySearchCap;
+  var incompleteSearch = optionsTruncated || hitSearchCap;
   var totalFoundStr = statesVisited.toLocaleString() + (hitSearchCap ? "+" : "");
   var statusHtml = "";
   if (emptyWarnings.length) {
     statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Filtered out:</strong><ul>' +
       emptyWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
   }
+  if (pinWarnings.length) {
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:8px"><strong>Pin override:</strong><ul>' +
+      pinWarnings.map(function(w){ return '<li>' + esc(w) + '</li>'; }).join("") + '</ul></div>';
+  }
   if (!solvedPatterns.length) {
-    var noClashMsg = baseClashes > 0
-      ? 'Fixed/pinned sessions already clash (' + baseClashes + ' clash), so <strong>0 clash-free patterns</strong> exist.'
-      : 'No clash-free weekly patterns exist for the current course rules and pins.';
+    var noClashMsg;
+    if (allowClashes) {
+      noClashMsg = incompleteSearch
+        ? 'The lowest-clash search hit its limits before finding a schedule. Try narrowing course rules or reducing pinned sessions.'
+        : 'No schedule was found within the lowest-clash search range. Try changing course rules or pins.';
+    } else if (baseClashes > 0) {
+      noClashMsg = 'Fixed/pinned sessions already clash (' + baseClashes + ' clash), so <strong>0 clash-free patterns</strong> are possible.';
+    } else if (incompleteSearch) {
+      noClashMsg = 'No clash-free pattern was found within the search limits. Some combinations were skipped; narrow course rules or try again with fewer pins.';
+    } else {
+      noClashMsg = 'The complete search found no clash-free weekly patterns for the current course rules and pins.';
+    }
     $("solver-status").innerHTML = statusHtml +
       '<div class="alert alert-warn" style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">' +
         '<span>' + noClashMsg + '</span>' +
-        '<button type="button" class="btn btn-sm" id="btn-show-clashes">Show lowest-clash options</button>' +
+        (!allowClashes ? '<button type="button" class="btn btn-sm" id="btn-show-clashes">Show lowest-clash options</button>' : '') +
       '</div>';
     $("pattern-browser").style.display = "none";
-    if ($("btn-show-clashes")) {
+    if (!allowClashes && $("btn-show-clashes")) {
       $("btn-show-clashes").onclick = function(){ runSolver(false, false, true); };
     }
     return;
@@ -1461,10 +1713,10 @@ function runSolver(silentIfEmpty, keepTweaks, allowClashes){
 
   if (zeroClashCount > 0) {
     statusHtml += '<div class="alert alert-ok" style="margin-bottom:10px"><strong>Found ' + totalFoundStr + ' clash-free weekly pattern(s)</strong>' +
-      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ' ranked options).' : '.') + '</div>';
+      (statesVisited > solvedPatterns.length || incompleteSearch ? ' (showing top ' + solvedPatterns.length + ' ranked options; search limits may hide other patterns).' : '.') + '</div>';
   } else {
-    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule exists</strong> for this combination. Found ' + totalFoundStr + ' lowest-clash option(s)' +
-      (statesVisited > solvedPatterns.length || hitSearchCap ? ' (showing top ' + solvedPatterns.length + ', minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).' : ' (minimum ' + solvedPatterns[0].clashes + ' clash, colliding slots flagged in red).') + '</div>';
+    statusHtml += '<div class="alert alert-warn" style="margin-bottom:10px"><strong>No 0-clash schedule was found</strong> for this combination. Found ' + totalFoundStr + ' lowest-clash option(s)' +
+      (statesVisited > solvedPatterns.length || incompleteSearch ? ' (showing top ' + solvedPatterns.length + ', minimum ' + solvedPatterns[0].clashes + ' clash; search limits may hide better options).' : ' (minimum ' + solvedPatterns[0].clashes + ' clash).') + ' Colliding slots are flagged in red.</div>';
   }
   $("solver-status").innerHTML = statusHtml;
 
@@ -1645,7 +1897,7 @@ function renderActivePattern(){
       if (s.group) badges += '<span class="pill-warn">Grp ' + esc(s.group) + '</span>';
       if (s.source === "manual") badges += '<span class="pill-ok">Manual</span>';
       if (isClash) badges += '<span class="pill-err">Clash</span>';
-      return '<div class="' + cls + '" data-session-id="' + esc(s.id) + '" role="button" tabindex="0">' +
+        return '<div class="' + cls + '" data-session-id="' + esc(s.id) + '" role="button" tabindex="0" aria-label="Edit ' + esc(s.rawCourse) + ', ' + esc(s.type) + ', ' + esc(s.day) + ' ' + pad2(s.start) + ' to ' + pad2(s.end) + '">' +
         '<div class="ps-time">' +
           '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
           '<span>' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</span>' +
@@ -1682,9 +1934,37 @@ function commitTweakedSessions(nextList){
   renderActivePattern();
 }
 
+var modalReturnFocus = null;
+function openTweakModal(){
+  var modal = $('tweak-modal');
+  if (!modal.classList.contains("open")) modalReturnFocus = document.activeElement;
+  if (modal._closeTimer) clearTimeout(modal._closeTimer);
+  if (modal.classList.contains("closing")) {
+    modal.classList.remove("open", "closing");
+    void modal.offsetWidth;
+  }
+  modal.removeAttribute("aria-hidden");
+  modal.classList.add("open");
+  var initial = $('btn-close-modal');
+  if (initial) initial.focus();
+}
 function closeTweakModal(){
   if (typeof closeCustomSelect === "function") closeCustomSelect();
-  $("tweak-modal").classList.remove("open");
+  var modal = $('tweak-modal');
+  if (!modal.classList.contains("open") || modal.classList.contains("closing")) return;
+  modal.setAttribute("aria-hidden", "true");
+  modal.classList.add("closing");
+  var closeDelay = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170;
+  modal._closeTimer = setTimeout(function(){
+    modal.classList.remove("open", "closing");
+    modal.removeAttribute("aria-hidden");
+  }, closeDelay);
+  if (modalReturnFocus && modalReturnFocus.isConnected && typeof modalReturnFocus.focus === "function") {
+    modalReturnFocus.focus();
+  } else if ($("btn-add-to-cal") && $("pattern-browser").style.display !== "none") {
+    $("btn-add-to-cal").focus();
+  }
+  modalReturnFocus = null;
 }
 
 function buildHourOptions(startH, endH, selectedVal){
@@ -1760,7 +2040,7 @@ function openSessionModal(sessionId){
     '</div>';
 
   $("tweak-modal-body").innerHTML = swapHtml + editHtml;
-  $("tweak-modal").classList.add("open");
+  openTweakModal();
 
   $("tweak-modal-body").onclick = function(ev){
     var swapBtn = ev.target.closest("[data-swap-to]");
@@ -1879,7 +2159,7 @@ function openAddSlotModal(defaultDay, defaultStart){
     '<div id="add-pane-pool" style="display:' + (defaultTab === "pool" ? "block" : "none") + '">' + poolHtml + '</div>' +
     '<div id="add-pane-custom" style="display:' + (defaultTab === "custom" ? "block" : "none") + '">' + customHtml + '</div>';
 
-  $("tweak-modal").classList.add("open");
+  openTweakModal();
 
   $("tweak-modal-body").onclick = function(ev){
     var tabBtn = ev.target.closest("[data-add-tab]");
@@ -1936,6 +2216,70 @@ function openAddSlotModal(defaultDay, defaultStart){
 }
 
 /* ==================== EVENTS & DATA LOADING ==================== */
+var plannerPageIds = ["page-courses", "page-manual", "page-schedule"];
+function showPlannerPage(pageId, focusTarget, shouldScroll){
+  if (plannerPageIds.indexOf(pageId) === -1) return;
+  var targetPage = $(pageId);
+  var tabs = Array.from(document.querySelectorAll(".process-tab"));
+  if (!targetPage || !tabs.some(function(tab){ return tab.getAttribute("data-page") === pageId; })) return;
+
+  tabs.forEach(function(tab){
+    var active = tab.getAttribute("data-page") === pageId;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-selected", active ? "true" : "false");
+    tab.tabIndex = active ? 0 : -1;
+  });
+  plannerPageIds.forEach(function(id){
+    var page = $(id);
+    var active = id === pageId;
+    if (!active) {
+      page.classList.remove("active");
+      page.hidden = true;
+      return;
+    }
+    page.hidden = false;
+    page.classList.remove("active");
+    void page.offsetWidth;
+    page.classList.add("active");
+  });
+  saveLS("duce_planner_active_page", pageId);
+
+  if (focusTarget === "tab") $("tab-" + pageId.replace("page-", "")).focus();
+  else if (focusTarget === "panel") targetPage.focus();
+
+  if (shouldScroll) {
+    var nav = document.querySelector(".process-nav");
+    var top = nav ? nav.getBoundingClientRect().top + window.scrollY - 8 : 0;
+    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+  }
+}
+
+var processNav = document.querySelector(".process-nav");
+processNav.addEventListener("click", function(ev){
+  var tab = ev.target.closest("[data-page]");
+  if (tab) showPlannerPage(tab.getAttribute("data-page"), null, true);
+});
+processNav.addEventListener("keydown", function(ev){
+  var current = ev.target.closest("[data-page]");
+  if (!current) return;
+  var index = plannerPageIds.indexOf(current.getAttribute("data-page"));
+  var nextIndex = index;
+  if (ev.key === "ArrowRight" || ev.key === "ArrowDown") nextIndex = (index + 1) % plannerPageIds.length;
+  else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") nextIndex = (index + plannerPageIds.length - 1) % plannerPageIds.length;
+  else if (ev.key === "Home") nextIndex = 0;
+  else if (ev.key === "End") nextIndex = plannerPageIds.length - 1;
+  else return;
+  ev.preventDefault();
+  showPlannerPage(plannerPageIds[nextIndex], "tab", true);
+});
+$("planner-workspace").addEventListener("click", function(ev){
+  var next = ev.target.closest("[data-show-page]");
+  if (next) showPlannerPage(next.getAttribute("data-show-page"), "panel", true);
+});
+var savedPlannerPage = loadLS("duce_planner_active_page", "page-courses");
+showPlannerPage(plannerPageIds.indexOf(savedPlannerPage) === -1 ? "page-courses" : savedPlannerPage, null, false);
+
 $("course-filter").oninput = renderCoursePicker;
 if ($("btn-clear-search")) {
   $("btn-clear-search").onclick = function(){
@@ -2162,12 +2506,35 @@ $("week-grid").onclick = function(ev){
   var slot = ev.target.closest("[data-session-id]");
   if (slot) openSessionModal(slot.getAttribute("data-session-id"));
 };
+$("week-grid").onkeydown = function(ev){
+  if (ev.key !== "Enter" && ev.key !== " ") return;
+  var slot = ev.target.closest("[data-session-id]");
+  if (!slot) return;
+  ev.preventDefault();
+  openSessionModal(slot.getAttribute("data-session-id"));
+};
 $("btn-close-modal").onclick = closeTweakModal;
 $("tweak-modal").onclick = function(ev){
   if (ev.target === $("tweak-modal")) closeTweakModal();
 };
 document.addEventListener("keydown", function(ev){
-  if (ev.key === "Escape" && $("tweak-modal").classList.contains("open")) closeTweakModal();
+  var modal = $("tweak-modal");
+  if (!modal.classList.contains("open")) return;
+  if (ev.key === "Escape") {
+    closeTweakModal();
+    return;
+  }
+  if (ev.key === "Tab") {
+    var focusable = Array.from(modal.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'))
+      .filter(function(el){ return el.tabIndex >= 0 && el.getClientRects().length > 0; });
+    if (!focusable.length) { ev.preventDefault(); return; }
+    var first = focusable[0], last = focusable[focusable.length - 1];
+    if (ev.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+      ev.preventDefault(); last.focus();
+    } else if (!ev.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+      ev.preventDefault(); first.focus();
+    }
+  }
 });
 
 $("btn-copy-schedule").onclick = async function(){
@@ -2429,6 +2796,29 @@ async function parsePdfBytes(u8, canonicalVenues){
   return { sessions: allSessions, unmatched: unmatched };
 }
 
+function findVenueOverlaps(master){
+  var collisions = [];
+  if (!master) return collisions;
+  Object.keys(master).forEach(function(venue){
+    DAYS.forEach(function(day){
+      var slots = (master[venue] && master[venue][day]) || [];
+      var seen = Object.create(null);
+      var unique = slots.filter(function(slot){
+        var key = JSON.stringify(slot);
+        if (seen[key]) return false;
+        seen[key] = true;
+        return true;
+      }).slice().sort(function(a, b){ return a[0] - b[0] || a[1] - b[1]; });
+      for (var i = 0; i < unique.length; i++) {
+        for (var j = i + 1; j < unique.length && unique[j][0] < unique[i][1]; j++) {
+          collisions.push({ venue: venue, day: day, first: unique[i], second: unique[j] });
+        }
+      }
+    });
+  });
+  return collisions;
+}
+
 function renderSourceUI(totalSlots, allUnmatched){
   var hasCustom = loadedFiles.some(function(f){ return f.kind !== "builtin"; });
   $("btn-use-builtin").style.display = hasCustom ? "inline-flex" : "none";
@@ -2529,12 +2919,21 @@ function renderSourceUI(totalSlots, allUnmatched){
   } else {
     $("source-warn-box").innerHTML = "";
   }
+
+  var venueOverlaps = findVenueOverlaps(currentMaster);
+  if (venueOverlaps.length) {
+    var overlapHtml = '<details class="alert alert-warn" style="margin-top:8px"><summary style="cursor:pointer;font-weight:700">' + venueOverlaps.length + ' overlapping timetable slot(s) share the same venue</summary><ul>' +
+      venueOverlaps.map(function(item){
+        return '<li>' + esc(item.venue) + ' · ' + esc(item.day) + ': ' + pad2(item.first[0]) + ':00–' + pad2(item.first[1]) + ':00 (' + esc(item.first[3]) + ') overlaps ' + pad2(item.second[0]) + ':00–' + pad2(item.second[1]) + ':00 (' + esc(item.second[3]) + '). Check the source timetable.</li>';
+      }).join("") + '</ul></details>';
+    $("source-warn-box").insertAdjacentHTML("beforeend", overlapHtml);
+  }
 }
 
 function rebuildMaster(){
   if (!loadedFiles.length) {
     currentMaster = null;
-    courseIndex = {};
+    courseIndex = Object.create(null);
     renderSourceUI(0, []);
     refreshPlannerUI();
     return;
@@ -2547,9 +2946,9 @@ function rebuildMaster(){
     }
   }
   var venues = Array.from(venuesSet).sort();
-  var master = {};
+  var master = Object.create(null);
   for (var vi = 0; vi < venues.length; vi++) {
-    master[venues[vi]] = {};
+    master[venues[vi]] = Object.create(null);
     for (var di = 0; di < DAYS.length; di++) master[venues[vi]][DAYS[di]] = [];
   }
 
@@ -2602,7 +3001,7 @@ function rebuildMaster(){
   saveLS("duce_cached_master_v1", {
     sourceType: isCustom ? "custom" : "builtin",
     files: loadedFiles.map(function(f){
-      return { id: f.id, name: f.name, kind: f.kind, sessions: f.sessions || null, data: f.kind === "json" ? f.data : null, error: f.error || null };
+      return { id: f.id, name: f.name, kind: f.kind, sessions: f.sessions || null, unmatched: f.unmatched || [], data: f.kind === "json" ? f.data : null, error: f.error || null };
     }),
     data: master
   });
@@ -2610,6 +3009,44 @@ function rebuildMaster(){
   $("load-error-box").innerHTML = "";
   renderSourceUI(totalSlots, allUnmatched);
   refreshPlannerUI();
+  if (stalePinsRemoved) {
+    $("load-error-box").innerHTML = '<div class="alert alert-warn">A saved pinned session no longer matched this timetable and was cleared. Review your pins before using the generated schedule.</div>';
+    stalePinsRemoved = false;
+  }
+}
+
+function validateTimetableData(data){
+  if (!data || typeof data !== "object" || Array.isArray(data)) return "Expected an object keyed by venue.";
+  var venues = Object.keys(data);
+  if (!venues.length) return "The timetable contains no venue entries.";
+  var foundSlot = false;
+  for (var vi = 0; vi < venues.length; vi++) {
+    var venue = venues[vi];
+    var days = data[venue];
+    if (!venue.trim() || !days || typeof days !== "object" || Array.isArray(days)) {
+      return "Invalid timetable entry for venue " + venue + ".";
+    }
+    var dayNames = Object.keys(days);
+    for (var di = 0; di < dayNames.length; di++) {
+      var day = dayNames[di];
+      if (DAYS.indexOf(day) === -1) return "Unsupported day \"" + day + "\" at venue " + venue + ".";
+      var slots = days[day];
+      if (!Array.isArray(slots)) return "Expected a class list for " + venue + ", " + day + ".";
+      for (var si = 0; si < slots.length; si++) {
+        var slot = slots[si];
+        if (!Array.isArray(slot) || slot.length < 4 ||
+            typeof slot[0] !== "number" || !Number.isFinite(slot[0]) ||
+            typeof slot[1] !== "number" || !Number.isFinite(slot[1]) ||
+            slot[0] < 0 || slot[1] > 24 || slot[0] >= slot[1] ||
+            typeof slot[2] !== "string" || TYPES.indexOf(slot[2]) === -1 ||
+            typeof slot[3] !== "string" || !slot[3].trim()) {
+          return "Invalid class row at " + venue + ", " + day + " (row " + (si + 1) + ").";
+        }
+        foundSlot = true;
+      }
+    }
+  }
+  return foundSlot ? null : "The timetable contains no class rows.";
 }
 
 async function handleFiles(files){
@@ -2630,7 +3067,10 @@ async function handleFiles(files){
     if (lname.endsWith(".json") || file.type === "application/json") {
       try {
         var parsed = JSON.parse(await file.text());
-        rec = { id: id, name: file.name, kind: "json", data: parsed, error: null };
+        var validationError = validateTimetableData(parsed);
+        rec = validationError
+          ? { id: id, name: file.name, kind: "json", data: null, error: validationError }
+          : { id: id, name: file.name, kind: "json", data: parsed, error: null };
       } catch (err) {
         rec = { id: id, name: file.name, kind: "json", data: null, error: "Invalid JSON" };
       }
@@ -2638,7 +3078,10 @@ async function handleFiles(files){
       try {
         var buf = new Uint8Array(await file.arrayBuffer());
         var res = await parsePdfBytes(buf, BASE_VENUES);
-        rec = { id: id, name: file.name, kind: "pdf", sessions: res.sessions, unmatched: res.unmatched, error: null };
+        rec = {
+          id: id, name: file.name, kind: "pdf", sessions: res.sessions, unmatched: res.unmatched,
+          error: res.sessions.length ? null : "No timetable sessions recognized. This PDF may use an unsupported layout or encoding."
+        };
       } catch (err2) {
         rec = { id: id, name: file.name, kind: "pdf", sessions: [], unmatched: [], error: err2.message || "Parse failed" };
       }
@@ -2722,6 +3165,7 @@ function getCselectMenu(){
   if (!cselectMenuEl) {
     cselectMenuEl = document.createElement("div");
     cselectMenuEl.className = "cselect-menu";
+    cselectMenuEl.id = "custom-select-menu";
     cselectMenuEl.setAttribute("role", "listbox");
     document.body.appendChild(cselectMenuEl);
   }
@@ -2744,6 +3188,8 @@ function syncSelectButton(sel){
   if (!lbl) return;
   var opt = sel.options && sel.selectedIndex >= 0 ? sel.options[sel.selectedIndex] : null;
   lbl.textContent = opt ? opt.textContent : "";
+  var associatedLabel = sel.labels && sel.labels.length ? sel.labels[0].textContent.trim() : "";
+  btn.setAttribute("aria-label", associatedLabel ? associatedLabel + ": " + (opt ? opt.textContent : "") : (opt ? opt.textContent : "Select an option"));
 }
 
 function openCustomSelect(sel, btn){
@@ -2822,12 +3268,35 @@ function openCustomSelect(sel, btn){
   var menuH = Math.min(menu.scrollHeight, maxH);
   var topPos = openUp ? Math.max(8, rect.top - menuH - 4) : Math.min(window.innerHeight - menuH - 8, rect.bottom + 4);
   menu.style.top = topPos + "px";
+  menu.onkeydown = function(ev){
+    var options = Array.from(menu.querySelectorAll(".cselect-opt:not(:disabled)"));
+    var idx = options.indexOf(document.activeElement);
+    if (ev.key === "Escape") {
+      ev.preventDefault(); ev.stopPropagation();
+      closeCustomSelect(); btn.focus();
+    } else if (ev.key === "ArrowDown" || ev.key === "ArrowUp" || ev.key === "Home" || ev.key === "End") {
+      ev.preventDefault();
+      if (!options.length) return;
+      if (ev.key === "Home") idx = 0;
+      else if (ev.key === "End") idx = options.length - 1;
+      else if (idx < 0) idx = 0;
+      else idx = (idx + (ev.key === "ArrowDown" ? 1 : -1) + options.length) % options.length;
+      options[idx].focus();
+    } else if (ev.key === "Tab") {
+      closeCustomSelect();
+      btn.focus();
+    }
+  };
 
   btn.setAttribute("aria-expanded", "true");
   activeSelectInfo = { sel: sel, btn: btn };
 
   if (selectedOptEl) {
     selectedOptEl.scrollIntoView({ block: "nearest" });
+    selectedOptEl.focus();
+  } else {
+    var firstOption = menu.querySelector(".cselect-opt:not(:disabled)");
+    if (firstOption) firstOption.focus();
   }
 }
 
@@ -2843,6 +3312,7 @@ function enhanceSelect(sel){
   btn.type = "button";
   btn.className = "cselect-btn";
   btn.setAttribute("aria-haspopup", "listbox");
+  btn.setAttribute("aria-controls", "custom-select-menu");
   btn.setAttribute("aria-expanded", "false");
   btn.innerHTML = '<span class="cselect-lbl"></span>' +
     '<svg class="cselect-chev" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>';
@@ -2910,7 +3380,7 @@ async function bootTimetable(){
   if (cached && cached.sourceType === "custom" && cached.data) {
     loadedFiles = (cached.files || []).map(function(f){
       if (f.kind === "pdf" && Array.isArray(f.sessions)) {
-        return { id: f.id, name: f.name, kind: "pdf", sessions: f.sessions, unmatched: [], error: f.error || null };
+        return { id: f.id, name: f.name, kind: "pdf", sessions: f.sessions, unmatched: f.unmatched || [], error: f.error || null };
       }
       return { id: f.id, name: f.name, kind: "json", data: f.data || cached.data, error: f.error || null };
     });
@@ -2921,11 +3391,18 @@ async function bootTimetable(){
     var slots = buildNormalizedCatalog(cached.data);
     renderSourceUI(slots, []);
     refreshPlannerUI();
+    if (stalePinsRemoved) {
+      $("load-error-box").innerHTML = '<div class="alert alert-warn">A saved pinned session no longer matched this timetable and was cleared. Review your pins before using the generated schedule.</div>';
+      stalePinsRemoved = false;
+    }
     return;
   }
   await loadBuiltinDataset();
 }
-bootTimetable();
+function finishStartupMotion(){
+  window.setTimeout(function(){ document.body.classList.remove("app-starting"); }, 900);
+}
+bootTimetable().then(finishStartupMotion, finishStartupMotion);
 
 // PWA Install prompt
 var deferredPrompt = null;
