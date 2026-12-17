@@ -676,7 +676,37 @@ body{
     var(--bg);
   letter-spacing:-.01em;
 }
-.wrap{max-width:1120px;padding-top:24px}
+.wrap{max-width:1440px;padding-top:24px}
+.planner-jump{
+  position:sticky;top:8px;z-index:30;width:max-content;margin:0 auto 14px;padding:4px;
+  display:flex;gap:4px;border:1px solid var(--bd);border-radius:13px;
+  background:rgba(255,255,255,.88);box-shadow:0 6px 20px rgba(23,53,43,.09);
+  backdrop-filter:blur(12px);
+}
+.planner-jump-link{
+  min-height:38px;padding:8px 15px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  color:var(--mu);font-size:13px;font-weight:700;text-decoration:none;white-space:nowrap;
+}
+.planner-jump-link:hover,.planner-jump-link:focus-visible{background:var(--acc-bg);color:var(--acc)}
+.planner-layout{
+  display:grid;grid-template-columns:minmax(340px,.78fr) minmax(680px,1.5fr);
+  align-items:start;gap:14px;
+}
+.planner-setup{
+  position:sticky;top:64px;max-height:calc(100vh - 80px);overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable;padding-right:2px;
+}
+.planner-setup::-webkit-scrollbar{width:5px}
+.planner-setup::-webkit-scrollbar-thumb{background:var(--bd);border-radius:99px}
+.planner-results{min-width:0;scroll-margin-top:74px}
+#planner-setup{scroll-margin-top:74px}
+:root[data-theme="dark"] .planner-jump{background:rgba(21,25,35,.9)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .planner-jump{background:rgba(21,25,35,.9)}}
+@media(max-width:1070px){
+  .planner-layout{grid-template-columns:minmax(0,1fr)}
+  .planner-setup{position:static;max-height:none;overflow:visible;padding-right:0}
+  .planner-results{scroll-margin-top:70px}
+}
 .hero{
   position:relative;isolation:isolate;overflow:hidden;
   min-height:142px;padding:24px 26px;margin-bottom:18px;
@@ -737,6 +767,8 @@ button:active:not(:disabled){transform:translateY(1px)}
   .hero-left{gap:11px}
   .hero-icon{width:44px;height:44px;border-radius:13px}
   .hero-status{width:100%;justify-content:center}
+  .planner-jump{width:100%;top:4px;margin-bottom:10px;justify-content:center;border-radius:12px}
+  .planner-jump-link{flex:1;padding:7px 10px;font-size:12px}
   .card{padding:15px;border-radius:15px}
   .card-h{align-items:flex-start}
   .pattern-bar{align-items:flex-start}
@@ -795,8 +827,14 @@ button:active:not(:disabled){transform:translateY(1px)}
   </section>
 
   <main id="planner-workspace" style="display:none">
-    <!-- Step 1: Course Selection & Rules -->
-    <section class="card" aria-label="Course Selection and Attendance Rules">
+    <nav class="planner-jump" aria-label="Planner sections">
+      <a class="planner-jump-link" href="#planner-setup">Setup</a>
+      <a class="planner-jump-link" href="#pattern-panel">Schedule &amp; Results</a>
+    </nav>
+    <div class="planner-layout">
+      <div class="planner-setup" id="planner-setup">
+        <!-- Step 1: Course Selection & Rules -->
+        <section class="card" aria-label="Course Selection and Attendance Rules">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">1</span> Select Courses &amp; Attendance Rules</span>
         <button type="button" class="btn btn-sm" id="btn-clear-courses" style="display:none">Clear Courses</button>
@@ -867,11 +905,12 @@ button:active:not(:disabled){transform:translateY(1px)}
           <span>Add Manual Class</span>
         </button>
       </div>
-      <div class="file-list" id="manual-list"></div>
-    </section>
+          <div class="file-list" id="manual-list"></div>
+        </section>
+      </div>
 
-    <!-- Step 3: Solve & Browse Weekly Patterns -->
-    <section class="card" aria-label="Clash-Free Weekly Patterns">
+      <!-- Step 3: Solve & Browse Weekly Patterns -->
+      <section class="card planner-results" id="pattern-panel" aria-label="Clash-Free Weekly Patterns">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
@@ -927,6 +966,7 @@ button:active:not(:disabled){transform:translateY(1px)}
         <div class="week-grid" id="week-grid" style="display:none"></div>
       </div>
     </section>
+    </div>
   </main>
 </div>
 
