@@ -774,9 +774,47 @@ button:active:not(:disabled){transform:translateY(1px)}
   .pattern-bar{align-items:flex-start}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Subtle iOS-inspired spring and fade feedback for startup and user actions. */
+@keyframes soft-rise-in{
+  0%{opacity:0;transform:translateY(12px) scale(.988)}
+  72%{opacity:1;transform:translateY(-1px) scale(1.003)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes soft-fade-in{from{opacity:0}to{opacity:1}}
+@keyframes soft-fade-out{from{opacity:1}to{opacity:0}}
+@keyframes modal-sheet-in{
+  0%{opacity:0;transform:translateY(20px) scale(.975)}
+  72%{opacity:1;transform:translateY(-2px) scale(1.004)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+@keyframes modal-sheet-out{to{opacity:0;transform:translateY(8px) scale(.985)}}
+.app-starting .hero{animation:soft-rise-in .58s cubic-bezier(.2,.8,.2,1) both}
+.app-starting .source-card{animation:soft-rise-in .58s .08s cubic-bezier(.2,.8,.2,1) both}
+#planner-workspace.ui-enter{animation:soft-rise-in .48s cubic-bezier(.2,.8,.2,1) both}
+.btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab{
+  transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .24s ease,transform .24s cubic-bezier(.2,.8,.2,1),filter .2s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px)}
+button:active:not(:disabled){transform:scale(.97)}
+.card{transition:background-color .28s ease,border-color .28s ease,box-shadow .28s cubic-bezier(.2,.8,.2,1),transform .28s cubic-bezier(.2,.8,.2,1)}
+.card:hover{transform:translateY(-1px)}
+.alert,.file-item,.rule-card,.pin-summary{animation:soft-rise-in .34s cubic-bezier(.2,.8,.2,1) both}
+.cal-ev,.p-slot.interactive{animation:soft-rise-in .34s cubic-bezier(.2,.8,.2,1) both}
+.cselect-menu.open{animation:soft-rise-in .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:top center}
+.modal-backdrop.open{animation:soft-fade-in .2s ease-out both}
+.modal-backdrop.open .modal-sheet{animation:modal-sheet-in .38s cubic-bezier(.2,.8,.2,1) both}
+.modal-backdrop.open.closing{animation:soft-fade-out .17s ease-in both;pointer-events:none}
+.modal-backdrop.open.closing .modal-sheet{animation:modal-sheet-out .17s ease-in both}
+body,.hero,.source-card,.modal-sheet,.planner-jump{transition:background-color .32s ease,color .32s ease,border-color .32s ease}
+@media(prefers-reduced-motion:reduce){
+  .app-starting .hero,.app-starting .source-card,#planner-workspace.ui-enter,.alert,.file-item,.rule-card,.pin-summary,.cal-ev,.p-slot.interactive,.cselect-menu.open,.modal-backdrop.open,.modal-sheet{animation:none!important}
+  .card:hover,button:hover:not(:disabled),button:active:not(:disabled){transform:none!important}
+  .btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab,.card,body,.hero,.source-card,.modal-sheet,.planner-jump{transition:none!important}
+}
 </style>
 </head>
-<body>
+<body class="app-starting">
 <div class="wrap">
   <header class="hero">
     <div class="hero-top">
@@ -1205,8 +1243,17 @@ function savePlannerState(){
 function refreshPlannerUI(){
   var courseCount = Object.keys(courseIndex).length;
   var hasData = !!currentMaster && courseCount > 0;
-  $("planner-workspace").style.display = hasData ? "block" : "none";
-  if (!hasData) return;
+  var workspace = $("planner-workspace");
+  workspace.style.display = hasData ? "block" : "none";
+  if (!hasData) {
+    workspace.classList.remove("ui-enter");
+    return;
+  }
+  workspace.classList.remove("ui-enter");
+  void workspace.offsetWidth;
+  workspace.classList.add("ui-enter");
+  if (workspace._motionTimer) clearTimeout(workspace._motionTimer);
+  workspace._motionTimer = setTimeout(function(){ workspace.classList.remove("ui-enter"); }, 650);
 
   // Migrate any legacy selected course codes with spaces (e.g. "MT1 20" -> "MT120")
   plannerState.selectedCourses = plannerState.selectedCourses
@@ -1860,14 +1907,29 @@ function commitTweakedSessions(nextList){
 
 var modalReturnFocus = null;
 function openTweakModal(){
-  if (!$('tweak-modal').classList.contains("open")) modalReturnFocus = document.activeElement;
-  $('tweak-modal').classList.add("open");
+  var modal = $('tweak-modal');
+  if (!modal.classList.contains("open")) modalReturnFocus = document.activeElement;
+  if (modal._closeTimer) clearTimeout(modal._closeTimer);
+  if (modal.classList.contains("closing")) {
+    modal.classList.remove("open", "closing");
+    void modal.offsetWidth;
+  }
+  modal.removeAttribute("aria-hidden");
+  modal.classList.add("open");
   var initial = $('btn-close-modal');
   if (initial) initial.focus();
 }
 function closeTweakModal(){
   if (typeof closeCustomSelect === "function") closeCustomSelect();
-  $('tweak-modal').classList.remove("open");
+  var modal = $('tweak-modal');
+  if (!modal.classList.contains("open") || modal.classList.contains("closing")) return;
+  modal.setAttribute("aria-hidden", "true");
+  modal.classList.add("closing");
+  var closeDelay = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 170;
+  modal._closeTimer = setTimeout(function(){
+    modal.classList.remove("open", "closing");
+    modal.removeAttribute("aria-hidden");
+  }, closeDelay);
   if (modalReturnFocus && modalReturnFocus.isConnected && typeof modalReturnFocus.focus === "function") {
     modalReturnFocus.focus();
   } else if ($("btn-add-to-cal") && $("pattern-browser").style.display !== "none") {
@@ -3244,7 +3306,10 @@ async function bootTimetable(){
   }
   await loadBuiltinDataset();
 }
-bootTimetable();
+function finishStartupMotion(){
+  window.setTimeout(function(){ document.body.classList.remove("app-starting"); }, 900);
+}
+bootTimetable().then(finishStartupMotion, finishStartupMotion);
 
 // PWA Install prompt
 var deferredPrompt = null;
