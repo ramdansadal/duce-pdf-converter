@@ -47,13 +47,18 @@ const descriptions = {
 
 function CustomTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
-  return <div className="chart-tooltip"><span>{label} 2026</span><strong>{payload[0].value} <small>impact points</small></strong></div>;
+  const workspaceValue = payload.find((entry) => entry.dataKey === 'value')?.value;
+  const targetValue = payload.find((entry) => entry.dataKey === 'target')?.value;
+  return <div className="chart-tooltip"><span>{label} 2026</span><strong>{workspaceValue} <small>impact points</small></strong><span>Target: {targetValue}</span></div>;
 }
 
 export default function Dashboard() {
   const [active, setActive] = useState('Report');
   const [range, setRange] = useState('This year');
-  const chartData = useMemo(() => series[active] || series.Report, [active]);
+  const chartData = useMemo(
+    () => (series[active] || series.Report).map((point) => ({ ...point, target: active === 'Reduce' ? 35 : 60 })),
+    [active],
+  );
   const title = active === 'Report' ? 'Workspace overview' : active;
   const description = descriptions[active] || `A quick look at your ${active.toLowerCase()} workspace.`;
 
@@ -74,7 +79,8 @@ export default function Dashboard() {
               <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: '#938890', fontSize: 12 }} dy={12} />
               <YAxis axisLine={false} tickLine={false} tick={{ fill: '#a2989e', fontSize: 11 }} tickCount={5} />
               <Tooltip content={<CustomTooltip />} cursor={{ stroke: '#d7cbd0', strokeDasharray: '4 4' }} />
-              <Line type="monotone" dataKey="value" stroke="#9d5369" strokeWidth={3} dot={false} activeDot={{ r: 5, fill: '#9d5369', stroke: '#fff', strokeWidth: 3 }} />
+              <Line type="monotone" dataKey="target" name="Target" stroke="#c7b8be" strokeWidth={1.5} strokeDasharray="5 5" dot={false} activeDot={false} />
+              <Line type="monotone" dataKey="value" name="Your workspace" stroke="#9d5369" strokeWidth={3} dot={false} activeDot={{ r: 5, fill: '#9d5369', stroke: '#fff', strokeWidth: 3 }} />
             </LineChart></ResponsiveContainer></div>
             <div className="chart-footer"><span><span className="live-dot"/>Updated just now</span><button type="button" onClick={() => setActive('Trends')}>View detailed trends <span aria-hidden="true">→</span></button></div>
           </section>

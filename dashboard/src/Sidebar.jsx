@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   FiActivity, FiBarChart2, FiCalendar, FiChevronDown, FiChevronLeft,
   FiChevronRight, FiCommand, FiFileText, FiGrid, FiHelpCircle, FiHome,
@@ -27,7 +27,21 @@ export default function Sidebar({ active, onNavigate }) {
   const [collapsed, setCollapsed] = useState(false);
   const [analyzeOpen, setAnalyzeOpen] = useState(true);
   const [query, setQuery] = useState('');
+  const searchRef = useRef(null);
   const matches = (label) => label.toLowerCase().includes(query.trim().toLowerCase());
+  const analyzeMatches = matches('Analyze') || analyzeItems.some((item) => matches(item.label));
+
+  useEffect(() => {
+    const handleShortcut = (event) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setCollapsed(false);
+        requestAnimationFrame(() => searchRef.current?.focus());
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, []);
 
   const link = ({ label, icon: Icon, badge }) => {
     if (!matches(label)) return null;
@@ -48,17 +62,17 @@ export default function Sidebar({ active, onNavigate }) {
         <button type="button" className="collapse-btn" onClick={() => setCollapsed(!collapsed)} aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'} title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}>{collapsed ? <FiChevronRight /> : <FiChevronLeft />}</button>
       </div>
 
-      {!collapsed && <label className="search-box"><FiSearch aria-hidden="true"/><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search navigation"/><kbd>⌘ K</kbd></label>}
-      {collapsed && <button className="collapsed-search" aria-label="Search navigation" title="Search"><FiSearch /></button>}
+      {!collapsed && <label className="search-box"><FiSearch aria-hidden="true"/><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search" aria-label="Search navigation"/><kbd>⌘ K</kbd></label>}
+      {collapsed && <button className="collapsed-search" type="button" onClick={() => { setCollapsed(false); requestAnimationFrame(() => searchRef.current?.focus()); }} aria-label="Search navigation" title="Search"><FiSearch /></button>}
 
       <nav className="navigation" aria-label="Main navigation">
         <p className="nav-caption">WORKSPACE</p>
         {primary.map(link)}
-        {matches('Analyze') && <>
+        {analyzeMatches && <>
           <button className={`nav-link analyze-trigger${analyzeItems.some((item) => item.label === active) ? ' parent-active' : ''}`} type="button" onClick={() => setAnalyzeOpen(!analyzeOpen)} aria-expanded={analyzeOpen} title={collapsed ? 'Analyze' : undefined}>
             <FiBarChart2 className="nav-icon" aria-hidden="true" />{!collapsed && <><span className="nav-label">Analyze</span><FiChevronDown className={`analyze-chevron${analyzeOpen ? ' open' : ''}`} /></>}
           </button>
-          {analyzeOpen && !collapsed && <div className="subnav">{analyzeItems.map(link)}</div>}
+          {(analyzeOpen || query.trim()) && !collapsed && <div className="subnav">{analyzeItems.map(link)}</div>}
         </>}
         <div className="nav-divider" />
         {secondary.map(link)}
