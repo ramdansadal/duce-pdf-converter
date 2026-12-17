@@ -7,7 +7,7 @@ Offline-capable static PWA for generating clash-free weekly DUCE class attendanc
 - **Key Files**:
   - `index.html`: Single-file app UI, solver, and styles
   - `duce-data.json`: Semester timetable dataset loaded by the app
-  - `sw.js`: Service worker (`duce-pdf-converter-v18`) — bump cache version `C` and update array `F` if adding/renaming cached assets
+  - `sw.js`: Service worker (`duce-pdf-converter-v19`) — bump cache version `C` and update array `F` if adding/renaming cached assets
   - `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `README.md`
 - **Workflow & Rules**:
   - Use relative paths (`./...`) for GitHub Pages subpath (`/duce-pdf-converter/`) compatibility.

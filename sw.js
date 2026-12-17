@@ -1,4 +1,4 @@
-var C = "duce-pdf-converter-v18";
+var C = "duce-pdf-converter-v19";
 var F = ["./", "./index.html", "./manifest.webmanifest", "./duce-data.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", function (event) {
