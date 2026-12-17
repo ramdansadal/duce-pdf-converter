@@ -5,40 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>DUCE Class Pattern Planner</title>
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#1B202E">
+<meta name="theme-color" content="#17352B">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Work+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{
   --duce-navy:#1B202E;
   --duce-navy-2:#242C42;
-  --bg:#F3F5F9;
+  --bg:#F4F7F4;
   --card:#FFFFFF;
-  --surface-2:#F8FAFC;
-  --tx:#0F172A;
-  --mu:#475569;
-  --bd:#D8E0EC;
-  --bd-light:#E9EEF5;
+  --surface-2:#F8FAF8;
+  --tx:#17231D;
+  --mu:#5E6F65;
+  --bd:#DCE5DD;
+  --bd-light:#EAF0EB;
   --free:#0E7C42;
   --freebg:#E7F7EE;
   --free-bd:#ADE4C6;
   --busy:#C42E24;
   --busybg:#FDEEEC;
   --busy-bd:#F7C2BC;
-  --acc:#2456D6;
-  --acc-hover:#1D46B3;
-  --acc-bg:#EEF3FF;
-  --acc-bd:#C3D5FF;
+  --acc:#087A55;
+  --acc-hover:#066647;
+  --acc-bg:#EAF6F0;
+  --acc-bd:#B9DEC9;
   --warn:#9A5B00;
   --warn-bg:#FEF6E7;
   --warn-bd:#F6DCA6;
   --shadow:0 10px 28px rgba(27,32,46,0.08);
   --shadow-sm:0 2px 8px rgba(27,32,46,0.04);
-  --font-head:'Outfit',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
-  --font-body:'Work Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --font-head:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --font-body:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
   --r-lg:18px;
   --r-md:13px;
   --r-sm:10px;
@@ -659,6 +656,91 @@ select.sel[data-cselect-ready="1"]{
 /* Collapsible details summary */
 details summary{list-style:none}
 details summary::-webkit-details-marker{display:none}
+
+/* Refined, lightweight visual system — no runtime CSS framework required. */
+:root{
+  --duce-navy:#17352B;
+  --duce-navy-2:#20513D;
+  --shadow:0 18px 44px rgba(23,53,43,.10);
+  --shadow-sm:0 4px 16px rgba(23,53,43,.045);
+  color-scheme:light;
+}
+:root[data-theme="dark"]{--acc:#53C795;--acc-hover:#72D6A8;--acc-bg:#18382B;--acc-bd:#2B6048;color-scheme:dark}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){--acc:#53C795;--acc-hover:#72D6A8;--acc-bg:#18382B;--acc-bd:#2B6048;color-scheme:dark}
+}
+html{scroll-behavior:smooth}
+body{
+  background:
+    radial-gradient(ellipse at 92% 4%,rgba(8,122,85,.075),transparent 34rem),
+    var(--bg);
+  letter-spacing:-.01em;
+}
+.wrap{max-width:1120px;padding-top:24px}
+.hero{
+  position:relative;isolation:isolate;overflow:hidden;
+  min-height:142px;padding:24px 26px;margin-bottom:18px;
+  background:linear-gradient(118deg,#17352B 0%,#20513D 56%,#087A55 100%);
+  border:1px solid rgba(255,255,255,.14);box-shadow:0 22px 46px rgba(23,53,43,.2);
+}
+.hero::after{
+  content:"";position:absolute;z-index:-1;width:280px;height:280px;right:11%;top:-190px;
+  border:1px solid rgba(255,255,255,.14);border-radius:50%;
+  box-shadow:0 0 0 30px rgba(255,255,255,.035),0 0 0 62px rgba(255,255,255,.03);
+}
+.hero-top{position:relative;z-index:1}
+.hero-actions{flex-wrap:wrap}
+.hero-icon{width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.13)}
+.hero-title{font-size:clamp(21px,3vw,27px);letter-spacing:-.045em}
+.hero-sub{font-size:13.5px;color:rgba(255,255,255,.76);margin-top:5px}
+.hero-kicker{
+  margin:0 0 3px;color:#BDEBD5;font-size:10px;font-weight:800;
+  letter-spacing:.16em;text-transform:uppercase;
+}
+.hero-status{
+  min-height:36px;padding:6px 10px;border-radius:99px;display:inline-flex;align-items:center;gap:7px;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.09);
+  color:rgba(255,255,255,.9);font-size:11px;font-weight:700;letter-spacing:.025em;
+}
+.hero-status::before{content:"";width:7px;height:7px;border-radius:50%;background:#8CE0B5;box-shadow:0 0 0 3px rgba(140,224,181,.14)}
+.card{
+  border-radius:18px;padding:20px;margin-bottom:14px;
+  box-shadow:var(--shadow-sm);transition:box-shadow .2s ease,border-color .2s ease;
+}
+.card:hover{box-shadow:0 8px 24px rgba(23,53,43,.07)}
+.card-h{font-size:16px;letter-spacing:-.025em;margin-bottom:14px}
+.step-badge{width:27px;height:27px;border-radius:9px;background:#EAF6F0;color:#087A55;border-color:#CBE7D7}
+.source-card{border-color:#CFE4D6;background:linear-gradient(135deg,var(--card),#F8FCF9)}
+.source-card.drag{background:var(--acc-bg)}
+.btn{border-radius:10px;font-weight:650}
+.btn-primary{box-shadow:0 4px 10px rgba(8,122,85,.16)}
+.btn-success{box-shadow:0 4px 10px rgba(14,124,66,.16)}
+.input-txt,select.sel,.cselect-btn{border-radius:10px;background:var(--card)}
+.input-txt:focus,select.sel:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc-bg);outline:none}
+.search-wrap .input-txt{background:var(--card)}
+.course-chips-box{background:linear-gradient(180deg,var(--surface-2),var(--card));border-color:var(--bd-light)}
+.course-chip{border-radius:10px;min-height:34px;font-weight:650}
+.course-chip.selected{background:var(--acc);border-color:var(--acc)}
+.rule-card{background:var(--surface-2);border-color:var(--bd-light)}
+.rule-title{color:var(--acc)}
+.pattern-bar{background:var(--surface-2);border-color:var(--bd-light)}
+.cal-outer{box-shadow:0 2px 8px rgba(23,53,43,.035)}
+.cal-day-h{letter-spacing:.01em}
+.cal-ev{border-radius:9px}
+.icon-btn:hover{transform:translateY(-1px)}
+button:hover:not(:disabled){filter:saturate(1.04)}
+button:active:not(:disabled){transform:translateY(1px)}
+@media(max-width:600px){
+  .wrap{padding:12px 12px calc(36px + env(safe-area-inset-bottom,0px))}
+  .hero{padding:18px 16px;min-height:unset;border-radius:16px}
+  .hero-left{gap:11px}
+  .hero-icon{width:44px;height:44px;border-radius:13px}
+  .hero-status{width:100%;justify-content:center}
+  .card{padding:15px;border-radius:15px}
+  .card-h{align-items:flex-start}
+  .pattern-bar{align-items:flex-start}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
@@ -670,11 +752,13 @@ details summary::-webkit-details-marker{display:none}
           <svg class="svg-ic" viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg>
         </div>
         <div>
+          <p class="hero-kicker">Dar es Salaam University College of Education</p>
           <h1 class="hero-title" style="margin:0">DUCE Class Pattern Planner</h1>
           <div class="hero-sub" id="hero-sub">Loading Semester 1 2026/2027 timetable...</div>
         </div>
       </div>
       <div class="hero-actions">
+        <span class="hero-status">Offline-ready planner</span>
         <button type="button" class="btn-ghost-light btn-icon-light" id="btn-theme" aria-label="Toggle color theme" title="Toggle light/dark theme">
           <svg class="svg-ic" id="theme-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
         </button>
