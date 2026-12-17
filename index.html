@@ -678,7 +678,7 @@ body{
 }
 .wrap{max-width:1440px;padding-top:24px}
 .process-nav{
-  position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;
+  position:sticky;top:8px;z-index:30;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;
   margin:0 0 14px;padding:5px;border:1px solid var(--bd);border-radius:17px;
   background:rgba(255,255,255,.88);box-shadow:0 6px 20px rgba(23,53,43,.09);backdrop-filter:blur(12px);
 }
@@ -699,29 +699,19 @@ body{
 .process-tab-copy small{margin-top:3px;color:var(--mu);font-size:11px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .process-page[hidden]{display:none!important}
 .process-page{scroll-margin-top:86px}
-.process-page.active{display:block;animation:soft-rise-in .32s cubic-bezier(.2,.8,.2,1) both}
-.course-subnav{
-  position:sticky;top:84px;z-index:20;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
-  margin:0 0 12px;padding:4px;border:1px solid var(--bd);border-radius:14px;
-  background:rgba(248,250,248,.92);box-shadow:0 4px 14px rgba(23,53,43,.07);backdrop-filter:blur(10px);
+.process-page.active{display:block}
+.course-selected-count{display:inline-block;margin-left:6px;padding:3px 8px;border-radius:99px;background:var(--acc-bg);color:var(--acc);font-size:10px;font-weight:750;white-space:nowrap}
+.command-wave{position:relative;isolation:isolate}
+.command-wave::after{
+  content:"";position:absolute;z-index:5;pointer-events:none;top:0;bottom:0;left:0;width:52%;
+  border-radius:inherit;background:linear-gradient(105deg,transparent 0%,rgba(72,190,143,.02) 24%,rgba(72,190,143,.12) 50%,rgba(72,190,143,.02) 76%,transparent 100%);
+  opacity:0;animation:gradient-command-wave .68s cubic-bezier(.2,.7,.25,1) var(--wave-delay,0ms) both;
 }
-.course-subtab{
-  min-width:0;min-height:44px;padding:7px 11px;border:1px solid transparent;border-radius:10px;
-  background:transparent;color:var(--mu);font:inherit;font-size:13px;font-weight:650;
-  display:flex;align-items:center;justify-content:flex-start;gap:8px;cursor:pointer;text-align:left;
-  transition:background-color .2s ease,color .2s ease,border-color .2s ease,box-shadow .2s ease,transform .24s cubic-bezier(.2,.8,.2,1);
+@keyframes gradient-command-wave{
+  0%{opacity:0;transform:translateX(-120%)}
+  16%{opacity:.9}
+  100%{opacity:0;transform:translateX(230%)}
 }
-.course-subtab.active{background:var(--card);border-color:var(--bd-light);color:var(--tx);box-shadow:0 2px 8px rgba(23,53,43,.06)}
-.course-substep{
-  width:25px;height:25px;flex:none;display:grid;place-items:center;border-radius:8px;
-  background:var(--surface-2);border:1px solid var(--bd);color:var(--mu);font-size:11px;font-weight:800;
-}
-.course-subtab.active .course-substep{background:var(--acc-bg);border-color:var(--acc-bd);color:var(--acc)}
-.course-selected-count{margin-left:auto;padding:3px 8px;border-radius:99px;background:var(--acc-bg);color:var(--acc);font-size:10px;font-weight:750;white-space:nowrap}
-.course-subpage[hidden]{display:none!important}
-.course-subpage.active{display:block;animation:soft-rise-in .3s cubic-bezier(.2,.8,.2,1) both}
-:root[data-theme="dark"] .course-subnav{background:rgba(21,25,35,.92)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .course-subnav{background:rgba(21,25,35,.92)}}
 .planner-results{min-width:0}
 .page-actions{
   display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -732,14 +722,12 @@ body{
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .process-nav{background:rgba(21,25,35,.9)}}
 @media(max-width:600px){
   .process-nav{top:4px;gap:3px;margin-bottom:10px;padding:4px;border-radius:14px}
-  .process-tab{min-height:53px;justify-content:center;gap:6px;padding:6px 5px;border-radius:10px}
-  .process-step-num{width:25px;height:25px;border-radius:8px;font-size:11px}
-  .process-tab-copy strong{font-size:11px}
+  .process-tab{min-height:58px;flex-direction:column;justify-content:center;gap:3px;padding:5px 3px;border-radius:10px}
+  .process-step-num{width:22px;height:22px;border-radius:7px;font-size:10px}
+  .process-tab-copy{width:100%;align-items:center}
+  .process-tab-copy strong{max-width:100%;font-size:9px;letter-spacing:-.025em}
   .process-tab-copy small{display:none}
-  .course-subnav{top:72px;gap:3px;padding:3px}
-  .course-subtab{min-height:40px;justify-content:center;gap:5px;padding:5px 4px;font-size:11px}
-  .course-substep{width:22px;height:22px}
-  .course-selected-count{display:none}
+  .course-selected-count{margin-left:3px;padding:2px 5px;font-size:9px}
   .page-actions{align-items:stretch}
   .page-actions>.btn{flex:1}
 }
@@ -842,9 +830,9 @@ button:active:not(:disabled){transform:scale(.97)}
 .modal-backdrop.open.closing .modal-sheet{animation:modal-sheet-out .17s ease-in both}
 body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .32s ease,color .32s ease,border-color .32s ease}
 @media(prefers-reduced-motion:reduce){
-  .app-starting .hero,.app-starting .source-card,#planner-workspace.ui-enter,.process-page,.course-subpage,.alert,.file-item,.rule-card,.pin-summary,.cal-ev,.p-slot.interactive,.cselect-menu.open,.modal-backdrop.open,.modal-sheet{animation:none!important}
+  .app-starting .hero,.app-starting .source-card,#planner-workspace.ui-enter,.alert,.file-item,.rule-card,.pin-summary,.cal-ev,.p-slot.interactive,.cselect-menu.open,.modal-backdrop.open,.modal-sheet,.command-wave::after{animation:none!important}
   .card:hover,button:hover:not(:disabled),button:active:not(:disabled){transform:none!important}
-  .btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab,.process-tab,.course-subtab,.card,body,.hero,.source-card,.modal-sheet,.process-nav,.course-subnav{transition:none!important}
+  .btn,.btn-ghost-light,.icon-btn,.course-chip,.view-seg-btn,.day-tab,.modal-tab,.process-tab,.card,body,.hero,.source-card,.modal-sheet,.process-nav{transition:none!important}
 }
 </style>
 </head>
@@ -901,26 +889,19 @@ body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .3
   <main id="planner-workspace" style="display:none">
     <nav class="process-nav" role="tablist" aria-label="Planner steps">
       <button type="button" class="process-tab active" id="tab-courses" role="tab" aria-selected="true" aria-controls="page-courses" tabindex="0" data-page="page-courses">
-        <span class="process-step-num">1</span><span class="process-tab-copy"><strong>Courses</strong><small>Choose classes &amp; rules</small></span>
+        <span class="process-step-num">1</span><span class="process-tab-copy"><strong>Choose courses</strong><small>Select your classes</small></span>
+      </button>
+      <button type="button" class="process-tab" id="tab-rules" role="tab" aria-selected="false" aria-controls="page-course-rules" tabindex="-1" data-page="page-course-rules">
+        <span class="process-step-num">2</span><span class="process-tab-copy"><strong>Course rules</strong><small>Set attendance &amp; streams</small></span>
       </button>
       <button type="button" class="process-tab" id="tab-manual" role="tab" aria-selected="false" aria-controls="page-manual" tabindex="-1" data-page="page-manual">
-        <span class="process-step-num">2</span><span class="process-tab-copy"><strong>Extra sessions</strong><small>Add manual classes</small></span>
+        <span class="process-step-num">3</span><span class="process-tab-copy"><strong>Extra sessions</strong><small>Add manual classes</small></span>
       </button>
       <button type="button" class="process-tab" id="tab-schedule" role="tab" aria-selected="false" aria-controls="page-schedule" tabindex="-1" data-page="page-schedule">
-        <span class="process-step-num">3</span><span class="process-tab-copy"><strong>Your schedule</strong><small>Generate &amp; refine</small></span>
+        <span class="process-step-num">4</span><span class="process-tab-copy"><strong>Your schedule</strong><small>Generate &amp; refine</small></span>
       </button>
     </nav>
     <section class="process-page active" id="page-courses" role="tabpanel" aria-labelledby="tab-courses" tabindex="0">
-      <div class="course-flow">
-        <nav class="course-subnav" role="tablist" aria-label="Course setup">
-          <button type="button" class="course-subtab active" id="tab-course-pick" role="tab" aria-selected="true" aria-controls="course-pick-pane" tabindex="0" data-course-section="course-pick-pane">
-            <span class="course-substep">1</span><span>Choose courses</span>
-          </button>
-          <button type="button" class="course-subtab" id="tab-course-rules" role="tab" aria-selected="false" aria-controls="course-rules-pane" tabindex="-1" data-course-section="course-rules-pane">
-            <span class="course-substep">2</span><span>Set course rules</span><span class="course-selected-count" id="course-selected-count" aria-live="polite">0 selected</span>
-          </button>
-        </nav>
-        <section class="course-subpage active" id="course-pick-pane" role="tabpanel" aria-labelledby="tab-course-pick" tabindex="0">
           <!-- Step 1: Course Selection -->
           <section class="card" aria-label="Choose Courses">
 
@@ -943,37 +924,35 @@ body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .3
 
       <div class="page-actions">
         <span id="course-selection-hint">Choose one or more courses to continue.</span>
-        <button type="button" class="btn btn-sm btn-primary" data-course-section="course-rules-pane">Set course rules <span aria-hidden="true">→</span></button>
+        <button type="button" class="btn btn-sm btn-primary" data-show-page="page-course-rules">Set course rules <span aria-hidden="true">→</span></button>
       </div>
-          </section>
-        </section>
+      </section>
+    </section>
 
-        <section class="course-subpage" id="course-rules-pane" role="tabpanel" aria-labelledby="tab-course-rules" tabindex="0" hidden>
+    <section class="process-page" id="page-course-rules" role="tabpanel" aria-labelledby="tab-rules" tabindex="0" hidden>
           <section class="card" aria-label="Course Attendance Rules">
             <div class="card-h">
               <span class="card-h-title"><span class="step-badge">2</span> Set Course Rules &amp; Preferences</span>
-              <span class="card-sub">Choose attendance and stream options for each course</span>
+              <span class="card-sub">Choose attendance and stream options for each course <span class="course-selected-count" id="course-selected-count" aria-live="polite">0 selected</span></span>
             </div>
             <div id="rules-empty" class="empty-msg">
               Choose at least one course first. Your selected courses will appear here with individual attendance and group preferences.
-              <div style="margin-top:10px"><button type="button" class="btn btn-sm btn-primary" data-course-section="course-pick-pane">Choose courses</button></div>
+              <div style="margin-top:10px"><button type="button" class="btn btn-sm btn-primary" data-show-page="page-courses">Choose courses</button></div>
             </div>
             <div class="rule-cards" id="rule-cards"></div>
             <div id="pinned-summary-bar"></div>
           </section>
           <div class="page-actions">
-            <button type="button" class="btn btn-sm" data-course-section="course-pick-pane"><span aria-hidden="true">←</span> Back to course selection</button>
+            <button type="button" class="btn btn-sm" data-show-page="page-courses"><span aria-hidden="true">←</span> Back to course selection</button>
             <button type="button" class="btn btn-sm btn-primary" data-show-page="page-manual">Continue to extra sessions <span aria-hidden="true">→</span></button>
           </div>
         </section>
-      </div>
-    </section>
 
     <section class="process-page" id="page-manual" role="tabpanel" aria-labelledby="tab-manual" tabindex="0" hidden>
-      <!-- Step 2: Manual Seminars / Custom Classes -->
+      <!-- Step 3: Manual Seminars / Custom Classes -->
       <section class="card" aria-label="Manual Seminars or Custom Sessions">
       <div class="card-h">
-        <span class="card-h-title"><span class="step-badge">2</span> Manual Seminars / Custom Sessions</span>
+        <span class="card-h-title"><span class="step-badge">3</span> Manual Seminars / Custom Sessions</span>
         <span class="card-sub">Locked into your schedule</span>
       </div>
       <div class="manual-form">
@@ -1022,16 +1001,16 @@ body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .3
       <div class="file-list" id="manual-list"></div>
       </section>
       <div class="page-actions">
-        <button type="button" class="btn btn-sm" data-show-page="page-courses"><span aria-hidden="true">←</span> Back to courses</button>
+        <button type="button" class="btn btn-sm" data-show-page="page-course-rules"><span aria-hidden="true">←</span> Back to course rules</button>
         <button type="button" class="btn btn-sm btn-primary" data-show-page="page-schedule">Continue to schedule <span aria-hidden="true">→</span></button>
       </div>
     </section>
 
     <section class="process-page" id="page-schedule" role="tabpanel" aria-labelledby="tab-schedule" tabindex="0" hidden>
-      <!-- Step 3: Solve & Browse Weekly Patterns -->
+      <!-- Step 4: Solve & Browse Weekly Patterns -->
       <section class="card planner-results" id="pattern-panel" aria-label="Clash-Free Weekly Patterns">
       <div class="card-h">
-        <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
+        <span class="card-h-title"><span class="step-badge">4</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
           <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           <span>Generate Patterns</span>
@@ -1086,6 +1065,7 @@ body,.hero,.source-card,.modal-sheet,.process-nav{transition:background-color .3
       </div>
       <div class="page-actions schedule-page-actions">
         <button type="button" class="btn btn-sm" data-show-page="page-courses"><span aria-hidden="true">←</span> Edit courses</button>
+        <button type="button" class="btn btn-sm" data-show-page="page-course-rules">Edit course rules</button>
         <button type="button" class="btn btn-sm" data-show-page="page-manual">Edit extra sessions</button>
       </div>
       </section>
@@ -2278,43 +2258,32 @@ function openAddSlotModal(defaultDay, defaultStart){
 }
 
 /* ==================== EVENTS & DATA LOADING ==================== */
-var courseSubpageIds = ["course-pick-pane", "course-rules-pane"];
-function showCourseSubpage(paneId, focusTarget, shouldScroll){
-  if (courseSubpageIds.indexOf(paneId) === -1) return;
-  var targetPane = $(paneId);
-  var tabs = Array.from(document.querySelectorAll(".course-subtab"));
-  if (!targetPane || !tabs.length) return;
-  tabs.forEach(function(tab){
-    var active = tab.getAttribute("data-course-section") === paneId;
-    tab.classList.toggle("active", active);
-    tab.setAttribute("aria-selected", active ? "true" : "false");
-    tab.tabIndex = active ? 0 : -1;
+var plannerPageIds = ["page-courses", "page-course-rules", "page-manual", "page-schedule"];
+function waveCommandElements(page, tab){
+  if (window._commandWaveTimer) clearTimeout(window._commandWaveTimer);
+  document.querySelectorAll(".command-wave").forEach(function(el){
+    el.classList.remove("command-wave");
+    el.style.removeProperty("--wave-delay");
   });
-  courseSubpageIds.forEach(function(id){
-    var pane = $(id);
-    var active = id === paneId;
-    if (!active) {
-      pane.classList.remove("active");
-      pane.hidden = true;
-      return;
-    }
-    pane.hidden = false;
-    pane.classList.remove("active");
-    void pane.offsetWidth;
-    pane.classList.add("active");
+  var selectors = {
+    "page-courses": ".card-h, #course-picker, .page-actions",
+    "page-course-rules": ".card-h, .rule-card, .page-actions",
+    "page-manual": ".card-h, .manual-form, #manual-list, .page-actions",
+    "page-schedule": ".card-h, .pattern-bar, .day-filter-bar, .cal-outer, .week-grid, .page-actions"
+  };
+  var targets = [tab].concat(Array.from(page.querySelectorAll(selectors[page.id] || ".card-h, .page-actions")));
+  targets.filter(function(el){ return el && el.getClientRects().length; }).forEach(function(el, index){
+    el.style.setProperty("--wave-delay", (index * 65) + "ms");
+    void el.offsetWidth;
+    el.classList.add("command-wave");
   });
-  saveLS("duce_planner_course_pane", paneId);
-  if (focusTarget === "tab") $(paneId === "course-pick-pane" ? "tab-course-pick" : "tab-course-rules").focus();
-  else if (focusTarget === "panel") targetPane.focus();
-  if (shouldScroll) {
-    var nav = document.querySelector(".course-subnav");
-    var top = nav ? nav.getBoundingClientRect().top + window.scrollY - 84 : 0;
-    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
-  }
+  window._commandWaveTimer = setTimeout(function(){
+    document.querySelectorAll(".command-wave").forEach(function(el){
+      el.classList.remove("command-wave");
+      el.style.removeProperty("--wave-delay");
+    });
+  }, 1300);
 }
-
-var plannerPageIds = ["page-courses", "page-manual", "page-schedule"];
 function showPlannerPage(pageId, focusTarget, shouldScroll){
   if (plannerPageIds.indexOf(pageId) === -1) return;
   var targetPage = $(pageId);
@@ -2336,20 +2305,18 @@ function showPlannerPage(pageId, focusTarget, shouldScroll){
       return;
     }
     page.hidden = false;
-    page.classList.remove("active");
-    void page.offsetWidth;
     page.classList.add("active");
   });
   saveLS("duce_planner_active_page", pageId);
 
-  if (focusTarget === "tab") $("tab-" + pageId.replace("page-", "")).focus();
+  var activeTab = tabs.find(function(tab){ return tab.getAttribute("data-page") === pageId; });
+  if (shouldScroll) waveCommandElements(targetPage, activeTab);
+  if (focusTarget === "tab" && activeTab) activeTab.focus();
   else if (focusTarget === "panel") targetPage.focus();
 
   if (shouldScroll) {
-    var nav = document.querySelector(".process-nav");
-    var top = nav ? nav.getBoundingClientRect().top + window.scrollY - 8 : 0;
-    var reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    window.scrollTo({ top: Math.max(0, top), behavior: reduceMotion ? "auto" : "smooth" });
+    var top = targetPage.getBoundingClientRect().top + window.scrollY - 84;
+    window.scrollTo({ top: Math.max(0, top), behavior: "auto" });
   }
 }
 
@@ -2371,34 +2338,12 @@ processNav.addEventListener("keydown", function(ev){
   ev.preventDefault();
   showPlannerPage(plannerPageIds[nextIndex], "tab", true);
 });
-var courseSubnav = document.querySelector(".course-subnav");
-courseSubnav.addEventListener("click", function(ev){
-  var tab = ev.target.closest("[data-course-section]");
-  if (tab) showCourseSubpage(tab.getAttribute("data-course-section"), null, true);
-});
-courseSubnav.addEventListener("keydown", function(ev){
-  var current = ev.target.closest("[data-course-section]");
-  if (!current) return;
-  var index = courseSubpageIds.indexOf(current.getAttribute("data-course-section"));
-  var nextIndex = index;
-  if (ev.key === "ArrowRight" || ev.key === "ArrowDown") nextIndex = (index + 1) % courseSubpageIds.length;
-  else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") nextIndex = (index + courseSubpageIds.length - 1) % courseSubpageIds.length;
-  else if (ev.key === "Home") nextIndex = 0;
-  else if (ev.key === "End") nextIndex = courseSubpageIds.length - 1;
-  else return;
-  ev.preventDefault();
-  showCourseSubpage(courseSubpageIds[nextIndex], "tab", true);
-});
 $("planner-workspace").addEventListener("click", function(ev){
-  var subpage = ev.target.closest("[data-course-section]");
-  if (subpage && !subpage.closest(".course-subnav")) showCourseSubpage(subpage.getAttribute("data-course-section"), "panel", true);
   var next = ev.target.closest("[data-show-page]");
   if (next) showPlannerPage(next.getAttribute("data-show-page"), "panel", true);
 });
 var savedPlannerPage = loadLS("duce_planner_active_page", "page-courses");
 showPlannerPage(plannerPageIds.indexOf(savedPlannerPage) === -1 ? "page-courses" : savedPlannerPage, null, false);
-var savedCoursePane = loadLS("duce_planner_course_pane", "course-pick-pane");
-showCourseSubpage(courseSubpageIds.indexOf(savedCoursePane) === -1 ? "course-pick-pane" : savedCoursePane, null, false);
 
 $("course-filter").oninput = renderCoursePicker;
 if ($("btn-clear-search")) {
