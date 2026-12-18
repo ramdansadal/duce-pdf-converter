@@ -1,0 +1,20 @@
+{
+  "name": "duce-campus-schematic-3d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Offline-data Three.js viewer for a clearly labelled DUCE Chang'ombe schematic campus model",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --minify --format=esm --target=es2020 --outfile=app.js",
+    "build:dev": "esbuild src/main.js --bundle --format=esm --target=es2020 --sourcemap --outfile=app.js",
+    "test:unit": "node --test tests/*.test.js",
+    "test:browser": "playwright test"
+  },
+  "dependencies": {
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "esbuild": "0.28.2"
+  }
+}

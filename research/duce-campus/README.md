@@ -1,7 +1,9 @@
 # DUCE Chang’ombe campus geospatial extraction
 
-**Status:** reproducible OSM candidate footprints plus completed Google modelled point reads; **not a surveyed height or validated 3D dataset**.  
-**Research date:** 2026-12-17.  
+**Status:** reproducible OSM candidate footprints plus completed Google modelled point reads; **not a surveyed height or validated 3D dataset**. A separately labelled schematic web viewer is available in [`../../campus-3d/`](../../campus-3d/README.md); it does not change this evidence status.
+
+**Research date:** 2026-12-17. **Viewer/source update:** 2026-12-18.
+
 **Campus boundary:** OpenStreetMap way `952873318`, not an official surveyed cadastral boundary.
 
 ## What is saved
@@ -23,11 +25,13 @@
 | `modelled-height-samples.csv` | Flat table of IDs, tags, containment, areas, sample coordinates, modelled values, and query URLs. |
 | `modelled-height-summary.json` | Descriptive summaries and named/level-tagged/crossing tables, with limitations embedded. |
 | `validation.json`, `height-validation.json` | Structural geometry and offline join checks. |
-| `source-overpass/`, `source-spotcheck-validation.json` | Normalized fresh Overpass spot-check responses, source URLs, and comparison results. |
-| `source-register.json` | Machine-readable source register, including unresolved Microsoft/GBA/imagery leads. |
-| `source-google/` | Normalized TiTiler COG info and Google Cloud Storage object metadata, plus source notes. |
+| `source-overpass/`, `source-spotcheck-validation.json` | Earlier normalized spot-checks plus the later supplied full boundary/96-way response; see the two distinct review scopes below. |
+| `source-register.json` | Machine-readable source register, including the supplied Microsoft derivative and unresolved GBA/imagery leads. |
+| `source-google/` | Normalized TiTiler COG info, Google Cloud Storage object metadata, the supplied manifest tile entry, and source notes. |
+| `source-microsoft/` | Remotely supplied 152-feature bbox derivative; 61 features are wholly inside the working boundary and all height/confidence fields are null. |
 | `FETCH-LINKS.md`, `fetch-links.json` | Exact small-response URLs for another person/agent to fetch; explicitly excludes the full COG and global datasets. |
-| `build_dataset.py`, `merge_height_samples.py`, `join_height_samples.py`, `verify_source_spotcheck.py`, `make_fetch_links.py` | Offline build, merge, join, spot-check, and link-sheet scripts. |
+| `build_dataset.py`, `merge_height_samples.py`, `join_height_samples.py`, `verify_source_spotcheck.py`, `make_fetch_links.py`, `build_schematic_3d.py` | Offline build, merge, join, spot-check, link-sheet, and schematic-viewer derivation scripts. |
+| `../../campus-3d/` | Standalone schematic Three.js viewer, local metric data, GLB export, licenses, and repeatable tests; not a measured/validated 3D product. |
 
 The GeoJSON files use longitude/latitude (EPSG:4326). Areas labelled `utm32737` were calculated after transformation to EPSG:32737; they are GIS calculations, not surveyed areas.
 
@@ -95,7 +99,15 @@ Named examples, also **modelled single-pixel values**:
 
 Duce hall’s OSM `building:levels=0` is a tag anomaly/unknown convention, **not** a measured zero-height finding. None of the candidate properties contains `height`, `roof:height`, `building:height`, `roof:shape`, or `building:part` tags. OSM level tags are not converted into metres here.
 
-## Source-transcription verification scope
+## Later supplied-source review — 2026-12-18
+
+Remote commit `36cdff8` supplied a full Overpass response, a Google manifest tile entry, and a Microsoft GeoJSON derivative. The viewer builder now repeats the offline checks and records them in `../../campus-3d/data/validation.json`:
+
+- The supplied Overpass response has 97 unique ways: boundary `952873318` plus all 96 building ways. Its ID set, every coordinate array, and every tag set match the saved boundary and eight derived batches, with **zero geometry/tag mismatches**. Relation `17303289` is separate and retains its earlier spot-check. This was a supplied response compared offline, **not a new independent fetch or real-world positional-accuracy test**.
+- The Google manifest entry concatenates to the already identified COG and is consistent with its recorded transform, dimensions, and band order. It adds provenance, not new height observations.
+- The Microsoft file has 152 valid bbox-intersection polygons: 61 wholly contained by the working boundary, 91 outside, and zero crossing. All `height`/`confidence` values are null. Fifty-seven of the 61 intersect a strict OSM footprint; this is not an accuracy or completeness assessment. The raw partition and filtering method were not independently retrieved.
+
+## Earlier priority spot-check scope
 
 A fresh Overpass response (OSM base `2026-12-16T21:21:18Z`) was fetched for the 15 priority ways comprising all four named buildings, all 11 level-tagged ways, and both crossing ways. The saved normalized response was compared programmatically with the derived batches: all 15 coordinate arrays and tag sets matched. Fresh normalized responses for boundary way `952873318` and relation `17303289` also matched the saved boundary ring, relation outer/inner rings, member roles, and tags.
 
@@ -105,10 +117,10 @@ This is a **priority spot-check, not complete independent verification**. The no
 
 ## Other sources and unresolved leads
 
-- **Microsoft GlobalMLBuildingFootprints:** the official `2026-11-12` manifest contains Tanzania quadkey `300112113`, with a 49.1 MB gzip GeoJSONL partition. The exact row and URL are preserved in `source-register.json`. Direct download failed with the sandbox TLS error; `fetch_page` returned HTTP 422 for the gzip and the alternate blob route also failed. Therefore **no Microsoft campus footprint, height, coverage, or comparison value is claimed**. Microsoft heights, where present, are neural-network estimates above ground averaged within footprints, not field-measured roofs.
+- **Microsoft GlobalMLBuildingFootprints:** the official `2026-11-12` manifest contains Tanzania quadkey `300112113`, with a 49.1 MB gzip GeoJSONL partition; the exact row/URL remains in `source-register.json`. Direct raw-partition retrieval failed here. A later remotely supplied derivative is now saved in `source-microsoft/`: 152 bbox-intersection features, 61 wholly contained by the working boundary, and **all height/confidence values null**. It is used only as an optional comparison outline layer, not as verified campus-only coverage, completeness, or height evidence. Microsoft heights, where present in other releases/features, are modelled estimates rather than field-measured roofs.
 - **GBA:** the relevant Africa tile is `e035_s05_e040_s10`; only LFS pointers/limited metadata were obtained. No campus GBA LoD1 features or heights were extracted. GBA LoD1 heights would be modelled.
 - **OpenAerialMap/context imagery:** one 2018 Maxar item (`5eac04b63295f300072a6d5f`) was found. Imagery, ground photographs, satellite mosaics, and contextual DUCE/ESIA material are not measured roof heights or campus-specific accuracy validation. No DUCE drone/LiDAR product was confirmed.
-- **No validated LoD1/3D deliverable is generated** from these single-pixel reads. Extruding every polygon by one unvalidated pixel would create a misleading measured-looking model. A defensible 3D product needs polygon-zonal model statistics with uncertainty or measured DSM/LiDAR/field heights, plus a decision on the two crossing footprints.
+- **No measured or accuracy-validated LoD1/3D deliverable has been produced.** The separate `../../campus-3d/` viewer is explicitly schematic: positive single-pixel samples are labelled unverified, zero samples remain flat/flagged unknown rather than receiving invented heights, and a uniform mode is marked display-only. A defensible measured 3D product still needs measured DSM/LiDAR/field heights or appropriately validated polygon-zonal estimates with uncertainty, plus a decision on the two crossing footprints.
 
 ## Reproduction
 
@@ -117,10 +129,11 @@ From `/home/user/duce-pdf-converter`, with Shapely and pyproj available (the exi
 ```bash
 PYTHONPATH=/tmp/duce-py python research/duce-campus/build_dataset.py
 PYTHONPATH=/tmp/duce-py python research/duce-campus/join_height_samples.py
+PYTHONPATH=/tmp/duce-py python research/duce-campus/build_schematic_3d.py
 python research/duce-campus/verify_source_spotcheck.py
 ```
 
-`merge_height_samples.py` documents how each recorded patch is merged into `height-samples.json`; the patches are already merged. The join script is offline and validates candidate/query/sample ID sets, exact saved coordinates, representative-point membership, containment, query band order/source COG, patch values, finite ranges, and strict-output IDs before writing outputs.
+`merge_height_samples.py` documents how each recorded patch is merged into `height-samples.json`; the patches are already merged. The join script is offline and validates candidate/query/sample ID sets, exact saved coordinates, representative-point membership, containment, query band order/source COG, patch values, finite ranges, and strict-output IDs before writing outputs. `build_schematic_3d.py` additionally checks the later supplied full Overpass response against the boundary/all 96 ways, derives the local metric viewer data, and records Microsoft comparison counts and hashes. Viewer build/test commands are in `../../campus-3d/README.md`.
 
 ## Exact external fetch links
 
@@ -130,6 +143,6 @@ python research/duce-campus/verify_source_spotcheck.py
 
 - OSM data: **© OpenStreetMap contributors**, ODbL-1.0. Derived files retain source URLs and attribution.
 - Google Open Buildings Temporal: Google Research; consult the linked dataset documentation/terms for reuse requirements.
-- Microsoft and GBA are listed as leads only; no unretrieved features are redistributed here.
+- Microsoft: the supplied derivative is included with its provenance/filtering limitations; the raw gzip is not redistributed. GBA remains an unresolved lead with no campus features redistributed.
 
 Use the strict GeoJSON as a reproducible **OSM working extraction**, and the height columns only as **labelled modelled point-sample evidence**. Neither is a surveyed campus cadastre, measured roof-height dataset, or validated 3D model.

@@ -1,5 +1,6 @@
 {
   "retrieved_date": "2026-12-17",
+  "last_updated": "2026-12-18",
   "campus": "DUCE Chang'ombe, Dar es Salaam, Tanzania",
   "sources": [
     {
@@ -15,7 +16,7 @@
       "license": "ODbL-1.0",
       "attribution": "© OpenStreetMap contributors",
       "saved_files": ["campus-boundary.geojson", "building-ids.json", "geometry-queries.json", "batches/", "building-relation-17303289.geojson", "source-overpass/"],
-      "status": "candidate inventory and geometry saved; priority source spot-check passed; all-coordinate and real-world accuracy verification incomplete"
+      "status": "candidate inventory and geometry saved; earlier priority spot-check passed; later supplied full response matched boundary plus all 96 derived ways with zero geometry/tag mismatches in offline review; supplied response was not newly re-fetched and real-world accuracy remains unverified"
     },
     {
       "id": "google-temporal-cog",
@@ -44,7 +45,7 @@
     },
     {
       "id": "microsoft-global-ml",
-      "role": "potential independent modelled footprint/height comparison",
+      "role": "supplied modelled-footprint comparison derivative; no usable height evidence in the supplied campus extract",
       "provider": "Microsoft GlobalMLBuildingFootprints",
       "release": "2026-11-12",
       "manifest_url": "https://bfppub.blob.core.windows.net/%24web/2026-11-12/dataset-links.csv",
@@ -56,8 +57,18 @@
         "UploadDate": "2026-11-12"
       },
       "documentation": "https://github.com/microsoft/GlobalMLBuildingFootprints",
-      "status": "manifest row confirmed; partition download blocked by sandbox TLS and fetch_page could not decode gzip (HTTP 422); alternate blob route also failed; no campus features or heights obtained or claimed",
-      "height_caveat": "Microsoft height is a neural-network estimate above ground averaged within a footprint where available, not a field-measured roof height; null/-1 means unavailable depending on release"
+      "saved_files": ["source-microsoft/duce-campus-microsoft-buildings.geojson", "../../campus-3d/data/campus-model.json", "../../campus-3d/data/validation.json"],
+      "supplied_derivative": {
+        "bbox_feature_count": 152,
+        "wholly_contained_count": 61,
+        "outside_count": 91,
+        "crossing_count": 0,
+        "contained_intersecting_strict_osm_count": 57,
+        "non_null_height_count": 0,
+        "non_null_confidence_count": 0
+      },
+      "status": "manifest row confirmed; raw partition download remained blocked; later remotely supplied bbox derivative reviewed and used only for optional comparison outlines; filtering/completeness/property preservation not independently verified; no Microsoft height evidence obtained",
+      "height_caveat": "Microsoft height is a neural-network estimate above ground averaged within a footprint where available, not a field-measured roof height; every height/confidence value in this supplied extract is null, and null is not zero"
     },
     {
       "id": "gba-lod1",
@@ -75,5 +86,5 @@
       "status": "one 2018 Maxar satellite item found in campus search; pixels not validated for measurement; imagery is not a height survey or campus-specific accuracy assessment"
     }
   ],
-  "general_warning": "No source in this register supplies a verified measured DUCE roof-height survey, campus drone/LiDAR product, or campus-specific accuracy validation. Contextual photographs and satellite mosaics must not be represented as measured heights."
+  "general_warning": "No source in this register supplies a verified measured DUCE roof-height survey, campus drone/LiDAR product, or campus-specific accuracy validation. Contextual photographs and satellite mosaics must not be represented as measured heights. The campus-3d viewer is a labelled schematic derivative, not a validated 3D product."
 }

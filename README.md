@@ -17,3 +17,7 @@ PDF extraction runs locally and is tuned to DUCE timetable layouts. If a PDF has
 This project intentionally uses **HTML, CSS, and vanilla JavaScript** as a static Progressive Web App. That is a good fit for a small offline-first tool: there is no build step, framework download, or runtime server, and the timetable planner remains easy to install and use from GitHub Pages. The interface uses native system fonts and locally cached assets so its core experience does not depend on a third-party font CDN.
 
 The refreshed interface uses a restrained campus-green palette, responsive layouts, accessible focus states, and both light and dark themes. To run it locally, serve this directory with any static HTTP server (for example, `python3 -m http.server 8000`) and open the served address in a browser.
+
+## Standalone DUCE 3D schematic prototype
+
+[`campus-3d/`](campus-3d/index.html) is a separate interactive Three.js massing study using the saved OSM campus footprints. It includes named labels, selectable source details, optional crossing/Microsoft review layers, and GLB export. **It is not a surveyed or accuracy-validated digital twin**: Google heights are unverified single-pixel model samples, zero samples are flagged unknown, and the uniform-height mode is display-only. The planner above is unchanged. See [`campus-3d/README.md`](campus-3d/README.md) for controls, rebuilding, tests, and source limitations.

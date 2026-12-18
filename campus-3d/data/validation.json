@@ -1,0 +1,50 @@
+{
+  "builderSha256": "27b2c277496b11b9e407f1f4d8196dabd43c97e3bf761cf334ba1fb450856a78",
+  "checks": {
+    "allMicrosoftHeightAndConfidenceNull": true,
+    "allRoundedPolygonsValid": true,
+    "allStrictSamplesPresent": true,
+    "crossingCount2": true,
+    "microsoftContainedWithAnyStrictOsmIntersection57": true,
+    "microsoftCountsMatchSuppliedReview": true,
+    "osmCandidateCount97": true,
+    "relationHolePreserved": true,
+    "strictCount95": true,
+    "suppliedOverpassExpectedIdSetMatches": true,
+    "suppliedOverpassZeroGeometryTagMismatches": true,
+    "uniqueOsmIds": true
+  },
+  "inputSha256": {
+    "research/duce-campus/building-candidates-modelled-height.geojson": "fc7fb896770fa4ae26c82e0d5519cd9e13721ea0257cc98ef4369cedf647fde5",
+    "research/duce-campus/campus-boundary.geojson": "64a3295ea5bf2e8b6951605f03ead5c9d641bce51f6b7e02369deeb4334cd607",
+    "research/duce-campus/source-google/manifest-tile-entry.json": "e5f9fe8f8d8e09d62184f856887369e6907b0c7cb76292497e22d62867095241",
+    "research/duce-campus/source-microsoft/duce-campus-microsoft-buildings.geojson": "c8b435c5204de7567e7cbec1ad67a8766d97cc720616f3aaf2835f34746dbc9d",
+    "research/duce-campus/source-overpass/campus-boundary-and-96-ways.json": "1753d500ece366664e64cb7958e96a6174d44c38eb86df1239c3a379442f2de7"
+  },
+  "limitations": [
+    "Checks establish deterministic derivation and internal consistency, not positional or height accuracy",
+    "Google values are modelled single-pixel reads, not measured building heights",
+    "Microsoft geometries are a supplied derivative and are not merged into OSM buildings",
+    "No drone, LiDAR, field-survey, or campus-specific 3D accuracy evidence is included"
+  ],
+  "outputBytes": 141053,
+  "outputSha256": "3200afd54ab0375142af8e1482c4c289b7c9f08f705220272b4004c4c1e380ad",
+  "status": "passed__structure_and_derivation_only__not_real_world_accuracy",
+  "suppliedOverpass": {
+    "boundaryWayId": 952873318,
+    "derivedBuildingWays": 96,
+    "duplicateResponseIds": [],
+    "expectedIdSetMatches": true,
+    "extraIds": [],
+    "generator": "Overpass API 0.7.62.11 87bfad18",
+    "geometryMismatchIds": [],
+    "missingIds": [],
+    "responseElements": 97,
+    "scope": "Supplied response compared offline with the boundary and all 96 derived building ways; relation 17303289 is separate; not a new fetch or real-world accuracy check",
+    "tagMismatchIds": [],
+    "timestampOsmBase": "2026-12-16T21:21:18Z",
+    "uniqueResponseWayIds": 97,
+    "zeroGeometryTagMismatches": true
+  },
+  "validatedAtUtc": "2026-12-18T00:24:51.346259+00:00"
+}

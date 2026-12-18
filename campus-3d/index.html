@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#102a27">
+  <meta name="description" content="Interactive schematic 3D massing study of DUCE Chang’ombe using OpenStreetMap footprints and clearly labelled, unverified model height samples.">
+  <title>DUCE Chang’ombe — Schematic 3D Campus</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <button id="sidebar-scrim" class="sidebar-scrim" aria-label="Close map controls" tabindex="-1"></button>
+    <aside id="sidebar" class="sidebar" aria-label="3D map controls and sources">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 40 40" role="img"><path d="M5 31 20 5l15 26h-6.5L20 16.5 11.5 31Z" fill="currentColor"/><path d="M13 31h14v4H13z" fill="currentColor"/></svg>
+        </div>
+        <div>
+          <p class="eyebrow">DUCE · CHANG’OMBE</p>
+          <h1>Campus 3D</h1>
+          <p class="subtitle">Schematic massing study</p>
+        </div>
+        <button id="sidebar-close" class="icon-button sidebar-close" aria-label="Close controls">×</button>
+      </header>
+
+      <div class="warning-card" role="note">
+        <strong>Not a surveyed digital twin</strong>
+        <p>Footprints come from OSM. Heights are unverified single-pixel model samples—or a uniform display mode. No façades or roof shapes are inferred.</p>
+      </div>
+
+      <main class="controls">
+        <section class="control-section" aria-labelledby="height-heading">
+          <div class="section-heading">
+            <h2 id="height-heading">Building height</h2>
+            <span id="height-mode-badge" class="badge badge-amber">UNVERIFIED</span>
+          </div>
+          <div class="segmented-control" role="radiogroup" aria-label="Height display mode">
+            <label class="segment">
+              <input type="radio" name="height-mode" value="sample" checked>
+              <span>Model sample</span>
+            </label>
+            <label class="segment">
+              <input type="radio" name="height-mode" value="uniform">
+              <span>Uniform 6 m</span>
+            </label>
+          </div>
+          <p id="height-mode-description" class="help-text">Positive Google point samples are extruded as saved. Zero samples remain flat grey slabs and are flagged unknown.</p>
+
+          <div class="range-heading">
+            <label for="vertical-scale">Vertical exaggeration</label>
+            <output id="vertical-scale-output" for="vertical-scale">×1.0</output>
+          </div>
+          <input id="vertical-scale" class="range" type="range" min="0.5" max="2" step="0.1" value="1" aria-describedby="scale-help">
+          <p id="scale-help" class="help-text">Display only. This does not improve or validate the underlying heights.</p>
+        </section>
+
+        <section class="control-section" aria-labelledby="layers-heading">
+          <h2 id="layers-heading">Map layers</h2>
+          <label class="toggle-row">
+            <span><strong>Named labels</strong><small>Four identified OSM names</small></span>
+            <input id="toggle-labels" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span><strong>Campus boundary</strong><small>OSM way 952873318</small></span>
+            <input id="toggle-boundary" type="checkbox" checked>
+          </label>
+          <label class="toggle-row">
+            <span><strong>Crossing-way review</strong><small>Add 2 un-clipped OSM ways</small></span>
+            <input id="toggle-crossing" type="checkbox">
+          </label>
+          <label class="toggle-row">
+            <span><strong>Microsoft comparison</strong><small>61 supplied outlines · no heights</small></span>
+            <input id="toggle-microsoft" type="checkbox">
+          </label>
+        </section>
+
+        <section class="control-section" aria-labelledby="legend-heading">
+          <h2 id="legend-heading">Legend</h2>
+          <div id="legend" class="legend"></div>
+        </section>
+
+        <section class="control-section export-section" aria-labelledby="export-heading">
+          <h2 id="export-heading">View & export</h2>
+          <div class="button-grid">
+            <button id="reset-view" class="button button-secondary" type="button">Reset view</button>
+            <button id="top-view" class="button button-secondary" type="button">Top / north</button>
+          </div>
+          <button id="export-glb" class="button button-primary" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 15v5h14v-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Export visible model (.glb)
+          </button>
+          <p class="help-text">Exports the current display mode and visible layers. The GLB remains schematic and retains warning metadata.</p>
+        </section>
+
+        <details class="source-details">
+          <summary>Sources, counts & limitations</summary>
+          <div id="source-content" class="source-content"></div>
+        </details>
+      </main>
+
+      <footer class="sidebar-footer">
+        <span>Local data · no API key</span>
+        <a href="../research/duce-campus/README.md">Research notes</a>
+      </footer>
+    </aside>
+
+    <main id="viewport" class="viewport" aria-label="Interactive 3D map of DUCE Chang’ombe">
+      <div id="canvas-host" class="canvas-host"></div>
+      <div id="labels-layer" class="labels-layer" aria-label="Named building labels"></div>
+
+      <div class="map-toolbar">
+        <button id="sidebar-open" class="icon-button map-menu" aria-label="Open map controls" aria-controls="sidebar" aria-expanded="false">☰</button>
+        <div class="map-status">
+          <span class="status-dot" aria-hidden="true"></span>
+          <strong>DUCE Chang’ombe</strong>
+          <span id="feature-count">Loading footprints…</span>
+        </div>
+        <span class="schematic-badge">SCHEMATIC</span>
+      </div>
+
+      <section id="building-card" class="building-card" aria-label="Selected building details" hidden>
+        <button id="close-building" class="icon-button card-close" aria-label="Close building details">×</button>
+        <div id="building-content"></div>
+      </section>
+
+      <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
+
+      <div class="compass" aria-label="Compass: north points up in top view">
+        <span>N</span>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 3 7 24-7-5-7 5Z" fill="currentColor"/></svg>
+      </div>
+
+      <div class="map-hint">Drag to orbit · Scroll to zoom · Right-drag to pan · Select a building</div>
+      <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+      <div id="loading" class="loading-screen" role="status">
+        <div class="loader" aria-hidden="true"></div>
+        <strong>Building the campus model…</strong>
+        <span>Loading local OSM-derived geometry</span>
+      </div>
+      <div id="fatal-error" class="loading-screen" hidden>
+        <strong>The 3D viewer could not start</strong>
+        <p id="fatal-error-message"></p>
+        <button class="button button-secondary" onclick="location.reload()">Try again</button>
+      </div>
+      <noscript><div class="loading-screen"><strong>JavaScript is required for this 3D viewer.</strong></div></noscript>
+    </main>
+  </div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
