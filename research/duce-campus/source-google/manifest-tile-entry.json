@@ -1,0 +1,60 @@
+{
+  "name": "projects/mmeka-ee/assets/open-buildings-temporal/19_EPSG_32737_2023_06_30",
+  "properties": {
+    "imagery_end_time_epoch_s": 1703664000.0,
+    "imagery_start_time_epoch_s": 1672560000.0,
+    "s2cell_token": "19",
+    "inference_time_epoch_s": 1688108400.0
+  },
+  "uriPrefix": "gs://open-buildings-temporal-data/v1/geotiffs/18",
+  "bands": [
+    {
+      "id": "building_fractional_count",
+      "tilesetId": "a0",
+      "missingData": {
+        "values": [
+          -99.0
+        ]
+      }
+    },
+    {
+      "id": "building_height",
+      "tilesetId": "a0",
+      "tilesetBandIndex": 1,
+      "missingData": {
+        "values": [
+          -99.0
+        ]
+      }
+    },
+    {
+      "id": "building_presence",
+      "tilesetId": "a0",
+      "tilesetBandIndex": 2,
+      "missingData": {
+        "values": [
+          -99.0
+        ]
+      }
+    }
+  ],
+  "startTime": "2023-06-30T07:00:00Z",
+  "endTime": "2023-06-30T07:00:00Z",
+  "matched_source": [
+    {
+      "uris": [
+        "5c4_2023_06_30/tile_j3wgS2F4weQ.tif"
+      ],
+      "affineTransform": {
+        "scaleX": 0.5,
+        "translateX": 523300.0,
+        "scaleY": -0.5,
+        "translateY": 9253712.0
+      },
+      "dimensions": {
+        "width": 25000,
+        "height": 25000
+      }
+    }
+  ]
+}
