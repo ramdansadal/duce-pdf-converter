@@ -306,7 +306,7 @@ select.sel[data-cselect-ready="1"]{
 /* Course Picker Pills */
 .picker-meta{font-size:12px;color:var(--mu);margin-top:8px;font-weight:500;font-variant-numeric:tabular-nums}
 .course-chips-box{
-  max-height:220px;overflow-y:auto;margin-top:8px;padding:10px;
+  max-height:320px;overflow-y:auto;margin-top:8px;padding:10px;
   border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);
   display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;
 }
@@ -450,7 +450,7 @@ select.sel[data-cselect-ready="1"]{
 .cal-outer{
   border:1px solid var(--bd);border-radius:var(--r-md);
   background:var(--card);overflow-x:auto;overflow-y:hidden;
-  --hour-h:52px;
+  --hour-h:64px;
 }
 .cal-grid{
   min-width:680px;display:flex;flex-direction:column;
@@ -688,32 +688,13 @@ details summary::-webkit-details-marker{display:none}
 
   <div id="load-error-box"></div>
 
-  <!-- Timetable Source: Upload PDFs or Use Built-in Sem 1 -->
-  <section class="card source-card" id="source-card" aria-label="Timetable Source">
-    <div class="card-h" style="margin-bottom:8px">
-      <span class="card-h-title">
-        <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-        <span>Timetable Source</span>
-      </span>
-      <div class="btn-row">
-        <input type="file" id="pdf-input" accept=".pdf,application/pdf,.json,application/json" multiple hidden>
-        <button type="button" class="btn btn-sm btn-primary" id="btn-upload-pdfs">
-          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-          <span>Upload PDFs</span>
-        </button>
-        <button type="button" class="btn btn-sm" id="btn-use-builtin" style="display:none">Use Built-in Sem 1</button>
-      </div>
-    </div>
-    <div class="source-summary" id="source-summary">Loading timetable...</div>
-    <div class="file-list" id="source-file-list" style="display:none"></div>
-    <div id="source-warn-box"></div>
-  </section>
+
 
   <main id="planner-workspace" style="display:none">
     <!-- Step 1: Course Selection & Rules -->
     <section class="card" aria-label="Course Selection and Attendance Rules">
       <div class="card-h">
-        <span class="card-h-title"><span class="step-badge">1</span> Select Courses &amp; Attendance Rules</span>
+        <span class="card-h-title"><span class="step-badge">1</span> Choose your courses</span>
         <button type="button" class="btn btn-sm" id="btn-clear-courses" style="display:none">Clear Courses</button>
       </div>
 
@@ -739,6 +720,7 @@ details summary::-webkit-details-marker{display:none}
         <span class="card-h-title"><span class="step-badge">2</span> Manual Seminars / Custom Sessions</span>
         <span class="card-sub">Locked into your schedule</span>
       </div>
+      <details><summary class="pin-slots-summary">+ Add a class that is not listed</summary>
       <div class="manual-form">
         <div>
           <label class="fld-lbl" for="mn-course">Course</label>
@@ -782,6 +764,7 @@ details summary::-webkit-details-marker{display:none}
           <span>Add Manual Class</span>
         </button>
       </div>
+      </details>
       <div class="file-list" id="manual-list"></div>
     </section>
 
@@ -791,7 +774,7 @@ details summary::-webkit-details-marker{display:none}
         <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
           <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-          <span>Generate Patterns</span>
+          <span>Show timetables</span>
         </button>
       </div>
 
@@ -843,6 +826,29 @@ details summary::-webkit-details-marker{display:none}
       </div>
     </section>
   </main>
+  <details>
+  <summary class="pin-slots-summary">More: upload a different timetable</summary>
+  <!-- Timetable Source: Upload PDFs or Use Built-in Sem 1 -->
+  <section class="card source-card" id="source-card" aria-label="Timetable Source">
+    <div class="card-h" style="margin-bottom:8px">
+      <span class="card-h-title">
+        <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        <span>Timetable Source</span>
+      </span>
+      <div class="btn-row">
+        <input type="file" id="pdf-input" accept=".pdf,application/pdf,.json,application/json" multiple hidden>
+        <button type="button" class="btn btn-sm btn-primary" id="btn-upload-pdfs">
+          <svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span>Upload PDFs</span>
+        </button>
+        <button type="button" class="btn btn-sm" id="btn-use-builtin" style="display:none">Use Built-in Sem 1</button>
+      </div>
+    </div>
+    <div class="source-summary" id="source-summary">Loading timetable...</div>
+    <div class="file-list" id="source-file-list" style="display:none"></div>
+    <div id="source-warn-box"></div>
+  </section>
+  </details>
 </div>
 
 <!-- Session Tweak / Add Modal -->
@@ -900,6 +906,7 @@ var loadedFiles = []; // { id, name, kind: 'pdf'|'json'|'builtin', data?, sessio
 var currentMaster = null;
 var courseIndex = {}; // baseCourse -> { types: { [type]: Session[] }, totalCount }
 var solvedPatterns = [];
+var legacyIds = {};
 
 var plannerState = loadLS("duce_planner_state_v1", {
   selectedCourses: [],
@@ -1013,8 +1020,10 @@ function buildNormalizedCatalog(master){
         var tokens = extractCourseTokens(s[3]);
         for (var ti = 0; ti < tokens.length; ti++) {
           var tok = tokens[ti];
+          var stableId = ["s", v, d, s[0], s[1], s[2], tok.base, tok.group || ""].join("|");
+          legacyIds["pdf_" + (seq++)] = stableId;
           var sessObj = {
-            id: "pdf_" + (seq++),
+            id: stableId,
             rawCourse: s[3],
             baseCourse: tok.base,
             type: s[2],
@@ -1066,6 +1075,7 @@ function refreshPlannerUI(){
   var hasData = !!currentMaster && courseCount > 0;
   $("planner-workspace").style.display = hasData ? "block" : "none";
   if (!hasData) return;
+  plannerState.pinnedSessionIds = plannerState.pinnedSessionIds.map(function(id){ return legacyIds[id] || id; });
 
   // Migrate any legacy selected course codes with spaces (e.g. "MT1 20" -> "MT120")
   plannerState.selectedCourses = plannerState.selectedCourses
@@ -1080,7 +1090,7 @@ function refreshPlannerUI(){
     runSolver(true, true);
   } else {
     $("pattern-browser").style.display = "none";
-    $("solver-status").innerHTML = '<div class="empty-msg">Select one or more courses above and tap <strong>Generate Patterns</strong>.</div>';
+    $("solver-status").innerHTML = '<div class="empty-msg">Select one or more courses above and tap <strong>Show timetables</strong>.</div>';
   }
 }
 
@@ -1104,7 +1114,7 @@ function renderCoursePicker(){
     var sel = plannerState.selectedCourses.indexOf(code) !== -1;
     return '<button type="button" class="course-chip' + (sel ? ' selected' : '') + '" data-course="' + esc(code) + '">' +
       '<span>' + esc(code) + '</span>' +
-      '<span class="course-chip-cnt">(' + courseIndex[code].totalCount + ')</span>' +
+      '' +
       '</button>';
   }).join("");
 }
@@ -1127,14 +1137,14 @@ function renderRuleCards(){
       var modeOpts = '<option value="all"' + (rule.mode === "all" ? ' selected' : '') + '>Attend All (' + pool.length + ')</option>';
       for (var k = 1; k <= maxPick; k++) {
         var mv = "pick" + k;
-        modeOpts += '<option value="' + mv + '"' + (rule.mode === mv ? ' selected' : '') + '>Pick ' + k + ' / week</option>';
+        modeOpts += '<option value="' + mv + '"' + (rule.mode === mv ? ' selected' : '') + '>Attend ' + k + ' per week</option>';
       }
-      modeOpts += '<option value="skip"' + (rule.mode === "skip" ? ' selected' : '') + '>Skip Category</option>';
+      modeOpts += '<option value="skip"' + (rule.mode === "skip" ? ' selected' : '') + '>Do not attend</option>';
 
-      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any Stream (Auto-resolve clashes)</option>';
+      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any group</option>';
       if (hasGroups) {
-        grpOpts += '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A (+20)</option>';
-        grpOpts += '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B (+20)</option>';
+        grpOpts += '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A</option>';
+        grpOpts += '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B</option>';
         grpOpts += '<option value="onlyA"' + (rule.group === "onlyA" ? ' selected' : '') + '>Only Group A</option>';
         grpOpts += '<option value="onlyB"' + (rule.group === "onlyB" ? ' selected' : '') + '>Only Group B</option>';
       }
@@ -1194,6 +1204,7 @@ function renderManualList(){
 
 /* ==================== BACKTRACKING SOLVER & SCORING ==================== */
 function sessionsOverlap(a, b){
+  if (a.source === "pdf" && b.source === "pdf" && a.baseCourse !== b.baseCourse && a.rawCourse === b.rawCourse && a.venue === b.venue && a.day === b.day && a.start === b.start && a.end === b.end && a.type === b.type) return false;
   return a.day === b.day && a.start < b.end && b.start < a.end;
 }
 
@@ -1532,7 +1543,7 @@ function layoutDayEvents(list){
 function renderCalendarGrid(pat, byDay){
   var CAL_START = 7;
   var CAL_END = 20;
-  var HOUR_H = 52;
+  var HOUR_H = 64;
   var activeDayFilter = plannerState.activeDayFilter || "all";
   var isSingle = activeDayFilter !== "all";
 
@@ -1570,7 +1581,7 @@ function renderCalendarGrid(pat, byDay){
       var cls = "cal-ev" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : "")) + (isPinned ? " pinned" : "");
       var tag = (isPinned ? "PINNED · " : "") + esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (isClash ? " · CLASH" : "");
       return '<button type="button" class="' + cls + '" data-session-id="' + esc(s.id) + '" style="top:' + topPx + 'px;height:' + heightPx + 'px;left:calc(' + leftPct + '% + 2px);width:calc(' + widthPct + '% - 4px)">' +
-        '<div class="cal-ev-course">' + esc(s.rawCourse) + '</div>' +
+        '<div class="cal-ev-course">' + esc(s.baseCourse) + '</div>' +
         '<div class="cal-ev-meta">' + pad2(s.start) + ':00&ndash;' + pad2(s.end) + ':00 &bull; ' + esc(s.venue) + '</div>' +
         '<div class="cal-ev-tag">' + tag + '</div>' +
         '</button>';
@@ -1619,7 +1630,7 @@ function renderActivePattern(){
     if (byDay[s.day]) byDay[s.day].push(s);
   }
 
-  var viewMode = plannerState.viewMode || "calendar";
+  var viewMode = plannerState.viewMode || (window.innerWidth < 760 ? "list" : "calendar");
   $("btn-view-cal").classList.toggle("active", viewMode === "calendar");
   $("btn-view-cal").setAttribute("aria-pressed", viewMode === "calendar" ? "true" : "false");
   $("btn-view-list").classList.toggle("active", viewMode === "list");
@@ -1650,7 +1661,7 @@ function renderActivePattern(){
           '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>' +
           '<span>' + pad2(s.start) + ':00 &ndash; ' + pad2(s.end) + ':00</span>' +
         '</div>' +
-        '<div class="ps-course">' + esc(s.rawCourse) + '</div>' +
+        '<div class="ps-course">' + esc(s.baseCourse) + '</div>' +
         '<div class="ps-venue">' +
           '<svg class="svg-ic" aria-hidden="true" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>' +
           '<span>' + esc(s.venue) + '</span>' +
@@ -1701,7 +1712,7 @@ function openSessionModal(sessionId){
   var s = pat.sessions.find(function(x){ return x.id === sessionId; });
   if (!s) return;
 
-  $("tweak-modal-title").textContent = s.rawCourse + " (" + s.type + ")";
+  $("tweak-modal-title").textContent = s.baseCourse + " (" + s.type + ")";
   $("tweak-modal-sub").textContent = s.day + " " + pad2(s.start) + ":00–" + pad2(s.end) + ":00 • " + s.venue;
 
   var others = pat.sessions.filter(function(x){ return x.id !== s.id; });
@@ -1847,7 +1858,7 @@ function openAddSlotModal(defaultDay, defaultStart){
           : '<span class="pill-err">Clashes: ' + esc(clashes.map(function(c){ return c.baseCourse; }).join(", ")) + '</span>';
         return '<div class="swap-item">' +
           '<div class="swap-item-info">' +
-            '<div class="swap-item-title">' + esc(cand.rawCourse) + ' (' + esc(cand.type) + ')</div>' +
+            '<div class="swap-item-title">' + esc(cand.baseCourse) + ' (' + esc(cand.type) + ')</div>' +
             '<div class="swap-item-sub">' + esc(cand.day) + ' ' + pad2(cand.start) + ':00&ndash;' + pad2(cand.end) + ':00 &bull; ' + esc(cand.venue) + '</div>' +
           '</div>' +
           statusPill +
@@ -2180,7 +2191,7 @@ $("btn-copy-schedule").onclick = async function(){
     if (items.length) {
       lines.push("\n" + d + ":");
       items.forEach(function(s){
-        lines.push("  " + pad2(s.start) + ":00-" + pad2(s.end) + ":00 | " + s.rawCourse + " (" + s.type + ") @ " + s.venue + (pat.clashIds[s.id] ? " [CLASH]" : ""));
+        lines.push("  " + pad2(s.start) + ":00-" + pad2(s.end) + ":00 | " + s.baseCourse + " (" + s.type + ") @ " + s.venue + (pat.clashIds[s.id] ? " [CLASH]" : ""));
       });
     }
   });
