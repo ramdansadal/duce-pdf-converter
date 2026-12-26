@@ -304,9 +304,49 @@ select.sel[data-cselect-ready="1"]{
 .empty-msg{font-size:13.5px;color:var(--mu);text-align:center;padding:18px 12px}
 
 /* Course Picker Pills */
-.picker-meta{font-size:12px;color:var(--mu);margin-top:8px;font-weight:500;font-variant-numeric:tabular-nums}
+.onboard-hint{
+  font-size:12.5px;color:var(--mu);background:var(--acc-bg);border:1px solid var(--acc-bd);
+  border-radius:var(--r-sm);padding:8px 11px;margin-bottom:11px;line-height:1.45;
+  display:flex;align-items:center;gap:8px;
+}
+.onboard-hint strong{color:var(--tx)}
+.selected-bar{
+  margin-top:10px;padding:9px 11px;border-radius:var(--r-md);
+  background:var(--surface-2);border:1px solid var(--acc-bd);
+  display:flex;flex-direction:column;gap:7px;
+}
+.selected-bar-head{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  font-size:12.5px;font-weight:700;color:var(--tx);
+}
+.selected-bar-chips{display:flex;flex-wrap:wrap;gap:6px}
+.sel-chip{
+  display:inline-flex;align-items:center;gap:5px;
+  font:inherit;font-size:12px;font-weight:600;
+  padding:4px 9px;border-radius:99px;
+  background:var(--acc);color:#FFFFFF;border:1px solid var(--acc);
+  cursor:pointer;
+}
+.sel-chip:hover{background:var(--acc-hover);border-color:var(--acc-hover)}
+.prefix-bar{
+  display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px 0;margin-top:4px;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+}
+.prefix-bar::-webkit-scrollbar{display:none}
+.prefix-chip{
+  font:inherit;font-size:11.5px;font-weight:600;min-height:30px;padding:3px 10px;
+  border-radius:99px;border:1px solid var(--bd);background:var(--card);color:var(--mu);
+  cursor:pointer;white-space:nowrap;flex:none;font-variant-numeric:tabular-nums;
+}
+.prefix-chip:hover{border-color:var(--acc-bd);color:var(--tx)}
+.prefix-chip.active{background:var(--duce-navy);border-color:var(--duce-navy);color:#FFFFFF}
+:root[data-theme="dark"] .prefix-chip.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]) .prefix-chip.active{background:var(--acc);border-color:var(--acc);color:#FFFFFF}
+}
+.picker-meta{font-size:12px;color:var(--mu);margin-top:6px;font-weight:500;font-variant-numeric:tabular-nums}
 .course-chips-box{
-  max-height:320px;overflow-y:auto;margin-top:8px;padding:10px;
+  max-height:280px;overflow-y:auto;margin-top:8px;padding:10px;
   border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);
   display:flex;flex-wrap:wrap;gap:7px;align-content:flex-start;
 }
@@ -324,31 +364,46 @@ select.sel[data-cselect-ready="1"]{
 .course-chip-cnt{font-size:11px;opacity:0.78;font-variant-numeric:tabular-nums}
 
 /* Attendance Rule Cards */
-.rule-cards{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.rule-cards{display:flex;flex-direction:column;gap:9px;margin-top:14px}
 .rule-card{
-  border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);padding:12px;
+  border:1px solid var(--bd);border-radius:var(--r-md);background:var(--surface-2);padding:10px 12px;
 }
 .rule-head{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;
+  display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;
 }
 .rule-title{
-  font-family:var(--font-head);font-weight:700;font-size:15px;color:var(--acc);
+  font-family:var(--font-head);font-weight:700;font-size:14.5px;color:var(--acc);
   display:inline-flex;align-items:center;gap:7px;
 }
-.rule-rows{display:flex;flex-direction:column;gap:8px}
+.rule-rows{display:flex;flex-direction:column;gap:7px}
 .rule-row{
   display:grid;grid-template-columns:135px 1fr 1fr;gap:8px;align-items:center;
-  background:var(--card);padding:8px 10px;border-radius:var(--r-sm);border:1px solid var(--bd-light);
+  background:var(--card);padding:7px 10px;border-radius:var(--r-sm);border:1px solid var(--bd-light);
 }
-@media (max-width:640px){.rule-row{grid-template-columns:1fr}}
+.rule-row.no-grp{grid-template-columns:135px 1fr}
+@media (max-width:640px){
+  .rule-row{grid-template-columns:1fr 1fr;gap:7px}
+  .rule-row .rule-cat{grid-column:1/-1}
+  .rule-row.no-grp{grid-template-columns:1fr auto;align-items:center}
+  .rule-row.no-grp .rule-cat{grid-column:auto;flex-direction:column;align-items:flex-start;gap:1px}
+  .rule-row.no-grp .cselect-btn{min-width:155px;min-height:38px;padding:6px 10px;font-size:13px}
+}
 .rule-cat{font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:6px}
 .rule-pool-cnt{font-size:11.5px;color:var(--mu);font-weight:500;font-variant-numeric:tabular-nums}
 
 /* Manual Seminar Grid */
 .manual-form{
   display:grid;grid-template-columns:1.2fr 1fr 0.75fr 0.75fr 0.75fr 1.2fr;gap:8px;align-items:end;
+  margin-top:12px;
 }
 @media (max-width:760px){.manual-form{grid-template-columns:repeat(2,1fr)}}
+.more-source-details{margin-top:6px}
+.more-source-details > summary{padding:8px 4px;font-size:13px}
+.more-source-details > .source-card{margin-top:8px}
+.app-foot{
+  text-align:center;font-size:11.5px;color:var(--mu);margin-top:16px;padding:4px 0 8px 0;
+  font-variant-numeric:tabular-nums;
+}
 .fld-lbl{font-size:12px;font-weight:600;color:var(--mu);margin-bottom:4px;display:block}
 
 /* Pattern Browser */
@@ -530,8 +585,9 @@ select.sel[data-cselect-ready="1"]{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
 }
 .cal-ev-meta{
-  font-size:10.5px;color:var(--mu);font-weight:600;line-height:1.2;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  font-size:10.5px;color:var(--mu);font-weight:600;line-height:1.25;
+  white-space:normal;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
   font-variant-numeric:tabular-nums;
 }
 .cal-ev-tag{
@@ -769,7 +825,7 @@ details summary::-webkit-details-marker{display:none}
     </section>
 
     <!-- Step 3: Solve & Browse Weekly Patterns -->
-    <section class="card" aria-label="Clash-Free Weekly Patterns">
+    <section class="card" id="patterns-card" aria-label="Clash-Free Weekly Patterns">
       <div class="card-h">
         <span class="card-h-title"><span class="step-badge">3</span> Clash-Free Weekly Patterns</span>
         <button type="button" class="btn btn-sm btn-success" id="btn-solve">
@@ -826,7 +882,7 @@ details summary::-webkit-details-marker{display:none}
       </div>
     </section>
   </main>
-  <details>
+  <details class="more-source-details">
   <summary class="pin-slots-summary">More: upload a different timetable</summary>
   <!-- Timetable Source: Upload PDFs or Use Built-in Sem 1 -->
   <section class="card source-card" id="source-card" aria-label="Timetable Source">
@@ -849,6 +905,7 @@ details summary::-webkit-details-marker{display:none}
     <div id="source-warn-box"></div>
   </section>
   </details>
+  <footer class="app-foot">DUCE Class Pattern Planner &bull; v16 &bull; Works offline once loaded</footer>
 </div>
 
 <!-- Session Tweak / Add Modal -->
@@ -993,12 +1050,16 @@ function extractCourseTokens(rawCourse){
     var part = parts[i].trim();
     if (!part) continue;
     var grp = null;
-    var gm = part.match(/\(([A-Za-z0-9]+)\)/);
-    if (gm) grp = gm[1].toUpperCase();
+    var note = null;
+    var gm = part.match(/\(([A-Za-z0-9]+)\)\s*(.*)$/);
+    if (gm) {
+      grp = gm[1].toUpperCase();
+      if (gm[2] && gm[2].trim()) note = gm[2].trim();
+    }
     var stripped = part.replace(/\s*\([^)]*\).*$/, "");
     var base = normalizeCourseCode(stripped);
     if (!base) base = normalizeCourseCode(part);
-    tokens.push({ base: base, group: grp, raw: raw });
+    tokens.push({ base: base, group: grp, note: note, raw: raw });
   }
   return tokens;
 }
@@ -1028,6 +1089,7 @@ function buildNormalizedCatalog(master){
             baseCourse: tok.base,
             type: s[2],
             group: tok.group,
+            note: tok.note || null,
             day: d,
             start: s[0],
             end: s[1],
@@ -1094,16 +1156,66 @@ function refreshPlannerUI(){
   }
 }
 
+function getCoursePrefix(code){
+  var m = String(code || "").match(/^[A-Z]+/);
+  return m ? m[0] : "";
+}
+
+function renderPrefixBar(allCodes){
+  var el = $("prefix-bar");
+  if (!el) return;
+  var counts = {};
+  allCodes.forEach(function(c){
+    var p = getCoursePrefix(c);
+    if (p) counts[p] = (counts[p] || 0) + 1;
+  });
+  var prefixes = Object.keys(counts).sort();
+  if (activePrefix && !counts[activePrefix]) activePrefix = "";
+  var html = '<button type="button" class="prefix-chip' + (!activePrefix ? ' active' : '') + '" data-prefix="">All (' + allCodes.length + ')</button>';
+  html += prefixes.map(function(p){
+    return '<button type="button" class="prefix-chip' + (activePrefix === p ? ' active' : '') + '" data-prefix="' + esc(p) + '">' + esc(p) + ' (' + counts[p] + ')</button>';
+  }).join("");
+  el.innerHTML = html;
+}
+
+function renderSelectedBar(){
+  var el = $("selected-courses-bar");
+  if (!el) return;
+  var sel = plannerState.selectedCourses.filter(function(c){ return !!courseIndex[c]; });
+  if (!sel.length) { el.innerHTML = ""; return; }
+  el.innerHTML = '<div class="selected-bar">' +
+    '<div class="selected-bar-head">' +
+      '<span>Selected (' + sel.length + ')</span>' +
+      '<button type="button" class="btn btn-sm btn-success" id="btn-jump-timetable" style="min-height:30px;padding:4px 10px;font-size:12px">View timetable &darr;</button>' +
+    '</div>' +
+    '<div class="selected-bar-chips">' +
+      sel.map(function(code){
+        return '<button type="button" class="sel-chip" data-deselect-course="' + esc(code) + '" aria-label="Remove ' + esc(code) + '">' +
+          '<span>' + esc(code) + '</span>' +
+          '<svg class="svg-ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+        '</button>';
+      }).join("") +
+    '</div>' +
+  '</div>';
+}
+
 function renderCoursePicker(){
   var rawFilter = $("course-filter").value;
   var clearSearchBtn = $("btn-clear-search");
   if (clearSearchBtn) clearSearchBtn.style.display = rawFilter ? "inline-flex" : "none";
   var q = normalizeCourseCode(rawFilter);
   var allCodes = Object.keys(courseIndex).sort();
-  var filtered = q ? allCodes.filter(function(c){ return c.indexOf(q) !== -1; }) : allCodes;
+  renderPrefixBar(allCodes);
+  renderSelectedBar();
+  var filtered = allCodes.filter(function(c){
+    if (activePrefix && getCoursePrefix(c) !== activePrefix) return false;
+    if (q && c.indexOf(q) === -1) return false;
+    return true;
+  });
   $("btn-clear-courses").style.display = plannerState.selectedCourses.length ? "inline-flex" : "none";
-  $("picker-meta").textContent = q
-    ? ("Showing " + filtered.length + " matching of " + allCodes.length + " courses")
+  var filterActive = !!(q || activePrefix);
+  $("picker-meta").textContent = filterActive
+    ? ("Showing " + filtered.length + " matching of " + allCodes.length + " courses" + (activePrefix ? " in " + activePrefix : ""))
     : ("Showing all " + allCodes.length + " courses (" + plannerState.selectedCourses.length + " selected)");
 
   if (!filtered.length) {
@@ -1114,7 +1226,6 @@ function renderCoursePicker(){
     var sel = plannerState.selectedCourses.indexOf(code) !== -1;
     return '<button type="button" class="course-chip' + (sel ? ' selected' : '') + '" data-course="' + esc(code) + '">' +
       '<span>' + esc(code) + '</span>' +
-      '' +
       '</button>';
   }).join("");
 }
@@ -1141,12 +1252,14 @@ function renderRuleCards(){
       }
       modeOpts += '<option value="skip"' + (rule.mode === "skip" ? ' selected' : '') + '>Do not attend</option>';
 
-      var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any group</option>';
+      var grpSelectHtml = '';
       if (hasGroups) {
-        grpOpts += '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A</option>';
-        grpOpts += '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B</option>';
-        grpOpts += '<option value="onlyA"' + (rule.group === "onlyA" ? ' selected' : '') + '>Only Group A</option>';
-        grpOpts += '<option value="onlyB"' + (rule.group === "onlyB" ? ' selected' : '') + '>Only Group B</option>';
+        var grpOpts = '<option value="any"' + (rule.group === "any" ? ' selected' : '') + '>Any group</option>' +
+          '<option value="prefA"' + (rule.group === "prefA" ? ' selected' : '') + '>Prefer Group A</option>' +
+          '<option value="prefB"' + (rule.group === "prefB" ? ' selected' : '') + '>Prefer Group B</option>' +
+          '<option value="onlyA"' + (rule.group === "onlyA" ? ' selected' : '') + '>Only Group A</option>' +
+          '<option value="onlyB"' + (rule.group === "onlyB" ? ' selected' : '') + '>Only Group B</option>';
+        grpSelectHtml = '<select class="sel" data-rule-grp="' + esc(key) + '">' + grpOpts + '</select>';
       }
 
       var pinnedCountInPool = pool.filter(function(s){ return isSessionPinned(s.id); }).length;
@@ -1160,17 +1273,17 @@ function renderRuleCards(){
               var p = isSessionPinned(s.id);
               return '<button type="button" class="slot-pin-chip' + (p ? ' pinned' : '') + '" data-toggle-pin="' + esc(s.id) + '" aria-pressed="' + (p ? 'true' : 'false') + '">' +
                 '<span>' + esc(s.day.slice(0, 3)) + ' ' + pad2(s.start) + '&ndash;' + pad2(s.end) + '</span>' +
-                '<span style="opacity:0.75">' + esc(s.venue) + (s.group ? ' · ' + esc(s.group) : '') + '</span>' +
+                '<span style="opacity:0.75">' + esc(s.venue) + (s.group ? ' · ' + esc(s.group) : '') + (s.note ? ' · ' + esc(s.note) : '') + '</span>' +
               '</button>';
             }).join("") +
           '</div>' +
         '</details>'
       ) : '';
 
-      return '<div class="rule-row">' +
+      return '<div class="rule-row' + (hasGroups ? '' : ' no-grp') + '">' +
         '<div class="rule-cat"><span>' + esc(tp) + '</span><span class="rule-pool-cnt">' + pool.length + ' slot(s)</span></div>' +
         '<select class="sel" data-rule-mode="' + esc(key) + '">' + modeOpts + '</select>' +
-        '<select class="sel" data-rule-grp="' + esc(key) + '">' + grpOpts + '</select>' +
+        grpSelectHtml +
         (slotChipsHtml ? '<div style="grid-column:1/-1">' + slotChipsHtml + '</div>' : '') +
         '</div>';
     }).join("");
@@ -1579,7 +1692,7 @@ function renderCalendarGrid(pat, byDay){
       var isPinned = isSessionPinned(s.id);
       var typeCls = " type-" + String(s.type || "lecture").toLowerCase().replace(/[^a-z]/g, "");
       var cls = "cal-ev" + typeCls + (isClash ? " clash" : (s.source === "manual" ? " manual" : "")) + (isPinned ? " pinned" : "");
-      var tag = (isPinned ? "PINNED · " : "") + esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (isClash ? " · CLASH" : "");
+      var tag = (isPinned ? "PINNED · " : "") + esc(s.type) + (s.group ? " · Grp " + esc(s.group) : "") + (s.note ? " · " + esc(s.note) : "") + (isClash ? " · CLASH" : "");
       return '<button type="button" class="' + cls + '" data-session-id="' + esc(s.id) + '" style="top:' + topPx + 'px;height:' + heightPx + 'px;left:calc(' + leftPct + '% + 2px);width:calc(' + widthPct + '% - 4px)">' +
         '<div class="cal-ev-course">' + esc(s.baseCourse) + '</div>' +
         '<div class="cal-ev-meta">' + pad2(s.start) + ':00&ndash;' + pad2(s.end) + ':00 &bull; ' + esc(s.venue) + '</div>' +
@@ -1731,7 +1844,7 @@ function openSessionModal(sessionId){
         return '<div class="swap-item">' +
           '<div class="swap-item-info">' +
             '<div class="swap-item-title">' + esc(cand.day) + ' ' + pad2(cand.start) + ':00&ndash;' + pad2(cand.end) + ':00</div>' +
-            '<div class="swap-item-sub">' + esc(cand.venue) + (cand.group ? ' &bull; Grp ' + esc(cand.group) : '') + '</div>' +
+            '<div class="swap-item-sub">' + esc(cand.venue) + (cand.group ? ' &bull; Grp ' + esc(cand.group) : '') + (cand.note ? ' &bull; ' + esc(cand.note) : '') + '</div>' +
           '</div>' +
           statusPill +
           '<button type="button" class="btn btn-sm btn-primary" data-swap-to="' + esc(cand.id) + '">Swap</button>' +
@@ -2196,11 +2309,28 @@ $("btn-copy-schedule").onclick = async function(){
     }
   });
   var txt = lines.join("\n");
+  var copied = false;
   try {
-    await navigator.clipboard.writeText(txt);
-    $("copy-sch-lbl").textContent = "Copied!";
-    setTimeout(function(){ $("copy-sch-lbl").textContent = "Copy Schedule"; }, 1800);
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      await navigator.clipboard.writeText(txt);
+      copied = true;
+    }
   } catch(e){}
+  if (!copied) {
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      copied = document.execCommand("copy");
+      document.body.removeChild(ta);
+    } catch(e2){}
+  }
+  $("copy-sch-lbl").textContent = copied ? "Copied!" : "Copy failed";
+  setTimeout(function(){ $("copy-sch-lbl").textContent = "Copy Schedule"; }, 1800);
 };
 
 /* ==================== PDF DECOMPRESSION & VECTOR PARSER ==================== */
