@@ -1,0 +1,40 @@
+/* UI refresh. Delete the <link> in index.html to undo. */
+:root{--r-lg:20px;--r-md:14px;--r-sm:12px;
+  /* tunable */
+  --tap:46px;--gap:14px;--speed:.22s}
+
+/* layout */
+.card{padding:18px 16px;margin-bottom:var(--gap);border:1px solid var(--bd-light);box-shadow:var(--shadow-sm)}
+.card-h{margin-bottom:var(--gap);gap:10px;align-items:center}
+.card-h-title{font-size:1.08rem;letter-spacing:-.01em}
+
+/* buttons */
+.btn-row{display:flex;flex-wrap:wrap;gap:10px}
+.btn-row>.btn{flex:1 1 140px;justify-content:center}
+.btn{min-height:var(--tap);padding:0 18px;border-radius:var(--r-sm);font-weight:600;
+  transition:transform .12s,filter .15s,background-color .15s}
+.btn-sm{min-height:38px;padding:0 14px}
+.btn:active:not(:disabled){transform:scale(.97);filter:brightness(.95)}
+.btn:disabled{opacity:.45}
+.icon-btn{min-width:42px;min-height:42px;border-radius:var(--r-sm)}
+.icon-btn:active{transform:scale(.92)}
+
+/* segmented control and day tabs */
+.view-seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--surface-2);border:1px solid var(--bd)}
+.view-seg-btn{min-height:36px;padding:0 16px;border-radius:999px;border:0;transition:background-color var(--speed),color var(--speed)}
+.day-filter-bar{gap:8px;padding:4px 0}
+.day-tab{min-height:40px;padding:0 16px;border-radius:999px;transition:background-color var(--speed),transform .12s}
+.day-tab:active,.course-chip:active{transform:scale(.95)}
+
+/* chips and inputs */
+.course-chips-box{gap:8px}
+.course-chip{min-height:40px;border-radius:999px;padding-inline:14px}
+.input-txt,select.sel,.cselect-btn{min-height:var(--tap);border-radius:var(--r-sm)}
+
+/* transitions: replay whenever a section or view is shown */
+@keyframes ui-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes ui-fade{from{opacity:0}to{opacity:1}}
+#planner-workspace>.card,#source-card{animation:ui-in var(--speed) ease-out both}
+.cal-outer,.week-grid{animation:ui-fade var(--speed) ease-out}
+.cselect-menu.open{animation:ui-in .16s ease-out}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
