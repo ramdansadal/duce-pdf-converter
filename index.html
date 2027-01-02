@@ -2028,7 +2028,7 @@ function openSessionModal(sessionId){
 
   var others = pat.sessions.filter(function(x){ return x.id !== s.id; });
   var pool = (courseIndex[s.baseCourse] && courseIndex[s.baseCourse].types[s.type]) || [];
-  var altSlots = pool.filter(function(cand){ return cand.id !== s.id; });
+  var altSlots = pool.filter(function(cand){ return !pat.sessions.some(function(x){return x.id===cand.id}); });
 
   var swapHtml = "";
   if (altSlots.length) {
